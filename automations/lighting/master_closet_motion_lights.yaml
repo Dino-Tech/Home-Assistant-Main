@@ -1,4 +1,4 @@
-﻿- id: master_closet_motion_light
+- id: master_closet_motion_light
   alias: Master Closet Motion Lights
   description: Turns on master closet light on motion and turns off after 15 minutes
   mode: restart
@@ -6,13 +6,38 @@
   - trigger: state
     entity_id:
     - binary_sensor.bedroom_closet
+    from: 'off'
     to: 'on'
+  conditions:
+  - condition: state
+    entity_id: input_boolean.guest_mode_active
+    state: 'off'
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: light.master_closet
+      state: 'on'
+    - condition: time
+      after: '05:00:00'
+      before: '23:00:00'
+      weekday:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
+    - condition: time
+      after: '10:00:00'
+      before: '23:00:00'
+      weekday:
+      - sat
+      - sun
   actions:
   - action: light.turn_on
     target:
       entity_id: light.master_closet
   - delay:
-      minutes: 15
+      minutes: 30
   - action: light.turn_off
     target:
       entity_id: light.master_closet

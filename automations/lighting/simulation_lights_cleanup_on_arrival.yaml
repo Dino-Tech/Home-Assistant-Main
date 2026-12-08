@@ -1,0 +1,66 @@
+- id: 'simulation_lights_cleanup_on_arrival'
+  alias: "Security: Turn Off Simulation Lights on Arrival"
+  description: >
+    When someone arrives home, turns off any lights from the simulation pool
+    that are currently ON. Excludes lights that the arrival automation
+    intentionally controls so arrival lighting is never impaired.
+  mode: single
+  triggers:
+    - trigger: event
+      event_type: house_mode_changed
+      event_data:
+        new_mode: home
+        old_mode: away
+  actions:
+    - variables:
+        # Full pool of lights the simulation is allowed to touch
+        simulation_pool:
+          - light.front_flood_lights_switch_0
+          - light.patio_fan_light
+          - light.side_door_light_2
+          - light.left_vanity
+          - light.hallway_light
+          - light.table_light
+          - light.porch_light_mini
+          - light.vanity_right
+          - light.mood_lights
+          - light.bedroom_ceiling
+          - light.bathroom_mirror
+          - light.foyer_dimmer
+          - light.sink_light
+          - light.kitchen_ceiling_lights_2
+          - light.den_ceiling_light
+          - light.front_yard_floodlight
+          - light.office_ceiling_dimmer
+          - light.entryway_ceiling_dimmer
+          - light.garage_ceiling_dimmer
+          - light.ha2_office_1
+          - light.darrens_nightstand_light
+        # Lights the arrival automation intentionally controls — never touch these
+        arrival_lights:
+          - light.outside_lights
+          - light.garage_lights
+          - light.entryway_ceiling_dimmer
+          - light.laundry_room_dimmer
+          - light.main_kiosk
+        arrival_light_ids: >
+          {{ expand(arrival_lights) | map(attribute='entity_id') | list }}
+        # Final list: pool lights that are currently ON and not in arrival list
+        lights_to_turn_off: >
+          {{
+            simulation_pool
+            | reject('in', arrival_light_ids)
+            | select('in', states.light
+                | selectattr('state', 'eq', 'on')
+                | map(attribute='entity_id') | list)
+            | list
+          }}
+
+    - if:
+        - condition: template
+          value_template: "{{ lights_to_turn_off | length > 0 }}"
+      then:
+        - action: light.turn_off
+          continue_on_error: true
+          target:
+            entity_id: "{{ lights_to_turn_off }}"

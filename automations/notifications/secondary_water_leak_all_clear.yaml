@@ -1,25 +1,37 @@
-﻿- id: '1762316898965'
+- id: '1762316898965'
   alias: '[Notify] Secondary Water Leak All Clear'
   description: Resets systems when secondary water leak alerts are clear.
   triggers:
   - trigger: state
     entity_id:
-    - binary_sensor.bathroom_leak_sensor_moisture
-    - binary_sensor.donnas_sink_leak_sensor
-    - binary_sensor.kitchen_sink_leaking
+    - binary_sensor.bathroom_leak_sensor
+    - binary_sensor.donnas_vanity_leak_sensor
+    - binary_sensor.darrens_vanity_leak_sensor
+    - binary_sensor.kitchen_sink_leak_sensor
+    - binary_sensor.dishwasher_leak_sensor
+    - binary_sensor.ensuite_toilet_leak_sensor
     to: 'off'
     for: 00:03:00
   conditions:
   - condition: template
     value_template: '{{ trigger.from_state.state == ''on'' }}'
   - condition: state
-    entity_id: binary_sensor.bathroom_leak_sensor_moisture
+    entity_id: binary_sensor.bathroom_leak_sensor
     state: 'off'
   - condition: state
-    entity_id: binary_sensor.donnas_sink_leak_sensor
+    entity_id: binary_sensor.donnas_vanity_leak_sensor
     state: 'off'
   - condition: state
-    entity_id: binary_sensor.kitchen_sink_leaking
+    entity_id: binary_sensor.darrens_vanity_leak_sensor
+    state: 'off'
+  - condition: state
+    entity_id: binary_sensor.kitchen_sink_leak_sensor
+    state: 'off'
+  - condition: state
+    entity_id: binary_sensor.dishwasher_leak_sensor
+    state: 'off'
+  - condition: state
+    entity_id: binary_sensor.ensuite_toilet_leak_sensor
     state: 'off'
   actions:
   - variables:
@@ -31,10 +43,12 @@
     target:
       entity_id: valve.main_water_valve
   - action: logbook.log
+    continue_on_error: true
     data:
       name: Water Leak System
       message: All clear received from secondary water leak sensors.
   - action: notify.notify_all
+    continue_on_error: true
     data:
       title: '{{ clear_title }}'
       message: '{{ clear_message }}'
@@ -42,18 +56,19 @@
         channel: alert
         importance: high
         notification_icon: '{{ clear_icon }}'
-  - action: media_player.volume_set
-    continue_on_error: true
-    data:
-      entity_id: media_player.everywhere
-      volume_level: 0.6
-  - delay:
-      seconds: 2
-  - action: tts.speak
+  - action: notify.send_message
     continue_on_error: true
     target:
-      entity_id: tts.home_assistant_cloud
+      entity_id: notify.darren_wilson
     data:
-      media_player_entity_id: media_player.everywhere
+      message: "<b>✅ {{ clear_title }}</b>\n{{ clear_message }}"
+  - action: music_assistant.play_announcement
+    continue_on_error: true
+    target:
+      entity_id: media_player.everywhere_music_assistant
+    data:
+      tts_entity_id: tts.home_assistant_cloud
       message: All secondary water leak sensors are now clear.
+      announce_volume: 60
+      use_pre_announce: false
   mode: restart

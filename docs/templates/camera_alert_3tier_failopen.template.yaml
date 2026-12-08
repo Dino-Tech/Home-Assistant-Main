@@ -1,0 +1,112 @@
+# Sanitized Starter Template — 3-Tier Fail-Open Camera AI Triage (HA 2026.12+)
+# Pattern: Primary AI (Gemini 2.5 Flash) -> Fallback AI (OpenAI GPT-6 Luna) -> Fail-Open ("unverified")
+# Replace camera, sensor, AI task, and notification entities with your own.
+
+- id: example_camera_motion_failopen
+  alias: "Camera Alert: Exterior Motion (3-Tier Fail-Open)"
+  description: Captures a snapshot, classifies motion with cross-provider AI fallback, and fails open so real alerts never silently drop.
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.patio_motion
+      to: "on"
+  conditions:
+    - condition: state
+      entity_id: input_boolean.camera_alerts_enabled
+      state: "on"
+    - condition: template
+      value_template: >-
+        {{ (as_timestamp(now()) - as_timestamp(
+           state_attr('automation.camera_alert_exterior_motion_3_tier_fail_open', 'last_triggered')
+           | default(0))) > 300 }}
+  actions:
+    - continue_on_error: true
+      action: camera.snapshot
+      target:
+        entity_id: camera.patio_camera
+      data:
+        filename: /config/media/last_snapshot_patio.jpg
+    - delay:
+        seconds: 1
+
+    # Tier 1: Primary AI Vision
+    - continue_on_error: true
+      action: ai_task.generate_data
+      data:
+        entity_id: ai_task.google_ai_task
+        task_name: Patio Triage (Primary)
+        instructions: >-
+          Classify the security event in this image. Choose exactly one option:
+          "passive" (no people/vehicles), "time-sensitive" (person/vehicle visible),
+          or "critical" (suspicious activity/intrusion). Respond ONLY with the exact word.
+        attachments:
+          - media_content_id: media-source://media_source/local/last_snapshot_patio.jpg
+            media_content_type: image/jpeg
+      response_variable: triage_primary
+
+    - variables:
+        triage_primary_clean: >-
+          {%- set raw = (triage_primary.data | default('') | string | lower | trim)
+              if (triage_primary is defined and triage_primary is mapping and triage_primary.data is defined)
+              else '' -%}
+          {%- if 'critical' in raw -%}critical
+          {%- elif 'time-sensitive' in raw -%}time-sensitive
+          {%- elif 'passive' in raw -%}passive
+          {%- endif -%}
+
+    # Tier 2: Cross-Provider Fallback (runs only if Tier 1 returned empty or errored)
+    - if:
+        - condition: template
+          value_template: "{{ triage_primary_clean | trim == '' }}"
+      then:
+        - continue_on_error: true
+          action: ai_task.generate_data
+          data:
+            entity_id: ai_task.openai_ai_task
+            task_name: Patio Triage (Fallback)
+            instructions: >-
+              Classify the security event in this image. Choose exactly one option:
+              "passive" (no people/vehicles), "time-sensitive" (person/vehicle visible),
+              or "critical" (suspicious activity/intrusion). Respond ONLY with the exact word.
+            attachments:
+              - media_content_id: media-source://media_source/local/last_snapshot_patio.jpg
+                media_content_type: image/jpeg
+          response_variable: triage_fallback
+
+    # Tier 3: Fail-Open Safety Guarantee ("unverified" if both providers failed)
+    - variables:
+        triage_result: >-
+          {%- if triage_primary_clean | trim != '' -%}
+            {{ triage_primary_clean | trim }}
+          {%- else -%}
+            {%- set raw = (triage_fallback.data | default('') | string | lower | trim)
+                if (triage_fallback is defined and triage_fallback is mapping and triage_fallback.data is defined)
+                else '' -%}
+            {%- if 'critical' in raw -%}critical
+            {%- elif 'time-sensitive' in raw -%}time-sensitive
+            {%- elif 'passive' in raw -%}passive
+            {%- else -%}unverified
+            {%- endif -%}
+          {%- endif -%}
+
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ (triage_result | default('unverified') | trim) != 'passive' }}"
+          sequence:
+            - alias: Companion App Alert
+              continue_on_error: true
+              action: notify.mobile_app_primary_phone
+              data:
+                title: "Patio: {{ triage_result | default('unverified') | trim | title }} Motion"
+                message: "Motion detected on Patio camera ({{ triage_result }})."
+                data:
+                  image: /media/local/last_snapshot_patio.jpg
+                  channel: Cameras
+                  tag: patio_motion
+            - alias: Telegram Redundant Alert
+              continue_on_error: true
+              action: notify.send_message
+              target:
+                entity_id: notify.your_telegram_user
+              data:
+                message: "🎥 <b>Patio Motion ({{ triage_result | title }}):</b> Check snapshot / live camera."

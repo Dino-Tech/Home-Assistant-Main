@@ -3,48 +3,75 @@
 # --------------------------
 - fan:
     - unique_id: office_fan
-      turn_on:
-        - action: light.turn_on
-          target:
-            entity_id: light.office_ceiling_fan
-      turn_off:
-        - action: light.turn_off
-          target:
-            entity_id: light.office_ceiling_fan
+      name: Office Fan
+      availability: "{{ states('light.office_ceiling_fan') in ['on', 'off'] }}"
+      state: "{{ states('light.office_ceiling_fan') }}"
       preset_modes:
         - "off"
         - low
         - medium
         - high
         - max
+      turn_on:
+        - repeat:
+            count: 3
+            sequence:
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('light.office_ceiling_fan', 'on') }}"
+                then:
+                  - action: light.turn_on
+                    continue_on_error: true
+                    target:
+                      entity_id: light.office_ceiling_fan
+                  - wait_template: "{{ is_state('light.office_ceiling_fan', 'on') }}"
+                    timeout: "00:00:05"
+                    continue_on_timeout: true
+      turn_off:
+        - repeat:
+            count: 3
+            sequence:
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('light.office_ceiling_fan', 'off') }}"
+                then:
+                  - action: light.turn_off
+                    continue_on_error: true
+                    target:
+                      entity_id: light.office_ceiling_fan
+                  - wait_template: "{{ is_state('light.office_ceiling_fan', 'off') }}"
+                    timeout: "00:00:05"
+                    continue_on_timeout: true
       set_preset_mode:
         - action: light.turn_on
           target:
             entity_id: light.office_ceiling_fan
           data:
             brightness: >
-              {% if preset_mode == 'max' %} 255
-              {% elif preset_mode == 'high' %} 191
-              {% elif preset_mode == 'medium' %} 127
-              {% elif preset_mode == 'low' %} 63
-              {% else %} 0
-              {% endif %}
-      default_entity_id: fan.office_fan
-      name: Office Fan
+              {% set mapper = {'max': 255, 'high': 191, 'medium': 127, 'low': 63} %}
+              {{ mapper.get(preset_mode, 0) }}
       preset_mode: >
         {% if is_state('light.office_ceiling_fan', 'on') %}
-          {% set b = state_attr('light.office_ceiling_fan', 'brightness') %}
-          {% if b == 255 %} max
-          {% elif b == 191 %} high
-          {% elif b == 127 %} medium
-          {% elif b == 63 %} low
+          {% set b = state_attr('light.office_ceiling_fan', 'brightness') | int(0) %}
+          {% if b >= 250 %} max
+          {% elif b >= 180 %} high
+          {% elif b >= 120 %} medium
+          {% elif b >= 60 %} low
           {% else %} unknown
           {% endif %}
         {% else %} off
         {% endif %}
-      state: "{{ states('light.office_ceiling_fan') }}"
 
     - unique_id: bedroom_fan
+      name: Bedroom Fan
+      availability: "{{ states('light.bedroom_ceiling_fan') in ['on', 'off'] }}"
+      state: "{{ states('light.bedroom_ceiling_fan') }}"
+      preset_modes:
+        - "off"
+        - low
+        - medium
+        - high
+        - max
       turn_on:
         - action: light.turn_on
           target:
@@ -53,73 +80,112 @@
         - action: light.turn_off
           target:
             entity_id: light.bedroom_ceiling_fan
-      preset_modes:
-        - "off"
-        - low
-        - medium
-        - high
-        - max
       set_preset_mode:
         - action: light.turn_on
           target:
             entity_id: light.bedroom_ceiling_fan
           data:
             brightness: >
-              {% if preset_mode == 'max' %} 255
-              {% elif preset_mode == 'high' %} 191
-              {% elif preset_mode == 'medium' %} 127
-              {% elif preset_mode == 'low' %} 63
-              {% else %} 0
-              {% endif %}
-      default_entity_id: fan.bedroom_fan
-      name: Bedroom Fan
+              {% set mapper = {'max': 255, 'high': 191, 'medium': 127, 'low': 63} %}
+              {{ mapper.get(preset_mode, 0) }}
       preset_mode: >
         {% if is_state('light.bedroom_ceiling_fan', 'on') %}
-          {% set b = state_attr('light.bedroom_ceiling_fan', 'brightness') %}
-          {% if b == 255 %} max
-          {% elif b == 191 %} high
-          {% elif b == 127 %} medium
-          {% elif b == 63 %} low
+          {% set b = state_attr('light.bedroom_ceiling_fan', 'brightness') | int(0) %}
+          {% if b >= 250 %} max
+          {% elif b >= 180 %} high
+          {% elif b >= 120 %} medium
+          {% elif b >= 60 %} low
           {% else %} unknown
           {% endif %}
         {% else %} off
         {% endif %}
-      state: "{{ states('light.bedroom_ceiling_fan') }}"
 
     - unique_id: guest_fan
+      name: Guest Fan
+      state: "{{ states('input_boolean.guest_ceiling_fan') }}"
       turn_on:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.guest_ceiling_fan
         - action: google_assistant_sdk.send_text_command
           continue_on_error: true
           data:
             command: turn on guest ceiling fan
-        - action: input_boolean.turn_on
+      turn_off:
+        - action: input_boolean.turn_off
           target:
             entity_id: input_boolean.guest_ceiling_fan
-      turn_off:
         - action: google_assistant_sdk.send_text_command
           continue_on_error: true
           data:
             command: turn off guest ceiling fan
-        - action: input_boolean.turn_off
-          target:
-            entity_id: input_boolean.guest_ceiling_fan
-      default_entity_id: fan.guest_fan
-      name: Guest Fan
-      state: "{{ states('input_boolean.guest_ceiling_fan') }}"
 
-    - unique_id: den_fan_rf_remote
+    # OLD Den Fan (on/off only) - replaced by fan.den_fan_2 (den_fan_rf_remote2_preset) on 2026-10-04
+    # - unique_id: den_fan_rf_remote
+    #   name: Den Fan
+    #   state: "{{ states('input_boolean.den_fan') }}"
+    #   turn_on:
+    #     - action: remote.send_command
+    #       target:
+    #         entity_id: remote.universal_remote
+    #       data:
+    #         device: fan
+    #         command: power
+    #     - action: input_boolean.turn_on
+    #       target:
+    #         entity_id: input_boolean.den_fan
+    #   turn_off:
+    #     - action: remote.send_command
+    #       target:
+    #         entity_id: remote.universal_remote
+    #       data:
+    #         device: fan
+    #         command: power
+    #     - action: input_boolean.turn_off
+    #       target:
+    #         entity_id: input_boolean.den_fan
+
+    - unique_id: den_fan_rf_remote2_preset
+      name: "Den Fan 2"
+      state: "{{ states('input_boolean.den_fan_state2') }}"
+      direction: "{{ 'reverse' if is_state('input_boolean.den_fan_direction2', 'on') else 'forward' }}"
+      preset_modes:
+        - "off"
+        - low
+        - medium
+        - high
+        - max
+        - turbo
+      preset_mode: "{{ states('input_select.den_fan_preset2') }}"
+
       turn_on:
         - action: remote.send_command
+          continue_on_error: true
           target:
             entity_id: remote.universal_remote
           data:
             device: fan
-            command: power
+            command: >
+              {% set p = states('input_select.den_fan_preset2') %}
+              {% if p == 'low' %}speed_1
+              {% elif p == 'medium' %}speed_2
+              {% elif p == 'high' %}speed_3
+              {% elif p == 'max' %}speed_4
+              {% elif p == 'turbo' %}speed_6
+              {% else %}speed_2{% endif %}
         - action: input_boolean.turn_on
           target:
-            entity_id: input_boolean.den_fan
+            entity_id: input_boolean.den_fan_state2
+        - action: input_select.select_option
+          target:
+            entity_id: input_select.den_fan_preset2
+          data:
+            option: >
+              {{ 'medium' if states('input_select.den_fan_preset2') == 'off' else states('input_select.den_fan_preset2') }}
+
       turn_off:
         - action: remote.send_command
+          continue_on_error: true
           target:
             entity_id: remote.universal_remote
           data:
@@ -127,10 +193,145 @@
             command: power
         - action: input_boolean.turn_off
           target:
-            entity_id: input_boolean.den_fan
-      default_entity_id: fan.den_fan
-      name: Den Fan
-      state: "{{ states('input_boolean.den_fan') }}"
+            entity_id: input_boolean.den_fan_state2
+        - action: input_select.select_option
+          target:
+            entity_id: input_select.den_fan_preset2
+          data:
+            option: "off"
+
+      set_preset_mode:
+        - choose:
+            - conditions:
+                - condition: template
+                  value_template: "{{ preset_mode == 'off' }}"
+              sequence:
+                - action: remote.send_command
+                  continue_on_error: true
+                  target:
+                    entity_id: remote.universal_remote
+                  data:
+                    device: fan
+                    command: power
+                - action: input_boolean.turn_off
+                  target:
+                    entity_id: input_boolean.den_fan_state2
+                - action: input_select.select_option
+                  target:
+                    entity_id: input_select.den_fan_preset2
+                  data:
+                    option: "off"
+            - conditions:
+                - condition: template
+                  value_template: "{{ preset_mode != 'off' }}"
+              sequence:
+                - action: remote.send_command
+                  continue_on_error: true
+                  target:
+                    entity_id: remote.universal_remote
+                  data:
+                    device: fan
+                    command: >
+                      {% if preset_mode == 'low' %}speed_1
+                      {% elif preset_mode == 'medium' %}speed_2
+                      {% elif preset_mode == 'high' %}speed_3
+                      {% elif preset_mode == 'max' %}speed_4
+                      {% elif preset_mode == 'turbo' %}speed_6
+                      {% else %}speed_2{% endif %}
+                - action: input_boolean.turn_on
+                  target:
+                    entity_id: input_boolean.den_fan_state2
+                - action: input_select.select_option
+                  target:
+                    entity_id: input_select.den_fan_preset2
+                  data:
+                    option: "{{ preset_mode }}"
+
+      set_direction:
+        - action: remote.send_command
+          continue_on_error: true
+          target:
+            entity_id: remote.universal_remote
+          data:
+            device: fan
+            command: reverse
+        - action: input_boolean.toggle
+          target:
+            entity_id: input_boolean.den_fan_direction2
+# -------------------------------------------------------------------
+# LIGHT
+# -------------------------------------------------------------------
+- light:
+    - unique_id: cabinet_leds_rf_light
+      name: "Cabinet LEDs"
+      state: "{{ states('input_boolean.cabinet_leds_state') }}"
+      level: "{{ states('input_number.cabinet_leds_brightness') | int(255) }}"
+
+      turn_on:
+        - action: remote.send_command
+          continue_on_error: true
+          target:
+            entity_id: remote.universal_remote
+          data:
+            device: cabinet_leds
+            command: power_on
+        - delay:
+            milliseconds: 200
+        - action: remote.send_command
+          continue_on_error: true
+          target:
+            entity_id: remote.universal_remote
+          data:
+            device: cabinet_leds
+            command: >
+              {% set b = states('input_number.cabinet_leds_brightness') | int(255) %}
+              {% if b <= 85 %}dim_25
+              {% elif b <= 170 %}dim_50
+              {% else %}dim_100{% endif %}
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.cabinet_leds_state
+
+      turn_off:
+        - action: remote.send_command
+          continue_on_error: true
+          target:
+            entity_id: remote.universal_remote
+          data:
+            device: cabinet_leds
+            command: power_off
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.cabinet_leds_state
+
+      set_level:
+        - action: remote.send_command
+          continue_on_error: true
+          target:
+            entity_id: remote.universal_remote
+          data:
+            device: cabinet_leds
+            command: power_on
+        - delay:
+            milliseconds: 200
+        - action: remote.send_command
+          continue_on_error: true
+          target:
+            entity_id: remote.universal_remote
+          data:
+            device: cabinet_leds
+            command: >
+              {% if brightness <= 85 %}dim_25
+              {% elif brightness <= 170 %}dim_50
+              {% else %}dim_100{% endif %}
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.cabinet_leds_brightness
+          data:
+            value: "{{ brightness }}"
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.cabinet_leds_state
 
 # -------------------------------------------------------------------
 # COVER
@@ -139,46 +340,41 @@
     - name: Garage Door
       unique_id: garage_door
       device_class: garage
+      availability: >
+        {{ has_value('binary_sensor.garage_door_sensor_zb') and states('binary_sensor.garage_door_sensor_zb') in ['on', 'off'] }}
       position: >
-        {% if states('binary_sensor.garage_door_sensor_zb') == 'on' %}
-          100
-        {% else %}
-          0
-        {% endif %}
+        {{ 100 if is_state('binary_sensor.garage_door_sensor_zb', 'on') else 0 }}
       open_cover:
+        - condition: state
+          entity_id: binary_sensor.garage_door_sensor_zb
+          state: "off"
         - action: switch.turn_on
           target:
             entity_id: switch.garage_door
       close_cover:
+        - condition: state
+          entity_id: binary_sensor.garage_door_sensor_zb
+          state: "on"
         - action: switch.turn_on
           target:
             entity_id: switch.garage_door
       icon: >-
-        {% if is_state('binary_sensor.garage_door_sensor_zb', 'on') %}
-          mdi:garage-open-variant
-        {% else %}
-          mdi:garage-variant
-        {% endif %}
+        {{ 'mdi:garage-open-variant' if is_state('binary_sensor.garage_door_sensor_zb', 'on') else 'mdi:garage-variant' }}
 
+# -------------------------------------------------------------------
+# BINARY SENSORS
+# -------------------------------------------------------------------
 - binary_sensor:
     - name: NWS Alerts Are Active
       unique_id: nws_alerts_are_active
       state: >
         {{ states('sensor.nws_alerts_alerts') | int(0) > 0 }}
       icon: >-
-        {% if states('sensor.nws_alerts_alerts') | int(0) > 0 %}
-          mdi:alert-box-outline
-        {% else %}
-          mdi:cancel
-        {% endif %}
+        {{ 'mdi:alert-box-outline' if states('sensor.nws_alerts_alerts') | int(0) > 0 else 'mdi:cancel' }}
 
     - name: HVAC Fan
       unique_id: hvac_fan_mode
-      state: "{{ state_attr('climate.den', 'fan_mode') is not none }}"
-
-#    - name: Weather alerts active
-#      unique_id: weather_alert_detected
-#      state: '{{ states("sensor.weatheralerts_1") | float(default=0) > 0 }}'
+      state: "{{ is_state_attr('climate.den', 'fan_mode', 'on') or state_attr('climate.den', 'hvac_action') in ['cooling', 'heating', 'fan'] }}"
 
 # -------------------------------------------------------------------
 # TRIGGER SENSORS (update every 30 seconds)
@@ -186,27 +382,18 @@
 - trigger:
     - trigger: time_pattern
       seconds: "/30"
-      variables:
-        unavailable_entities: |
-          {{ label_entities('Monitored') | expand() | selectattr('state' , 'in' , ['unavailable','unknown']) | sort(attribute='name') | map(attribute='name') | list }}
-        unavailable_entity_count: |
-          {{ unavailable_entities  | count }}
-        unavailable_entity_list: |
-          {{ unavailable_entities | join(', ') }}
-
   sensor:
     - name: Unavailable Monitored Entities
       unique_id: unavailable_monitored_entities
-      state: "{{ unavailable_entity_count }}"
+      state: >
+        {% set entities = label_entities('Monitored') | expand() | selectattr('state', 'in', ['unavailable','unknown']) | list %}
+        {{ entities | count }}
       attributes:
-        monitored_entities_count: |
-          {{ label_entities('Monitored') | expand() | map(attribute='name') | list | count }}
-        unavailable: |
-          {% if unavailable_entity_count | int > 0 %} {{ unavailable_entity_list }} {% else %} No unavailable entities {% endif %}
-        previous_state: |
-          {% if this.last_changed == this.last_updated and this.state == this.attributes.previous_state %} {{ this.state }} {% else %} {{ this.attributes.previous_state }} {% endif %}
-        previous_unavailable: |
-          {% if this.last_changed == this.last_updated and this.state == this.attributes.previous_state %} {{ this.attributes.unavailable }} {% else %} {{ this.attributes.previous_unavailable }} {% endif %}
+        monitored_entities_count: >
+          {{ label_entities('Monitored') | expand() | list | count }}
+        unavailable: >
+          {% set entities = label_entities('Monitored') | expand() | selectattr('state', 'in', ['unavailable','unknown']) | map(attribute='name') | list %}
+          {{ entities | join(', ') if entities else 'No unavailable entities' }}
 
 # -------------------------------------------------------------------
 # STANDARD SENSORS
@@ -217,156 +404,158 @@
       state: "{{ state_attr('device_tracker.fmd_pixel8pro', 'battery_level') }}"
       unit_of_measurement: "%"
       device_class: battery
-      icon: mdi:battery
 
     - name: "Pixel 8 Pro Last Poll"
       unique_id: pixel_8_pro_fmd_last_poll
       state: "{{ state_attr('device_tracker.fmd_pixel8pro', 'last_poll_time') }}"
       device_class: timestamp
-      icon: mdi:clock-check
 
     - name: "Pixel 8 Pro GPS Accuracy"
       unique_id: pixel_8_pro_fmd_gps_accuracy
       state: "{{ state_attr('device_tracker.fmd_pixel8pro', 'gps_accuracy') }}"
       unit_of_measurement: "ft"
-      icon: mdi:crosshairs-gps
 
     - name: "Pixel 8 Pro Altitude"
       unique_id: pixel_8_pro_fmd_altitude
       state: "{{ state_attr('device_tracker.fmd_pixel8pro', 'altitude') }}"
       unit_of_measurement: "ft"
-      icon: mdi:elevation-rise
 
     - name: "Pixel 8 Pro Speed"
       unique_id: pixel_8_pro_fmd_speed
       state: "{{ state_attr('device_tracker.fmd_pixel8pro', 'speed') }}"
       unit_of_measurement: "mph"
-      icon: mdi:speedometer
 
     - name: "Pixel 8 Pro Location Provider"
       unique_id: pixel_8_pro_fmd_provider
       state: "{{ state_attr('device_tracker.fmd_pixel8pro', 'provider') | capitalize }}"
-      icon: mdi:access-point-network
 
-    - unique_id: windowopencount
-      default_entity_id: sensor.window_open_count
-      name: Window open count
+    - name: Window open count
+      unique_id: windowopencount
       state: >
-        {% set windows_on = states.binary_sensor
+        {{ states.binary_sensor
           | selectattr('attributes.device_class', 'eq', 'window')
           | selectattr('state', 'eq', 'on')
-          | list
-          | count %}
-        {{ windows_on }}
+          | list | count }}
 
-    - unique_id: lightsoncount
-      default_entity_id: sensor.lights_on_count
-      name: Lights on count
+    - name: Lights on count
+      unique_id: lightsoncount
       state: >
-        {% set lights_on = states.light
+        {{ states.light
           | selectattr('state', 'eq', 'on')
-          | list
-          | count %}
-        {{ lights_on }}
+          | rejectattr('attributes.entity_id', 'defined')
+          | list | count }}
 
-    - default_entity_id: sensor.pixel_8_pro_detected_activity_formatted
-      name: Pixel 8 Pro Detected Activity Formatted
+    - name: Pixel 8 Pro Detected Activity Formatted
+      unique_id: pixel_8_pro_detected_activity_formatted
       state: >
         {% set activity = states('sensor.pixel_8_pro_detected_activity') %}
-        {% if activity %}
-          {{ activity.replace('_', ' ').title() }}
-        {% else %}
-          Unknown
-        {% endif %}
+        {{ activity.replace('_', ' ').title() if activity else 'Unknown' }}
 
-    - default_entity_id: sensor.pixel_5_detected_activity_formatted
-      name: Pixel 5 Detected Activity Formatted
+    - name: Pixel 10a Detected Activity Formatted
+      unique_id: donna_detected_activity_formatted
       state: >
-        {% set activity = states('sensor.pixel_5_detected_activity') %}
-        {% if activity %}
-          {{ activity.replace('_', ' ').title() }}
-        {% else %}
-          Unknown
-        {% endif %}
+        {% set activity = states('sensor.pixel_10a_detected_activity') %}
+        {{ activity.replace('_', ' ').title() if activity else 'Unknown' }}
 
-    - unique_id: lightalarm_time_start
-      default_entity_id: sensor.lightalarm_time_start
-      name: lightalarm_time_start
+    - name: lightalarm_time_start
+      unique_id: lightalarm_time_start
       state: >
         {{ (strptime(states("input_datetime.lightalarm_time"), "%H:%M:%S") - timedelta(minutes=(states("input_number.lightalarm_duration") | int) )).strftime("%H:%M") }}
 
-    - unique_id: date_and_day_of_week
-      default_entity_id: sensor.date_long
-      name: Date and Day of week
+    - name: Date and Day of week
+      unique_id: date_and_day_of_week
       state: >
-        {% set months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] %}
-        {% set days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
-        {{ months[now().month-1] }}.{{ now().day }}th. {{ days[now().weekday()] }}
+        {{ now().strftime('%b.%dth. %A') }}
 
-    - unique_id: darrens_next_alarm
-      default_entity_id: sensor.darrens_next_alarm
-      name: Darren's Next Alarm
+    - name: Darren's Next Alarm
+      unique_id: darrens_next_alarm
       state: "{{ state_attr('sensor.pixel_8_pro_next_alarm', 'Local Time') }}"
 
-    - unique_id: donnas_next_alarm
-      default_entity_id: sensor.donnas_next_alarm
-      name: Donna's Next Alarm
-      state: "{{ state_attr('sensor.pixel_5_next_alarm', 'Local Time') }}"
+    - name: Donna's Next Alarm
+      unique_id: donnas_next_alarm
+      state: "{{ state_attr('sensor.pixel_10a_next_alarm', 'Local Time') }}"
 
-    - unique_id: day_night
-      default_entity_id: sensor.day_night
-      picture: >
-        {% if is_state('sun.sun', 'above_horizon') %}
-          /local/images-lovelace/sun.jpg
-        {% else %}
-          /local/images-lovelace/night.jpg
-        {% endif %}
-      name: Day/Night
+    - name: Day/Night
+      unique_id: day_night
       state: >
-        {% if is_state('sun.sun', 'above_horizon') %}
-          Day
-        {% else %}
-          Night
-        {% endif %}
+        {{ 'Day' if is_state('sun.sun', 'above_horizon') else 'Night' }}
+      picture: >
+        {{ '/local/images-lovelace/sun.jpg' if is_state('sun.sun', 'above_horizon') else '/local/images-lovelace/night.jpg' }}
 
-    - default_entity_id: sensor.hvac_mode
-      name: HVAC Action Mode
+    - name: HVAC Action Mode
+      unique_id: hvac_action_mode
       state: "{{ state_attr('climate.den', 'hvac_action') }}"
 
-    - unique_id: sunset
-      default_entity_id: sensor.sunset
-      state: >
-        {% set timestamp = as_timestamp(states.sun.sun.attributes.next_setting) | timestamp_custom("%I:%M") %}
-        {{ timestamp.lstrip("0") }}
-      name: sunset
+    - name: "AC Runtime Today Cool"
+      unique_id: ac_runtime_today_cool
+      state: "{{ states('sensor.ac_runtime_today_cool_raw') | float(0) | round(2) }}"
+      unit_of_measurement: "h"
+      device_class: duration
+      state_class: measurement
+      icon: mdi:timer-sand
 
-    - unique_id: sunrise
-      default_entity_id: sensor.sunrise
-      state: >
-        {% set timestamp = as_timestamp(states.sun.sun.attributes.next_rising) | timestamp_custom("%I:%M") %}
-        {{ timestamp.lstrip("0") }}
-      name: sunrise
+    - name: "AC Runtime Weekly Cool"
+      unique_id: ac_runtime_weekly_cool
+      state: "{{ states('sensor.ac_runtime_weekly_cool_raw') | float(0) | round(2) }}"
+      unit_of_measurement: "h"
+      device_class: duration
+      state_class: measurement
+      icon: mdi:chart-line
 
-    - default_entity_id: sensor.daylight
+    - name: "AC Runtime Yesterday Cool"
+      unique_id: ac_runtime_yesterday_cool
+      state: "{{ states('sensor.ac_runtime_yesterday_cool_raw') | float(0) | round(2) }}"
+      unit_of_measurement: "h"
+      device_class: duration
+      state_class: measurement
+      icon: mdi:chart-line
+
+    - name: "HVAC Idle Yesterday"
+      unique_id: hvac_idle_yesterday
+      state: "{{ states('sensor.hvac_idle_yesterday_raw') | float(0) | round(2) }}"
+      unit_of_measurement: "h"
+      device_class: duration
+      state_class: measurement
+      icon: mdi:timer-sand-complete
+
+    - name: "HVAC Idle Today"
+      unique_id: hvac_idle_today
+      state: "{{ states('sensor.hvac_idle_today_raw') | float(0) | round(2) }}"
+      unit_of_measurement: "h"
+      device_class: duration
+      state_class: measurement
+      icon: mdi:timer-sand
+
+    - name: sunset
+      unique_id: sunset
+      state: >
+        {{ as_timestamp(state_attr('sun.sun', 'next_setting')) | timestamp_custom("%I:%M") | replace(" 0", " ") }}
+
+    - name: sunrise
+      unique_id: sunrise
+      state: >
+        {{ as_timestamp(state_attr('sun.sun', 'next_rising')) | timestamp_custom("%I:%M") | replace(" 0", " ") }}
+
+    - name: daylight
+      unique_id: daylight
       state: >
         {% set nr = as_timestamp(state_attr('sun.sun','next_rising')) %}
         {% set ns = as_timestamp(state_attr('sun.sun','next_setting')) %}
         {% if nr > ns %}
-          {% set nr = nr - 60*60*24 %}
+          {% set nr = nr - 86400 %}
         {% endif %}
-        {{ (ns - nr)|timestamp_custom('%H:%M',false) }}
-      name: daylight
+        {{ (ns - nr) | timestamp_custom('%H:%M', false) }}
 
-    - default_entity_id: sensor.time_12_hour_am_pm
-      name: Time 12 Hour AM PM
-      state: "{{ as_timestamp(states('sensor.date_time_iso')) | timestamp_custom('%I:%M %p') }}"
+    - name: Time 12 Hour AM PM
+      unique_id: time_12_hour_am_pm
+      state: "{{ now().strftime('%I:%M %p') }}"
 
-    - default_entity_id: sensor.time_12_hour
-      name: Time 12 Hour
-      state: "{{ as_timestamp(states('sensor.date_time_iso')) | timestamp_custom('%I:%M') }}"
+    - name: Time 12 Hour
+      unique_id: time_12_hour
+      state: "{{ now().strftime('%I:%M') }}"
 
-    - default_entity_id: sensor.motion_count
-      name: Motion Sensors Active
+    - name: Motion Sensors Active
+      unique_id: motion_sensors_active
       state: >
         {{ states.binary_sensor | selectattr('state', 'eq', 'on') | selectattr('attributes.device_class', 'eq', 'motion') | list | count }}
 
@@ -376,9 +565,212 @@
         {% set high_tide = states('sensor.tchefuncta_river_lake_pontchartrain_la_next_high_tide') | as_datetime %}
         {% if high_tide %}
           {% set diff = high_tide - now() %}
-          {# Added | int to remove decimal points (e.g., 2.0h -> 2h) #}
           {{ (diff.total_seconds() // 3600) | int }}h {{ ((diff.total_seconds() % 3600) // 60) | int }}m
         {% else %}
           unavailable
         {% endif %}
       availability: "{{ states('sensor.tchefuncta_river_lake_pontchartrain_la_next_high_tide') | as_datetime is not none }}"
+
+    - name: "Moon Phase"
+      unique_id: moon_phase
+      state: >
+        {{ states('sensor.moon') | replace('_', ' ') | title }}
+      icon: >
+        {% set phase = states('sensor.moon') %}
+        {% set icons = {
+          'new_moon': 'mdi:moon-new',
+          'waxing_crescent': 'mdi:moon-waxing-crescent',
+          'first_quarter': 'mdi:moon-first-quarter',
+          'waxing_gibbous': 'mdi:moon-waxing-gibbous',
+          'full_moon': 'mdi:moon-full',
+          'waning_gibbous': 'mdi:moon-waning-gibbous',
+          'last_quarter': 'mdi:moon-last-quarter',
+          'waning_crescent': 'mdi:moon-waning-crescent'
+        } %}
+        {{ icons.get(phase, 'mdi:moon-full') }}
+      attributes:
+        raw_state: "{{ states('sensor.moon') }}"
+
+# -------------------------------------------------------------------
+# KITCHEN MINI SPLIT - ENERGY COST (marginal rate)
+# Rate = top-tier (>1500 kWh) all-in $/kWh from the 10/06/26 bill.
+# Mini split kWh is incremental load, so it is billed at the top tier.
+# Update the component values below when the bill rates change.
+# -------------------------------------------------------------------
+- sensor:
+    - name: "Mini Split Marginal Rate"
+      unique_id: mini_split_marginal_rate
+      unit_of_measurement: "USD/kWh"
+      icon: mdi:cash-clock
+      state: >
+        {% set kwh_billed = 1650 %}
+        {% set energy     = 0.11851 %}
+        {% set tcja       = -0.00069 %}
+        {% set fuel       = 0.03556 %}
+        {% set grid       = 0.00037 %}
+        {% set environ    = 0.00062 %}
+        {% set infra      = 15.79 / kwh_billed %}
+        {% set storm      = 12.33 / kwh_billed %}
+        {% set surcredit  = -2.44 / kwh_billed %}
+        {% set franchise  = 1.02 %}
+        {{ ((energy + tcja + fuel + grid + environ + infra + storm + surcredit) * franchise) | round(5) }}
+
+    - name: "Mini Split Cost Today"
+      unique_id: mini_split_cost_today
+      unit_of_measurement: "USD"
+      device_class: monetary
+      icon: mdi:currency-usd
+      availability: "{{ has_value('sensor.mini_split_energy_daily') and has_value('sensor.mini_split_marginal_rate') }}"
+      state: >
+        {{ (states('sensor.mini_split_energy_daily') | float(0) * states('sensor.mini_split_marginal_rate') | float(0)) | round(2) }}
+
+    - name: "Mini Split Cost Yesterday"
+      unique_id: mini_split_cost_yesterday
+      unit_of_measurement: "USD"
+      device_class: monetary
+      icon: mdi:currency-usd
+      availability: "{{ has_value('sensor.mini_split_energy_daily') and has_value('sensor.mini_split_marginal_rate') }}"
+      state: >
+        {{ (state_attr('sensor.mini_split_energy_daily', 'last_period') | float(0) * states('sensor.mini_split_marginal_rate') | float(0)) | round(2) }}
+
+    - name: "Mini Split Cost This Week"
+      unique_id: mini_split_cost_this_week
+      unit_of_measurement: "USD"
+      device_class: monetary
+      icon: mdi:currency-usd
+      availability: "{{ has_value('sensor.mini_split_energy_weekly') and has_value('sensor.mini_split_marginal_rate') }}"
+      state: >
+        {{ (states('sensor.mini_split_energy_weekly') | float(0) * states('sensor.mini_split_marginal_rate') | float(0)) | round(2) }}
+
+    - name: "Mini Split Cost Last Week"
+      unique_id: mini_split_cost_last_week
+      unit_of_measurement: "USD"
+      device_class: monetary
+      icon: mdi:currency-usd
+      availability: "{{ has_value('sensor.mini_split_energy_weekly') and has_value('sensor.mini_split_marginal_rate') }}"
+      state: >
+        {{ (state_attr('sensor.mini_split_energy_weekly', 'last_period') | float(0) * states('sensor.mini_split_marginal_rate') | float(0)) | round(2) }}
+
+    - name: "Mini Split Cost This Billing Cycle"
+      unique_id: mini_split_cost_this_billing_cycle
+      unit_of_measurement: "USD"
+      device_class: monetary
+      icon: mdi:currency-usd
+      availability: "{{ has_value('sensor.mini_split_energy_billing_cycle') and has_value('sensor.mini_split_marginal_rate') }}"
+      state: >
+        {{ (states('sensor.mini_split_energy_billing_cycle') | float(0) * states('sensor.mini_split_marginal_rate') | float(0)) | round(2) }}
+
+    - name: "Mini Split Cost Last Billing Cycle"
+      unique_id: mini_split_cost_last_billing_cycle
+      unit_of_measurement: "USD"
+      device_class: monetary
+      icon: mdi:currency-usd
+      availability: "{{ has_value('sensor.mini_split_energy_billing_cycle') and has_value('sensor.mini_split_marginal_rate') }}"
+      state: >
+        {{ (state_attr('sensor.mini_split_energy_billing_cycle', 'last_period') | float(0) * states('sensor.mini_split_marginal_rate') | float(0)) | round(2) }}
+
+    # ----------------------------------------------------------
+    # Weather Neon Card — AQI & Pollen Today / D+1 Sensors
+    # ----------------------------------------------------------
+    - name: "AQI Today"
+      unique_id: aqi_today
+      icon: mdi:air-filter
+      availability: "{{ has_value('sensor.home_aqi_us_aqi') or has_value('sensor.google_aqi_sensor') }}"
+      state: >
+        {{ states('sensor.home_aqi_us_aqi') if has_value('sensor.home_aqi_us_aqi') else states('sensor.google_aqi_sensor') }}
+      attributes:
+        category: >
+          {% set aqi = (states('sensor.home_aqi_us_aqi') if has_value('sensor.home_aqi_us_aqi') else states('sensor.google_aqi_sensor')) | float(0) %}
+          {% if aqi <= 50 %}Good ({{ aqi | int }})
+          {% elif aqi <= 100 %}Moderate ({{ aqi | int }})
+          {% elif aqi <= 150 %}Sensitive ({{ aqi | int }})
+          {% elif aqi <= 200 %}Unhealthy ({{ aqi | int }})
+          {% elif aqi <= 300 %}Very Unhealthy ({{ aqi | int }})
+          {% else %}Hazardous ({{ aqi | int }}){% endif %}
+        color_hex: >
+          {% set aqi = (states('sensor.home_aqi_us_aqi') if has_value('sensor.home_aqi_us_aqi') else states('sensor.google_aqi_sensor')) | float(0) %}
+          {% if aqi <= 50 %}#4AF2A1
+          {% elif aqi <= 100 %}#FFE14D
+          {% elif aqi <= 150 %}#FF9A3C
+          {% elif aqi <= 200 %}#FF3B5C
+          {% elif aqi <= 300 %}#B55CFF
+          {% else %}#A0204C{% endif %}
+
+    - name: "AQI D+1"
+      unique_id: aqi_d_1
+      icon: mdi:air-filter
+      availability: "{{ state_attr('sensor.google_aqi_sensor', 'forecast') is iterable and (state_attr('sensor.google_aqi_sensor', 'forecast') | length) > 0 }}"
+      state: >
+        {% set fc = state_attr('sensor.google_aqi_sensor', 'forecast') %}
+        {% set g_now = states('sensor.google_aqi_sensor') | float(0) %}
+        {% set g_next = (fc[-1].aqi | float(g_now)) if (fc is iterable and fc | length > 0) else g_now %}
+        {% set us_now = states('sensor.home_aqi_us_aqi') | float(g_now) %}
+        {# Google UAQI is inverted (100=best, 0=worst) whereas US EPA AQI is 0=best, 500=worst #}
+        {% set delta = g_now - g_next %}
+        {{ ([0, (us_now + delta) | round(0) | int] | max) }}
+
+    - name: "Pollen Today"
+      unique_id: pollen_today
+      icon: mdi:flower-pollen
+      availability: "{{ has_value('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today') }}"
+      state: >
+        {{ states('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today') }}
+      attributes:
+        category: >
+          {{ state_attr('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today', 'category') | default('None', true) }}
+        color_hex: >
+          {% set lvl = states('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today') | int(0) %}
+          {% if lvl <= 1 %}#4AF2A1
+          {% elif lvl == 2 %}#FFE14D
+          {% elif lvl == 3 %}#FF9A3C
+          {% else %}#FF3B5C{% endif %}
+
+    - name: "Pollen D+1"
+      unique_id: pollen_d_1
+      icon: mdi:flower-pollen
+      availability: "{{ state_attr('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today', 'tomorrow_value') is not none }}"
+      state: >
+        {{ state_attr('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today', 'tomorrow_value') | default(states('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today'), true) }}
+      attributes:
+        category: >
+          {{ state_attr('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today', 'tomorrow_category') | default('None', true) }}
+        color_hex: >
+          {{ state_attr('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today', 'tomorrow_color_hex') | default('#4AF2A1', true) }}
+
+    # ----------------------------------------------------------
+    # Weather Safe Fallback Sensors (MSN Primary, Weather.com / Tempest Fallback)
+    # ----------------------------------------------------------
+    - name: "Home Wind Gust Safe"
+      unique_id: home_wind_gust_safe
+      unit_of_measurement: "mph"
+      device_class: wind_speed
+      state_class: measurement
+      icon: mdi:weather-windy
+      state: >
+        {% if has_value('sensor.msn_weather_wind_gust') %}
+          {{ states('sensor.msn_weather_wind_gust') | float(0) | round(1) }}
+        {% elif has_value('sensor.home_wind_gust') %}
+          {{ states('sensor.home_wind_gust') | float(0) | round(1) }}
+        {% elif has_value('sensor.home_wind_speed') %}
+          {{ states('sensor.home_wind_speed') | float(0) | round(1) }}
+        {% elif has_value('sensor.bayou_gman_s_wind_gust') %}
+          {{ states('sensor.bayou_gman_s_wind_gust') | float(0) | round(1) }}
+        {% else %}
+          0.0
+        {% endif %}
+
+    - name: "Home Precipitation - Last 24 hours Safe"
+      unique_id: home_precipitation_last_24_hours_safe
+      unit_of_measurement: "in"
+      device_class: precipitation
+      state_class: measurement
+      icon: mdi:weather-rainy
+      state: >
+        {% if has_value('sensor.home_precipitation_last_24_hours') %}
+          {{ states('sensor.home_precipitation_last_24_hours') | float(0) | round(2) }}
+        {% elif has_value('sensor.msn_weather_precipitation_today') %}
+          {{ states('sensor.msn_weather_precipitation_today') | float(0) | round(2) }}
+        {% else %}
+          0.0
+        {% endif %}
+

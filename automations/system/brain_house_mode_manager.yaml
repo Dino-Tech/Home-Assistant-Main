@@ -1,11 +1,40 @@
 - id: brain_house_mode_manager
   alias: "Brain: House Mode Manager"
   description: "Evaluates raw presence but respects manual Sleep/Guest/Vacation overrides. Uses template conditions to handle zone-named states (e.g. Donna's Work) as well as not_home."
+  mode: restart
   triggers:
+    # Arrival: someone enters the home zone (10s debounce aligned with master_presence_control)
     - trigger: state
       entity_id:
         - person.darren
         - person.donna
+      not_from:
+        - "unknown"
+        - "unavailable"
+      to: "home"
+      for:
+        seconds: 10
+    # Departure: someone leaves the home zone
+    - trigger: state
+      entity_id:
+        - person.darren
+        - person.donna
+      from: "home"
+      not_to:
+        - "unknown"
+        - "unavailable"
+    # Boolean latch updates (from master_presence_control)
+    # Catches the race condition where the boolean changes AFTER the person trigger
+    - trigger: state
+      entity_id:
+        - input_boolean.darren_home
+        - input_boolean.donna_home
+      not_from:
+        - "unknown"
+        - "unavailable"
+      not_to:
+        - "unknown"
+        - "unavailable"
 
   conditions:
     # Do not auto-change modes if the house is manually set to these states
@@ -20,12 +49,33 @@
 
   actions:
     - choose:
-        # --- AWAY MODE: Both Darren and Donna are not home (handles zone names too) ---
+        # --- AWAY MODE: Both GPS and home-booleans must confirm absence ---
+        # The _home booleans are set ON by master_presence_control on button/GPS arrival
+        # and OFF only by the departure sequence. This prevents the GPS-only check from
+        # overriding a manual button arrival before the GPS has caught up.
         - conditions:
             - condition: template
               value_template: >
-                {{ not is_state('person.darren', 'home') and not is_state('person.donna', 'home') }}
+                {{ not is_state('person.darren', 'home')
+                   and not is_state('person.donna', 'home')
+                   and not is_state('input_boolean.darren_home', 'on')
+                   and not is_state('input_boolean.donna_home', 'on') }}
           sequence:
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: input_select.house_mode
+                  state: "away"
+            # Buffer: wait 15s to absorb GPS flutter before committing to away
+            - delay:
+                seconds: 15
+            # Re-validate presence after the delay — abort if anyone came back
+            - condition: template
+              value_template: >
+                {{ not is_state('person.darren', 'home')
+                   and not is_state('person.donna', 'home')
+                   and not is_state('input_boolean.darren_home', 'on')
+                   and not is_state('input_boolean.donna_home', 'on') }}
             - action: input_select.select_option
               target:
                 entity_id: input_select.house_mode
@@ -39,6 +89,11 @@
               value_template: >
                 {{ is_state('person.darren', 'home') or is_state('person.donna', 'home') }}
           sequence:
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: input_select.house_mode
+                  state: "home"
             - action: input_select.select_option
               target:
                 entity_id: input_select.house_mode

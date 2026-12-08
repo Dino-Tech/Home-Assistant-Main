@@ -1,46 +1,74 @@
-﻿- id: '1761884965420'
-  alias: '[Control] HVAC Mister'
-  description: Turns the HVAC mister on when cooling (if warm/dry) and off when idle.
+- id: "1761884965420"
+  alias: "[Control] HVAC Mister"
+  description: >-
+    Turns the HVAC mister on when cooling and off when idle.
+    When input_boolean.extreme_heat_active is on, the mister runs on every
+    cooling cycle regardless of sun, rain, or temperature conditions.
   triggers:
-  - entity_id: sensor.hvac_mode
-    to: cooling
-    id: turn_on
-    trigger: state
-  - entity_id: sensor.hvac_mode
-    to: idle
-    for:
-      seconds: 60
-    id: turn_off
-    trigger: state
+    - entity_id: sensor.hvac_action_mode
+      to: cooling
+      id: turn_on
+      trigger: state
+    - entity_id: sensor.outside_recent_temperature
+      above: 77
+      id: turn_on
+      trigger: numeric_state
+    - entity_id: sensor.hvac_action_mode
+      to: idle
+      for:
+        seconds: 60
+      id: turn_off
+      trigger: state
   actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: turn_on
-      - condition: state
-        entity_id: binary_sensor.night
-        state: 'off'
-      - condition: not
-        conditions:
-        - condition: state
-          entity_id: weather.home
-          state: rainy
-      - condition: numeric_state
-        entity_id: sensor.outside_recent_temperature
-        above: 77
-      sequence:
-      - target:
-          entity_id: switch.hvac_mister_2
-        action: switch.turn_on
-    - conditions:
-      - condition: trigger
-        id: turn_off
-      - condition: state
-        entity_id: switch.hvac_mister_2
-        state: 'on'
-      sequence:
-      - target:
-          entity_id: switch.hvac_mister_2
-        action: switch.turn_off
-    default: []
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: turn_on
+            - condition: state
+              entity_id: sensor.hvac_action_mode
+              state: cooling
+            - condition: state
+              entity_id: input_boolean.extreme_heat_active
+              state: "on"
+          sequence:
+            - target:
+                entity_id: switch.hvac_mister_2
+              action: switch.turn_on
+        - conditions:
+            - condition: trigger
+              id: turn_on
+            - condition: state
+              entity_id: sensor.hvac_action_mode
+              state: cooling
+            - condition: template
+              value_template: >
+                {% if is_state('sun.sun', 'above_horizon') %}
+                  true
+                {% else %}
+                  {% set last_sunset = as_timestamp(state_attr('sun.sun', 'next_setting')) - 86400 %}
+                  {{ (as_timestamp(now()) - last_sunset) < 7200 }}
+                {% endif %}
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: weather.msn_weather
+                  state: rainy
+            - condition: numeric_state
+              entity_id: sensor.outside_recent_temperature
+              above: 77
+          sequence:
+            - target:
+                entity_id: switch.hvac_mister_2
+              action: switch.turn_on
+        - conditions:
+            - condition: trigger
+              id: turn_off
+            - condition: state
+              entity_id: switch.hvac_mister_2
+              state: "on"
+          sequence:
+            - target:
+                entity_id: switch.hvac_mister_2
+              action: switch.turn_off
+      default: []
   mode: single

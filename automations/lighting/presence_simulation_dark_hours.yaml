@@ -1,0 +1,98 @@
+- id: 'presence_simulation_dark_hours'
+  alias: "Security: Random Lighting Simulation"
+  mode: single
+  triggers:
+    - trigger: sun
+      event: sunset
+      id: sunset
+    - trigger: event
+      event_type: house_mode_changed
+      event_data:
+        new_mode: away
+    - trigger: event
+      event_type: house_mode_changed
+      event_data:
+        new_mode: vacation
+  conditions:
+    - condition: state
+      entity_id: input_select.house_mode
+      state:
+        - "away"
+        - "vacation"
+    - condition: or
+      conditions:
+        - condition: trigger
+          id: sunset
+        - condition: sun
+          after: sunset
+    - condition: time
+      before: "23:00:00"
+  actions:
+    - repeat:
+        while:
+          - condition: state
+            entity_id: input_select.house_mode
+            state:
+              - "away"
+              - "vacation"
+          - condition: time
+            before: "23:00:00"
+        sequence:
+          - variables:
+              allowed_lights: >
+                {{
+                  [
+                    'light.front_flood_lights_switch_0',
+                    'light.patio_fan_light',
+                    'light.side_door_light_2',
+                    'light.left_vanity',
+                    'light.hallway_light',
+                    'light.table_light',
+                    'light.porch_light_mini',
+                    'light.vanity_right',
+                    'light.mood_lights',
+                    'light.bedroom_ceiling',
+                    'light.bathroom_mirror',
+                    'light.foyer_dimmer',
+                    'light.sink_light',
+                    'light.kitchen_ceiling_lights_2',
+                    'light.den_ceiling_light',
+                    'light.front_yard_floodlight',
+                    'light.office_ceiling_dimmer',
+                    'light.entryway_ceiling_dimmer',
+                    'light.garage_ceiling_dimmer',
+                    'light.ha2_office_1',
+                    'light.darrens_nightstand_light'
+                  ]
+                }}
+              on_lights: >
+                {{ expand(allowed_lights) | selectattr('state', 'eq', 'on') | map(attribute='entity_id') | list }}
+              off_lights: >
+                {{ expand(allowed_lights) | selectattr('state', 'eq', 'off') | map(attribute='entity_id') | list }}
+              turn_off_targets: >
+                {{ (on_lights | shuffle)[:2] }}
+              turn_on_targets: >
+                {{ (off_lights | shuffle)[:2] }}
+
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: "{{ turn_off_targets | length > 0 }}"
+                sequence:
+                  - action: light.turn_off
+                    continue_on_error: true
+                    target:
+                      entity_id: "{{ turn_off_targets }}"
+
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: "{{ turn_on_targets | length > 0 }}"
+                sequence:
+                  - action: light.turn_on
+                    continue_on_error: true
+                    target:
+                      entity_id: "{{ turn_on_targets }}"
+
+          - delay:
+              minutes: "{{ range(4, 15) | random }}"

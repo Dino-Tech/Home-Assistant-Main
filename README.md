@@ -48,6 +48,7 @@
   <!-- Quick-Jump Neon Pill Navigation Bar -->
   <p>
     <a href="https://github.com/Dino-Tech/Home-Assistant-Main"><img src="https://img.shields.io/badge/%E2%9A%A1_CODE-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00f0ff" alt="Code"/></a>
+    <a href="docs/AI_WORKFLOW.md"><img src="https://img.shields.io/badge/%F0%9F%A4%96_AI_WORKFLOW-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00ffaa" alt="AI Workflow"/></a>
     <a href="#devices"><img src="https://img.shields.io/badge/%F0%9F%8E%A5_DEVICES_%26_NVR-0a0d24?style=for-the-badge&color=0a0d24&labelColor=a855f7" alt="Devices"/></a>
     <a href="#stats"><img src="https://img.shields.io/badge/%F0%9F%93%8A_LIVE_STATS-0a0d24?style=for-the-badge&color=0a0d24&labelColor=d946ef" alt="Stats"/></a>
     <a href="#mobile"><img src="https://img.shields.io/badge/%F0%9F%93%B1_MOBILE_UI-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00f0ff" alt="Mobile Screens"/></a>
@@ -58,7 +59,7 @@
 
   <!-- WebGL 4-Gauge Live System Telemetry HUD Banner -->
   <a href="#stats">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/telemetry_hud_v3.png" alt="Dino Tech Smart Home — Live System Telemetry HUD" width="100%">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/telemetry_hud_neon.svg" alt="Dino Tech Smart Home — Live System Telemetry HUD" width="100%">
   </a>
   <br>
   <sub>Inspired by the WebGL neon plasma aesthetic of <a href="https://github.com/cerealkiller57540/neon-dual-gauge-card">neon-dual-gauge-card</a> & community documentation by <a href="https://github.com/CCOSTAN/Home-AssistantConfig/blob/master/README.md">CCOSTAN</a></sub>
@@ -67,7 +68,7 @@
 
   <a href="https://www.buymeacoffee.com/9lTxIVgZ3" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/black_img.png" alt="Buy Me A Coffee" style="height: auto !important;width: auto !important;"></a>
 
-  <h2>Currently operating <a href="https://home-assistant.io">Home Assistant</a> version 2026.11.0<br>
+  <h2>Currently operating <a href="https://home-assistant.io">Home Assistant</a> version 2026.12.0<br>
   Running on a <a href="https://amzn.to/3F3oci0">Beelink Mini PC (N100, 16GB RAM)</a></h2>
 </div>
 
@@ -80,7 +81,7 @@
 
 | Entities | Lights | Binary Sensors | Switches | Automations | Scripts | Sensors | Areas | Fans | Media Players |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 3,269 | 122 | 332 | 213 | 128 | 84 | 1,120 | 29 | 10 | 93 |
+| 3,267 | 111 | 349 | 221 | 130 | 78 | 1,160 | 29 | 10 | 78 |
 
 <details>
 <summary><strong>View Automation code and sensors for tracking</strong></summary>
@@ -90,6 +91,29 @@
 <li><a href="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/automations.yaml#L171-L188">Automation to update sensors</a></li>
 </ul>
 </details>
+
+<hr>
+
+<h3 id="ai-workflow">
+  :robot: AI Operations Workflow, Guardrails &amp; Away-From-Keyboard Ops
+  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
+</h3>
+
+<p align="center">
+  <a href="docs/AI_WORKFLOW.md">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/ai_workflow_neon.svg" alt="Dino Tech Smart Home — AI Operations &amp; Resilient Architecture" width="100%">
+  </a>
+</p>
+
+- **Safe AI Engineering Loop:** Persistent operations rules (`GEMINI.md` + `AGENT_INSTRUCTIONS.md`) enforce a 9-point Pre-Flight audit, protect WAF-critical routines, prevent `.storage/*` edits or blind restarts, and validate every YAML change live through `ha-mcp` (`config_check` + domain reloads).
+- **Away-From-Keyboard Telegram Ops Loop:** Scheduled daily health watchdogs and twice-daily log/update briefs send HTML summaries with one-tap Telegram inline buttons (`Acknowledge`, `Approve Safe Updates`, `Hold`, `/status`) backed by Home Assistant input helpers for unattended execution on the next cycle.
+- **3-Tier Fail-Open AI & Dual-Channel Safety:** Camera vision, voice search, and TTS briefings fail over cleanly between `Gemini 2.5 Flash`, `GPT-6 Luna`, and offline Jinja/fail-open fallbacks, while fire, leak, power-quality, and Alarmo alerts deliver simultaneously to the Companion App and Telegram.
+
+<p align="center">
+  <a href="docs/AI_WORKFLOW.md">
+    <img src="https://img.shields.io/badge/EXPLORE_FULL_AI_WORKFLOW_%26_SETUP_GUIDE_%E2%86%92-0a0d24?style=for-the-badge&color=00f0ff&labelColor=0a0d24" alt="Explore Full AI Workflow &amp; Setup Guide"/>
+  </a>
+</p>
 
 <hr>
 
@@ -109,12 +133,12 @@ All 11 security cameras run **100% locally** with no cloud dependencies, paired 
 | 1 | [Google Nest Doorbell](https://www.home-assistant.io/integrations/nest/) | Google Nest SDM / WebRTC | Porch / Side Door |
 
 **Streaming, Recording & AI Vision Stack:**
-- **[go2rtc](https://github.com/AlexxIT/go2rtc) v1.9.14** — RTSP stream aggregation + low-latency WebRTC relay
+- **[go2rtc](https://github.com/AlexxIT/go2rtc) v1.10.0** — RTSP stream aggregation + low-latency WebRTC relay
 - **[WebRTC Camera](https://github.com/AlexxIT/WebRTC)** — Instant browser/kiosk streams in Lovelace & wall-mounted Nest displays
 - **[Reolink Integration](https://www.home-assistant.io/integrations/reolink/)** — Native local HA integration (91 entities + AI person/vehicle/pet detection)
 - **[Google Nest Integration](https://www.home-assistant.io/integrations/nest/)** — Nest Doorbell live stream, chime events, and unified front-door person detection
 - **[$15 Thingino NVR](https://github.com/themactep/thingino-firmware/wiki/Integration:-$15-NVR)** — Local network video recording with automated clip & snapshot retention cleanup
-- **Gemini 3.8 Flash AI Video Triage (`script.analyze_motion_clip`)** — Records 10-second MP4 motion clips (`script.record_motion_clip`) and runs 2-stage multimodal AI scene analysis (including property-boundary Street vs. Driveway/Yard triage to eliminate false-positive street pedestrian alerts) before broadcasting TTS summaries or mobile snapshots
+- **3-Tier Fail-Open AI Video Triage (`script.analyze_motion_clip`)** — Records 10-second MP4 motion clips (`script.record_motion_clip`) across all 5 `camera_alert_*.yaml` automations using `Gemini 2.5 Flash` primary analysis -> `GPT-6 Luna` `.jpg` fallback -> fail-open `unverified` alert (including property-boundary Street vs. Driveway/Yard triage) so security alerts never silently drop
 - **Fire TV Picture-in-Picture Overlays (`nfandroidtv`)** — Live camera snapshots/alerts pushed directly to TV screens on motion
 - All local cameras isolated on a dedicated VLAN
 
@@ -142,8 +166,8 @@ SmartThings has long been retired in favor of **direct local control** across Z-
 | --- | --- | --- | --- |
 | **Climate & HVAC** | [Google Nest Thermostat](https://amzn.to/2TVTw7v)<br>Mini-Split AC + **SMLIGHT SLWF-01Pro** | `nest`<br>`esphome` | **Den** (Central HVAC) & **Kitchen** (Mini-Split AC synced to Den cooling + HVAC condenser mister) |
 | **Smoke, CO & Heat** | 3 × [Google Nest Protect](https://amzn.to/2wKsJmm)<br>2 × First Alert **SMCO410** (Z-Wave)<br>1 × [First Alert **ZCOMBO**](https://amzn.to/2VZ9JLv) (Z-Wave)<br>1 × **Shelly Smoke** | `nest_protect`<br>`zwave_js`<br>`zwave_js`<br>`shelly` | **Kitchen, Hallway, Garage** (Smoke/CO/Heat/Pathlight)<br>**Bedroom, Office** (Z-Wave 800LR Smoke & CO)<br>**Laundry Room** (Z-Wave Smoke & CO)<br>**Guest Room** (Wi-Fi Smoke Detector) |
-| **Water Leak & Valve Protection** | **YoLink Motorized Main Water Valve** + 5 × YoLink Leak Sensors | `yolink` | **Main Water Shutoff** + **Attic HVAC, Water Heater, Washer, Ensuite Sink, Bathroom** |
-| **Local Zigbee & Z-Wave Coordinators** | **SMLIGHT SLZB-06** (Network Zigbee)<br>**Zooz ZST39 LR** (800-Series Z-Wave LR) | `zha`<br>`zwave_js` | Coordinates Zigbee presence/motion/door sensors & smart plugs (`SONOFF`, `Third Reality`, `Aqara`) and Z-Wave 800LR devices (`First Alert`, `Shelly Wave`, `Minoston`) |
+| **Water Leak & Valve Protection** | **YoLink Motorized Main Water Valve** (`yolink` Cloud) + **9 × Leak Sensors** (7 × YoLink Local + 2 × RF/MQTT) | `yolocal`<br>`yolink`<br>`mqtt` | **Main Water Shutoff** + **Attic HVAC, Water Heater, Washer, Bathroom, Kitchen Sink, Master Vanities, Dishwasher, &amp; Ensuite Toilet** with dual-channel **Companion App + Telegram** alerts |
+| **Local Zigbee & Z-Wave Coordinators** | **SMLIGHT SLZB-06** (Network Zigbee)<br>**Zooz ZST39 LR** (800-Series Z-Wave LR)<br>**Hybrid YoLink Local (`yolocal`) + Cloud** | `zha`<br>`zwave_js`<br>`yolocal` / `yolink` | Coordinates Zigbee presence/motion/door sensors & smart plugs (`SONOFF`, `Third Reality`, `Aqara`), Z-Wave 800LR devices (`First Alert`, `Shelly Wave`, `Minoston`), and 14 local YoLink sensors/relays on `yolocal` (keeping Main Valve + 3 `LockV2` smart locks on YoLink Cloud) |
 | **Shelly & ESPHome Local Control** | 20+ **Shelly Plus Wall Dimmers** & **1/1PM Mini Gen3** Relays, **Shelly H&T**, **BLU Gateways**, **Broadlink RM4 Pro** | `shelly`<br>`esphome`<br>`broadlink` | Whole-home lighting dimmers, exhaust fan humidity managers, garage door control, RF ceiling fans, and local **ESPHome** nodes |
 
 **Key Climate, Safety & Presence Workflows:**
@@ -184,7 +208,7 @@ The home network is built around an enterprise **Ubiquiti UniFi** core with dedi
 <br>
 <ul>
 <li><strong>Power & UPS Monitoring:</strong> <code>UPS Status Notifications</code> (instant alerts on utility power loss, battery runtime, and restoration via NUT)</li>
-<li><strong>System & Integration Health:</strong> <code>Integration Watchdog</code>, <code>Watchdog: Stale Sensor Check</code>, <code>Unavailable Entities 2-Hour Check</code>, <code>Watchdog: Automatic Backup Size Alert</code>, <code>Report state on start-up</code></li>
+<li><strong>System & Integration Health:</strong> <code>Integration Watchdog</code>, <code>Watchdog: Stale Sensor Check</code>, <code>Unavailable Entities 4-Hour Check</code>, <code>Watchdog: Automatic Backup Size Alert</code>, <code>Report state on start-up</code>, <code>[System] Telegram Agent Callbacks &amp; /status</code> (paired with scheduled daily AI Health Watchdog &amp; twice-daily Logs/Updates Briefs)</li>
 </ul>
 </details>
 
@@ -200,7 +224,7 @@ Whole-home control, media, and voice are unified across wall-mounted **Fully Kio
 | Category | Devices | Integration | Locations & Capabilities |
 | --- | --- | --- | --- |
 | **Wall Kiosks & Tablets** | 2 × **Digiland 10.1" (`DL1036`)** Kiosks<br>1 × **Google Pixel Tablet (`Pixel Fully`)** | `fully_kiosk`<br>`browser_mod` | **Den (Main Kiosk)**, **Master Ensuite**, & **Pixel Tablet** — auto-changing video wallpapers, motion wake/sleep, and popup cards |
-| **AI Voice Satellites** | 2 × **Home Assistant Voice Preview Edition (Voice PE)** | `esphome`<br>`assist_satellite` | **Office** & **Den** — local ESP32-S3 voice hardware powered by **OpenAI `gpt-5.4-mini` / `gpt-6-luna`** (`SmarterVoice`) & **Google `gemini-3.8-flash`** (`JARVIS`) |
+| **AI Voice Satellites** | 2 × **Home Assistant Voice Preview Edition (Voice PE)** | `esphome`<br>`assist_satellite` | **Office** & **Den** — local ESP32-S3 voice hardware powered by **OpenAI `gpt-6-luna`** &amp; **Google `gemini-2.5-flash`** (`JARVIS`, `Google AI Search` with ChatGPT web-search fallback, plus 3-tier fail-open TTS daily &amp; bedtime briefings) |
 | **Smart Displays** | 3 × **Google Nest Hub**<br>1 × **Lenovo Smart Clock** | `cast`<br>`music_assistant` | **Office**, **Entryway**, **Kitchen Cabinet**, & **Guest Room** — camera live-view casting, TTS announcements, and media dashboards |
 | **Multi-Room Audio** | 4 × **Google Nest Audio**<br>2 × **Google Home**<br>4 × **Google Home Mini**<br>3 × **Insignia Voice Speaker**<br>1 × **Esparagus Audio Brick** (ESP32) | `music_assistant`<br>`cast`<br>`esphome` | **12+ Speakers & Cast Groups** across Den, Living Room, Foyer, Kitchen, Bedroom, Bathroom, Ensuite, Garage (Stereo Pair), TV (Stereo Pair), and Patio |
 | **TVs & Ambient Sync** | **Samsung 65" 4K (`Den TV`)** + **Google TV Streamer**<br>**TCL (`Ensuite TV`)** + **onn. 4K Plus**<br>**Guest Room TV** (**onn. 4K Box**) & **Bedroom TV** (**Chromecast**)<br>**GLEDOPTO Ethernet WLED** + **SceneGlow** | `samsungtv_smart`<br>`androidtv_remote`<br>`nfandroidtv`<br>`wled` / `sceneglow` | Real-time **SceneGlow + WLED** ambient TV bias lighting in the Den + live **Picture-in-Picture camera motion overlays** on TVs via `nfandroidtv` |
@@ -227,7 +251,7 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 | Category | Hardware | Protocol / Integration | Coverage & Details |
 | --- | --- | --- | --- |
 | **Hardwired Alarm Panels** | **Konnected Alarm Panel Pro** (12-Zone PoE/Ethernet)<br>**Konnected Alarm Panel** (6-Zone Wi-Fi) | `esphome`<br>`alarmo` | 18 hardwired zones covering **Garage, Living Room, Master, Guest, Kitchen Bay, & Office/WC Windows**, **Back & Garage Entry Doors**, wired **Ceiling PIR Motion** (Den, Ensuite, Laundry), warning piezos, & **Main Siren** |
-| **Smart Locks & Garage** | 2 × **YoLink Smart Locks (`LockV2`)** + **Back Door Lock**<br>**Shelly Plus 1** Garage Controller | `yolink`<br>`shelly` | **Front Door**, **Side Door**, **Back Door**, & **Garage Door** with automated away-alerting and actionable mobile close notifications |
+| **Smart Locks & Garage** | 3 × **YoLink Smart Locks (`LockV2`)**<br>**Shelly Plus 1** Garage Controller | `yolink`<br>`shelly` | **Front Door**, **Side Door**, &amp; **Back Door** (`wyzeapi` &amp; legacy Wyze lock retired) + **Garage Door** with automated away-alerting, actionable mobile close notifications, and dual-channel **Companion App + Telegram** alerts on Alarmo triggered, fire/smoke/CO/heat, water leak, and Ting hazard/voltage events |
 | **mmWave Human Presence** | **SONOFF SNZB-06P**, **Athom Presence Sensor**, **AtomS3 Motion**, **Tuya TS0225** | `zha`<br>`esphome` | Stationary human presence detection in **Office**, **Kitchen**, **Den**, and **Ensuite** |
 | **Zigbee, Z-Wave & LoRa Sensors** | **YoLink LoRa** Outdoor Motion & Door Sensors<br>**Third Reality** (`3RSNL02043Z` Nightlight/Motion, `3RMS16BZ`, `3RDS17BZ`)<br>**SONOFF / Aqara / eWeLink** Motion & Contact<br>**Shelly Motion 2** & **Philio Z-Wave PST02A** | `yolink`<br>`zha`<br>`shelly`<br>`zwave_js` | Whole-home indoor/outdoor perimeter & room motion (**Porch, Driveway/Side, Patio, Foyer, Bedroom, Guest, Garage, Hallway**) + **LoRa Mailbox Sensor** |
 

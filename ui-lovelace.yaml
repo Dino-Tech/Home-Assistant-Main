@@ -133,8 +133,7 @@ views:
         extra_styles: |
           @keyframes haPulse {
             0%   { filter: drop-shadow(0 0 25px var(--accent-color)); }
-            50%  { filter: drop-shadow(0 0 60px var(--accent-color))
-                           drop-shadow(0 0 100px var(--accent-color)); }
+            50%  { filter: drop-shadow(0 0 60px var(--accent-color)) drop-shadow(0 0 100px var(--accent-color)); }
             100% { filter: drop-shadow(0 0 25px var(--accent-color)); }
           }
 
@@ -233,8 +232,14 @@ views:
             layout: compact
             sortOrder: severity
             hideNoAlerts: true
-            contrast: strict
-            dismissable: true
+            enhanceContrast: strict
+            allowDismiss: true
+            dismissTrigger: both
+            showDismissUndo: true
+            reformatText: true
+            showGeometry: true
+            geometryStyle: map
+            showMyLocation: true
             animations: true
             visibility:
               - condition: state
@@ -253,249 +258,249 @@ views:
                   background: rgba(79, 79, 79, 0.5);
                   margin: 0px !important;
                   padding: 0px !important;
-                  height: 168px !important;
+                  height: 316px !important;
                   overflow: hidden;
                 }
-            entity: weather.bayou_gman_s
+            entity: weather.msn_weather
             sun_entity: sun.sun
-            time_format: 12
-            temperature_sensor: sensor.outside_recent_temperature
-            humidity_sensor: sensor.outside_humidity_at_home
-            show_humidity: true
-            forecast_rows: 0
+            weather_animation: true
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
                   popup_card_id: current_weather_popup
+            sections:
+              forecast_strip:
+                hide: true
+              forecast_list:
+                count: 5
+              header:
+                rows:
+                  - segments:
+                      - type: icon
+                        icon: mdi:thermometer
+                      - type: entity
+                        entity_id: sensor.msn_weather_temperature
+                      - type: spacer
+                      - type: weather
+                  - font_size: 4rem
+                    alignment: center
+                    segments:
+                      - type: time
+                        time_pattern: "h:mm a"
+                  - alignment: center
+                    segments:
+                      - type: icon
+                        icon: mdi:calendar
+                      - type: date
 
           - type: grid
             square: false
             columns: 2
             cards:
-              - type: custom:stack-in-card
-                uix:
-                  style: |
-                    ha-card {
-                      backdrop-filter: blur(12px);
-                      background: rgba(79, 79, 79, 0.5);
-                    }
-                mode: vertical
-                cards:
-                  - type: custom:mushroom-person-card
-                    entity: person.darren
-                    use_entity_picture: true
-                    hide_name: true
-                    layout: vertical
-                    tap_action:
-                      action: fire-dom-event
-                      browser_mod:
-                        service: browser_mod.popup
-                        data:
-                          popup_card_id: darren_location_popup
-                  - type: custom:mushroom-chips-card
-                    uix:
-                      style: |
-                        ha-card {
-                          background: transparent !important;
-                        }
-                    chips:
-                      - type: template
-                        icon_color: |2-
-                                    {% set state=states('device_tracker.94_45_60_5f_c7_00') %}
-                                    {% if state=='home' %}
-                                    green
-                                    {% elif state=='away' %}
-                                    DimGray
-                                    {% endif %}
-                        entity: device_tracker.94_45_60_5f_c7_00
-                        icon: mdi:wifi
-                        tap_action:
-                          action: more-info
-                      - type: template
-                        icon_color: |2-
-                                    {% set state=states('input_boolean.darren_home') %}
-                                    {% if state=='on' %}
-                                    green
-                                    {% elif state=='off' %}
-                                    DimGray
-                                    {% endif %}
-                        entity: input_boolean.darren_home
-                        icon: mdi:home-heart
-                        tap_action:
-                          action: more-info
-                      - type: template
-                        entity: sensor.pixel_8_pro_battery_level
-                        icon: |2
-                                    {% set bl = states('sensor.pixel_8_pro_battery_level') | int %}
-                                    {% if bl < 10 %} mdi:battery-outline
-                                    {% elif bl < 20 %} mdi:battery-10
-                                    {% elif bl < 30 %} mdi:battery-20
-                                    {% elif bl < 40 %} mdi:battery-30
-                                    {% elif bl < 50 %} mdi:battery-40
-                                    {% elif bl < 60 %} mdi:battery-50
-                                    {% elif bl < 70 %} mdi:battery-60
-                                    {% elif bl < 80 %} mdi:battery-70
-                                    {% elif bl < 90 %} mdi:battery-80
-                                    {% elif bl < 100 %} mdi:battery-90
-                                    {% elif bl == 100 %} mdi:battery
-                                    {% else %} mdi:battery-unknown
-                                    {% endif %}
-                        icon_color: |2-
-                                    {% set bl = states('sensor.pixel_8_pro_battery_level') | int %}
-                                    {% if bl < 10 %} red
-                                    {% elif bl < 20 %} red
-                                    {% elif bl < 30 %} red
-                                    {% elif bl < 40 %} yellow
-                                    {% elif bl < 50 %} orange
-                                    {% elif bl < 60 %} green
-                                    {% elif bl < 70 %} green
-                                    {% elif bl < 80 %} green
-                                    {% elif bl < 90 %} green
-                                    {% elif bl < 100 %} green
-                                    {% elif bl == 100 %} green
-                                    {% else %} grey
-                                    {% endif %}
-                        tap_action:
-                          action: fire-dom-event
-                          browser_mod:
-                            service: browser_mod.popup
-                            data:
-                              popup_card_id: darren_battery_popup
-                    alignment: center
-              - type: custom:stack-in-card
-                uix:
-                  style: |
-                    ha-card {
-                      backdrop-filter: blur(12px);
-                      background: rgba(79, 79, 79, 0.5);
-                    }
-                mode: vertical
-                cards:
-                  - type: custom:mushroom-person-card
-                    entity: person.donna
-                    use_entity_picture: true
-                    hide_name: true
-                    layout: vertical
-                    tap_action:
-                      action: fire-dom-event
-                      browser_mod:
-                        service: browser_mod.popup
-                        data:
-                          popup_card_id: donna_location_popup
-                  - type: custom:mushroom-chips-card
-                    uix:
-                      style: |
-                        ha-card {
-                          box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
-                          background: transparent !important;
-                        }
-                    chips:
-                      - type: template
-                        icon_color: |2-
-                                    {% set state=states('sensor.pixel_10a_battery_state') %}
-                                    {% if state=='charging' %}
-                                    green
-                                    {% elif state=='discharging' %}
-                                    DimGray
-                                    {% endif %}
-                        entity: sensor.pixel_10a_battery_state
-                        icon: mdi:power-plug
-                        tap_action:
-                          action: more-info
-                      - type: template
-                        icon_color: |2-
-                                    {% set state=states('input_boolean.donna_home') %}
-                                    {% if state=='on' %}
-                                    green
-                                    {% elif state=='off' %}
-                                    DimGray
-                                    {% endif %}
-                        entity: input_boolean.donna_home
-                        icon: mdi:home-heart
-                        tap_action:
-                          action: more-info
-                      - type: template
-                        entity: sensor.pixel_10a_battery_level
-                        icon: |2
-                                    {% set bl = states('sensor.pixel_10a_battery_level') | int %}
-                                    {% if bl < 10 %} mdi:battery-outline
-                                    {% elif bl < 20 %} mdi:battery-10
-                                    {% elif bl < 30 %} mdi:battery-20
-                                    {% elif bl < 40 %} mdi:battery-30
-                                    {% elif bl < 50 %} mdi:battery-40
-                                    {% elif bl < 60 %} mdi:battery-50
-                                    {% elif bl < 70 %} mdi:battery-60
-                                    {% elif bl < 80 %} mdi:battery-70
-                                    {% elif bl < 90 %} mdi:battery-80
-                                    {% elif bl < 100 %} mdi:battery-90
-                                    {% elif bl == 100 %} mdi:battery
-                                    {% else %} mdi:battery-unknown
-                                    {% endif %}
-                        icon_color: |2-
-                                    {% set bl = states('sensor.pixel_10a_battery_level') | int %}
-                                    {% if bl < 10 %} red
-                                    {% elif bl < 20 %} red
-                                    {% elif bl < 30 %} red
-                                    {% elif bl < 40 %} yellow
-                                    {% elif bl < 50 %} orange
-                                    {% elif bl < 60 %} green
-                                    {% elif bl < 70 %} green
-                                    {% elif bl < 80 %} green
-                                    {% elif bl < 90 %} green
-                                    {% elif bl < 100 %} green
-                                    {% elif bl == 100 %} green
-                                    {% else %} grey
-                                    {% endif %}
-                        tap_action:
-                          action: fire-dom-event
-                          browser_mod:
-                            service: browser_mod.popup
-                            data:
-                              popup_card_id: donna_battery_popup
-                    alignment: center
+              - type: custom:uix-forge
+                foundry: glass_tile
+                element_base:
+                  type: custom:stack-in-card
+                  mode: vertical
+                  cards:
+                    - type: custom:mushroom-person-card
+                      entity: person.darren
+                      use_entity_picture: true
+                      hide_name: true
+                      layout: vertical
+                      tap_action:
+                        action: fire-dom-event
+                        browser_mod:
+                          service: browser_mod.popup
+                          data:
+                            popup_card_id: darren_location_popup
+                    - type: custom:mushroom-chips-card
+                      uix:
+                        style: |
+                          ha-card {
+                            background: transparent !important;
+                          }
+                      chips:
+                        - type: template
+                          icon_color: |2-
+                                      {% set state=states('device_tracker.94_45_60_5f_c7_00') %}
+                                      {% if state=='home' %}
+                                      green
+                                      {% elif state=='away' %}
+                                      DimGray
+                                      {% endif %}
+                          entity: device_tracker.94_45_60_5f_c7_00
+                          icon: mdi:wifi
+                          tap_action:
+                            action: more-info
+                        - type: template
+                          icon_color: |2-
+                                      {% set state=states('input_boolean.darren_home') %}
+                                      {% if state=='on' %}
+                                      green
+                                      {% elif state=='off' %}
+                                      DimGray
+                                      {% endif %}
+                          entity: input_boolean.darren_home
+                          icon: mdi:home-heart
+                          tap_action:
+                            action: more-info
+                        - type: template
+                          entity: sensor.pixel_8_pro_battery_level
+                          icon: |2
+                                      {% set bl = states('sensor.pixel_8_pro_battery_level') | int(999) %}
+                                      {% if bl < 10 %} mdi:battery-outline
+                                      {% elif bl < 20 %} mdi:battery-10
+                                      {% elif bl < 30 %} mdi:battery-20
+                                      {% elif bl < 40 %} mdi:battery-30
+                                      {% elif bl < 50 %} mdi:battery-40
+                                      {% elif bl < 60 %} mdi:battery-50
+                                      {% elif bl < 70 %} mdi:battery-60
+                                      {% elif bl < 80 %} mdi:battery-70
+                                      {% elif bl < 90 %} mdi:battery-80
+                                      {% elif bl < 100 %} mdi:battery-90
+                                      {% elif bl == 100 %} mdi:battery
+                                      {% else %} mdi:battery-unknown
+                                      {% endif %}
+                          icon_color: |2-
+                                      {% set bl = states('sensor.pixel_8_pro_battery_level') | int(999) %}
+                                      {% if bl < 10 %} red
+                                      {% elif bl < 20 %} red
+                                      {% elif bl < 30 %} red
+                                      {% elif bl < 40 %} yellow
+                                      {% elif bl < 50 %} orange
+                                      {% elif bl < 60 %} green
+                                      {% elif bl < 70 %} green
+                                      {% elif bl < 80 %} green
+                                      {% elif bl < 90 %} green
+                                      {% elif bl < 100 %} green
+                                      {% elif bl == 100 %} green
+                                      {% else %} grey
+                                      {% endif %}
+                          tap_action:
+                            action: fire-dom-event
+                            browser_mod:
+                              service: browser_mod.popup
+                              data:
+                                popup_card_id: darren_battery_popup
+                      alignment: center
+              - type: custom:uix-forge
+                foundry: glass_tile
+                element_base:
+                  type: custom:stack-in-card
+                  mode: vertical
+                  cards:
+                    - type: custom:mushroom-person-card
+                      entity: person.donna
+                      use_entity_picture: true
+                      hide_name: true
+                      layout: vertical
+                      tap_action:
+                        action: fire-dom-event
+                        browser_mod:
+                          service: browser_mod.popup
+                          data:
+                            popup_card_id: donna_location_popup
+                    - type: custom:mushroom-chips-card
+                      uix:
+                        style: |
+                          ha-card {
+                            box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                            background: transparent !important;
+                          }
+                      chips:
+                        - type: template
+                          icon_color: |2-
+                                      {% set state=states('sensor.pixel_10a_battery_state') %}
+                                      {% if state=='charging' %}
+                                      green
+                                      {% elif state=='discharging' %}
+                                      DimGray
+                                      {% endif %}
+                          entity: sensor.pixel_10a_battery_state
+                          icon: mdi:power-plug
+                          tap_action:
+                            action: more-info
+                        - type: template
+                          icon_color: |2-
+                                      {% set state=states('input_boolean.donna_home') %}
+                                      {% if state=='on' %}
+                                      green
+                                      {% elif state=='off' %}
+                                      DimGray
+                                      {% endif %}
+                          entity: input_boolean.donna_home
+                          icon: mdi:home-heart
+                          tap_action:
+                            action: more-info
+                        - type: template
+                          entity: sensor.pixel_10a_battery_level
+                          icon: |2
+                                      {% set bl = states('sensor.pixel_10a_battery_level') | int(999) %}
+                                      {% if bl < 10 %} mdi:battery-outline
+                                      {% elif bl < 20 %} mdi:battery-10
+                                      {% elif bl < 30 %} mdi:battery-20
+                                      {% elif bl < 40 %} mdi:battery-30
+                                      {% elif bl < 50 %} mdi:battery-40
+                                      {% elif bl < 60 %} mdi:battery-50
+                                      {% elif bl < 70 %} mdi:battery-60
+                                      {% elif bl < 80 %} mdi:battery-70
+                                      {% elif bl < 90 %} mdi:battery-80
+                                      {% elif bl < 100 %} mdi:battery-90
+                                      {% elif bl == 100 %} mdi:battery
+                                      {% else %} mdi:battery-unknown
+                                      {% endif %}
+                          icon_color: |2-
+                                      {% set bl = states('sensor.pixel_10a_battery_level') | int(999) %}
+                                      {% if bl < 10 %} red
+                                      {% elif bl < 20 %} red
+                                      {% elif bl < 30 %} red
+                                      {% elif bl < 40 %} yellow
+                                      {% elif bl < 50 %} orange
+                                      {% elif bl < 60 %} green
+                                      {% elif bl < 70 %} green
+                                      {% elif bl < 80 %} green
+                                      {% elif bl < 90 %} green
+                                      {% elif bl < 100 %} green
+                                      {% elif bl == 100 %} green
+                                      {% else %} grey
+                                      {% endif %}
+                          tap_action:
+                            action: fire-dom-event
+                            browser_mod:
+                              service: browser_mod.popup
+                              data:
+                                popup_card_id: donna_battery_popup
+                      alignment: center
 
       - type: horizontal-stack
         cards:
-          - show_name: true
-            show_icon: false
-            name: Darren Arrived
-            icon_height: 34px
-            type: button
-            tap_action:
-              action: perform-action
-              perform_action: input_button.press
-              target:
-                entity_id: input_button.darren_arrives_home
-              confirmation:
-                text: "Darren has arrived home?"
-            entity: input_button.darren_arrives_home
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
-          - show_name: true
-            show_icon: false
-            name: Donna Arrived
-            icon_height: 34px
-            type: button
-            tap_action:
-              action: perform-action
-              perform_action: input_button.press
-              target:
-                entity_id: input_button.donna_arrives_home
-              confirmation:
-                text: "Donna has arrived home?"
-            entity: input_button.donna_arrives_home
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Darren Arrived
+              tap_action:
+                action: perform-action
+                perform_action: input_button.press
+                target:
+                  entity_id: input_button.darren_arrives_home
+                confirmation:
+                  text: "Darren has arrived home?"
+              entity: input_button.darren_arrives_home
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Donna Arrived
+              tap_action:
+                action: perform-action
+                perform_action: input_button.press
+                target:
+                  entity_id: input_button.donna_arrives_home
+                confirmation:
+                  text: "Donna has arrived home?"
+              entity: input_button.donna_arrives_home
 
       - type: horizontal-stack
         cards:
@@ -505,11 +510,16 @@ views:
             icon_color: '{{ is_state(entity, "open") | iif(''yellow'', ''white'') }}'
             primary: Garage Door
             secondary: >-
-              {% if is_state(config.entity, 'closed') %}
-              was closed {{relative_time(states.cover.garage_door.last_changed) }} ago.
-              {%else%}
-              was opened {{relative_time(states.cover.garage_door.last_changed) }} ago.
-              {%endif%}
+              {% set e = states.cover.garage_door %}
+              {% if e is not none and e.last_changed is not none %}
+                {% if is_state(config.entity, 'closed') %}
+                was closed {{ relative_time(e.last_changed) }} ago.
+                {% else %}
+                was opened {{ relative_time(e.last_changed) }} ago.
+                {% endif %}
+              {% else %}
+                Unavailable
+              {% endif %}
             multiline_secondary: true
             uix:
               style: |
@@ -568,176 +578,119 @@ views:
 
       - type: horizontal-stack
         cards:
-          - show_name: true
-            show_icon: false
-            name: Fans
-            icon_height: 34px
-            type: button
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  popup_card_id: fans_popup
-            entity: sun.sun
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
-          - show_name: true
-            name: Weather
-            show_icon: false
-            icon_height: 34px
-            icon: mdi:weather-partly-cloudy
-            type: button
-            entity: sun.sun
-            tap_action:
-              action: navigate
-              navigation_path: /dashboard-test/forecast?disable_km
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
-          - show_name: true
-            show_icon: false
-            icon_height: 34px
-            type: button
-            name: Air
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  popup_card_id: thermostat
-            entity: sun.sun
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Fans
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    popup_card_id: fans_popup
+              entity: sun.sun
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Weather
+              icon: mdi:weather-partly-cloudy
+              entity: sun.sun
+              tap_action:
+                action: navigate
+                navigation_path: /dashboard-test/forecast?disable_km
+              hold_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    popup_card_id: neon_weather_popup
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Air
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    popup_card_id: thermostat
+              entity: sun.sun
 
       - type: horizontal-stack
         cards:
-          - show_name: true
-            show_icon: false
-            icon_height: 34px
-            type: button
-            name: Disarm
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.turn_on
-              target:
-                entity_id: input_boolean.alarm_disarm_switch
-              confirmation:
-                text: "Disarm the alarm?"
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
-          - show_name: true
-            show_icon: false
-            name: Night
-            icon_height: 34px
-            type: button
-            tap_action:
-              action: perform-action
-              perform_action: script.turn_on
-              target:
-                entity_id: script.good_night
-              confirmation:
-                text: "Set house to Sleep mode?"
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
-          - show_name: true
-            name: Locks
-            show_icon: false
-            icon_height: 34px
-            icon: mdi:home-lock
-            type: button
-            entity: sun.sun
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  popup_card_id: locks_popup
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Disarm
+              tap_action:
+                action: perform-action
+                perform_action: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.alarm_disarm_switch
+                confirmation:
+                  text: "Disarm the alarm?"
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Night
+              tap_action:
+                action: perform-action
+                perform_action: script.turn_on
+                target:
+                  entity_id: script.good_night
+                confirmation:
+                  text: "Set house to Sleep mode?"
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Locks
+              icon: mdi:home-lock
+              entity: sun.sun
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    popup_card_id: locks_popup
 
       - type: horizontal-stack
         cards:
-          - show_name: true
-            name: Moon
-            show_icon: false
-            icon_height: 34px
-            icon: mdi:home-lock
-            type: button
-            entity: sun.sun
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  popup_card_id: lunar_phases
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
-          - show_name: true
-            name: Sun
-            show_icon: false
-            icon_height: 34px
-            icon: mdi:theme-light-dark
-            type: button
-            entity: sun.sun
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  popup_card_id: sun_moon
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
-          - type: button
-            name: Wind
-            show_icon: false
-            icon_height: 34px
-            icon: mdi:weather-windy-variant
-            show_name: true
-            entity: sun.sun
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  popup_card_id: wind_popup
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(12px);
-                  background: rgba(79, 79, 79, 0.5);
-                }
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Moon
+              icon: mdi:home-lock
+              entity: sun.sun
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    popup_card_id: lunar_phases
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Sun
+              icon: mdi:theme-light-dark
+              entity: sun.sun
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    popup_card_id: sun_moon
+          - type: custom:uix-forge
+            foundry: glass_button
+            element:
+              name: Wind
+              icon: mdi:weather-windy-variant
+              entity: sun.sun
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    popup_card_id: wind_popup
 
       - type: horizontal-stack
         cards:
@@ -790,106 +743,6 @@ views:
                   --chip-padding: 10px;
                   --chip-backdrop-filter: blur(12px);
                 }
-
-      - type: custom:atmospheric-weather-card
-        weather_entity: weather.bayou_gman_s
-        sun_entity: sun.sun
-        moon_phase_entity: sensor.moon_phase
-        card_style: standalone
-        card_height: 145px
-        card_padding: 16px
-        celestial_size: 80
-        celestial_position: fixed
-        celestial_alignment: left
-        celestial_x: 112
-        celestial_y: 0
-        celestial_moon_style: grey
-        chip_area_position: top-right
-        chip_text_size: 14px
-        chip_label_size: 14px
-        chip_area_layout: vertical-scroll
-        chip_area_scroll_count: 2
-        chip_area_align: spread
-        chip_area_width: 175px
-        chip_padding: 8px 12px 8px 10px
-        chip_area_gap: 0px
-        chip_gap: 8px
-        chip_icon_size: 24px
-        chip_area_background: true
-        chip_area_grouped: true
-        chip_area_separator: true
-        chip_icon_background: false
-        chips:
-          - entity: weather.bayou_gman_s
-            position: custom
-            position_anchor: top-left
-            position_x: 16px
-            position_y: 16px
-            text_size: 32px
-            background: false
-            padding: 0px 4px
-            hide_icon: true
-            hide_label: true
-            fancy_unit: true
-            value_weight: "600"
-            behind_effects: jalse
-          - entity: weather.bayou_gman_s
-            attribute: precipitation_probability
-            icon_background: true
-            position: custom
-            position_anchor: bottom-left
-            position_x: 16px
-            position_y: 16px
-            icon: mdi:umbrella
-            icon_size: 14px
-            padding: 8px 12px 8px 8px
-            inner_gap: 8px
-            text_size: 12px
-            style: stacked
-            align: start
-            name: Rain
-            label_size: 10px
-            icon_padding: 0px
-            icon_background_color: rgba(134, 172, 201, 0.5)
-            forecast: daily
-            unit_format: " %"
-            forecast_precision: 0
-          - entity: weather.bayou_gman_s
-            forecast: hourly
-            attribute: temperature
-            icon: weather
-            forecast_precision: 0
-            icon_path: /local/weather_icons/animated/
-            icon_background: false
-          - entity: weather.bayou_gman_s
-            forecast: hourly
-            attribute: temperature
-            forecast_offset: 1
-            icon: weather
-            forecast_precision: 0
-            icon_path: /local/weather_icons/animated/
-          - entity: weather.bayou_gman_s
-            forecast: hourly
-            attribute: temperature
-            forecast_offset: 2
-            icon: weather
-            forecast_precision: 0
-            icon_path: /local/weather_icons/animated/
-          - entity: weather.bayou_gman_s
-            forecast: hourly
-            attribute: temperature
-            forecast_offset: 3
-            icon: weather
-            forecast_precision: 0
-            icon_path: /local/weather_icons/animated/
-        chip_icon_padding: 0px
-        grid_options:
-          rows: auto
-        uix:
-          style: |
-            ha-card {
-              --secondary-text-color: var(--primary-text-color);
-            }
       ######################################################
       ######################################################
       #####  NAV-BAR  #####
@@ -952,7 +805,7 @@ views:
               data:
                 cycle: true
             popup:
-              - icon: si:googlesearchconsole
+              - icon: mdi:apps-box
                 label: Misc
                 tap_action:
                   action: fire-dom-event
@@ -986,7 +839,7 @@ views:
                     entity_id:
                       - input_boolean.hide_header
                       - input_boolean.hide_sidebar
-              - icon: si:qwant
+              - icon: mdi:alpha-q-circle
                 label: Quantum Web
                 tap_action:
                   action: fire-dom-event
@@ -1088,15 +941,15 @@ views:
                   service_data: {}
                   confirmation:
                     text: Are you sure you want to restart Home Assistant?
-              - icon: mdi:calendar
-                label: Calendar
+
+              - icon: svg-spinners:blocks-wave
+                label: Water Valve
                 tap_action:
                   action: fire-dom-event
                   browser_mod:
                     service: browser_mod.popup
                     data:
-                      popup_card_id: calendar_popup
-
+                      popup_card_id: main_valve_popup
           #####
           - icon: mdi:thermometer-lines
             icon_color: "rgba(255, 255, 255, 0.50)"
@@ -1114,6 +967,14 @@ views:
                     service: browser_mod.popup
                     data:
                       popup_card_id: weather_swipe_popup
+              - icon: svg-spinners:blocks-wave
+                label: Retro Cast
+                tap_action:
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.popup
+                    data:
+                      popup_card_id: weatherstar_popup
               - icon: mdi:radar
                 label: Radar
                 tap_action:
@@ -1122,6 +983,12 @@ views:
                     service: browser_mod.popup
                     data:
                       popup_card_id: radar_popup
+              - icon: m3o:shield-radar
+                label: Rainviewer
+                url: /dashboard-test/rainviewer?disable_km
+              - icon: m3of:shield-radar
+                label: RainviewerNOAA
+                url: /dashboard-test/rainviewer-noaa?disable_km
               - icon: mdi:weather-lightning-rainy
                 label: Weather Chart
                 url: /dashboard-test/forecast?disable_km
@@ -1179,35 +1046,41 @@ views:
                     data:
                       popup_card_id: pollen_popup
 
-              - icon: mdi:fan
-                label: Fans
-                tap_action:
-                  action: fire-dom-event
-                  browser_mod:
-                    service: browser_mod.popup
-                    data:
-                      popup_card_id: fans_popup
+          #              - icon: mdi:fan
+          #                label: Fans
+          #                tap_action:
+          #                  action: fire-dom-event
+          #                  browser_mod:
+          #                    service: browser_mod.popup
+          #                    data:
+          #                      popup_card_id: fans_popup
 
-              - icon: mdi:thermostat
-                label: Thermostat
-                tap_action:
-                  action: fire-dom-event
-                  browser_mod:
-                    service: browser_mod.popup
-                    data:
-                      popup_card_id: thermostat
+          #              - icon: mdi:thermostat
+          #                label: Thermostat
+          #                tap_action:
+          #                  action: fire-dom-event
+          #                  browser_mod:
+          #                    service: browser_mod.popup
+          #                    data:
+          #                      popup_card_id: thermostat
           #####
           - icon: mdi:cctv
             icon_color: "rgba(255, 255, 255, 0.50)"
             icon_selected: mdi:cctv
             url: /dashboard-test/streams
             label: Cameras
+            hold_action:
+              action: navigate
+              navigation_path: /dashboard-test/motion-clips?disable_km
           #####
           - icon: mdi:headphones
             icon_color: "rgba(255, 255, 255, 0.50)"
             icon_selected: mdi:cctv
             url: /dashboard-mass/massplayer
             label: Music
+            hold_action:
+              action: navigate
+              navigation_path: /dashboard-test/eq?disable_km
           #####
           - icon: mdi:sofa-outline
             icon_color: "rgba(255, 255, 255, 0.50)"
@@ -1240,15 +1113,10 @@ views:
                     data:
                       popup_card_id: office_popup
 
-              - icon: mdi:garage-variant
-                label: Garage
-                tap_action:
-                  action: call-service
-                  service: cover.toggle
-                  target:
-                    entity_id: cover.garage_door
-                  confirmation:
-                    text: Are you sure you want to open the garage?
+              - icon: mdi:plex
+                label: Plex
+                url: /lovelace/plex?disable_km
+
               - icon: mdi:remote
                 label: Den Remote
                 tap_action:
@@ -1258,7 +1126,24 @@ views:
                     data:
                       popup_card_id: den_remote
 
-              - icon: si:fitbit
+              #              - icon: mdi:headphones-box
+              #                label: My Music
+              #                url: /dashboard-test/my-music?disable_km
+
+              - icon: mdi:music-note-plus
+                label: Song Lyrics
+                tap_action:
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.popup
+                    data:
+                      popup_card_id: lyrics_popup
+
+              - icon: mdi:music-box
+                label: Music Assistant
+                url: /d5369777_music_assistant # /dashboard-mass/0
+
+              - icon: mdi:heart-pulse
                 label: Darren's Health
                 tap_action:
                   action: fire-dom-event
@@ -1282,19 +1167,6 @@ views:
                     data:
                       popup_card_id: lunch_timer
 
-              - icon: mdi:music-note-plus
-                label: Song Lyrics
-                tap_action:
-                  action: fire-dom-event
-                  browser_mod:
-                    service: browser_mod.popup
-                    data:
-                      popup_card_id: lyrics_popup
-
-              - icon: mdi:music-box
-                label: Music Assistant
-                url: /d5369777_music_assistant # /dashboard-mass/0
-
               - icon: mdi:map-marker
                 label: Location
                 tap_action:
@@ -1312,22 +1184,24 @@ views:
                     service: browser_mod.popup
                     data:
                       popup_card_id: google_maps
-              - icon: svg-spinners:blocks-wave
-                label: Retro Cast
+
+              - icon: mdi:calendar
+                label: Calendar
                 tap_action:
                   action: fire-dom-event
                   browser_mod:
                     service: browser_mod.popup
                     data:
-                      popup_card_id: weatherstar_popup
-              - icon: svg-spinners:blocks-wave
-                label: Water Valve
-                tap_action:
-                  action: fire-dom-event
-                  browser_mod:
-                    service: browser_mod.popup
-                    data:
-                      popup_card_id: main_valve_popup
+                      popup_card_id: calendar_popup
+
+          #              - icon: mdi:flash-alert
+          #                label: Ting
+          #                tap_action:
+          #                  action: fire-dom-event
+          #                  browser_mod:
+          #                    service: browser_mod.popup
+          #                    data:
+          #                      popup_card_id: ting_sensor_popup
 
           #####
           - icon: mdi:backburger
@@ -1413,3 +1287,6 @@ views:
   - !include lovelace/views/weather_alert.yaml
   - !include lovelace/views/popup_cards.yaml
   - !include lovelace/views/startscreen.yaml
+  - !include lovelace/views/plex.yaml
+  - !include lovelace/views/mini_split.yaml
+#  - !include lovelace/views/motion_clips.yaml

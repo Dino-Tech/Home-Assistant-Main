@@ -1,0 +1,23 @@
+- id: esparagus_eq_preset_sync
+  alias: "Experiences: Den Ceiling Speakers EQ Preset Sync"
+  description: "Applies 15-band DSP curves when input_select.den_ceiling_speakers_eq_preset is changed manually from the dropdown."
+  mode: restart
+  triggers:
+    - trigger: state
+      entity_id: input_select.den_ceiling_speakers_eq_preset
+      not_from:
+        - unknown
+        - unavailable
+      not_to:
+        - unknown
+        - unavailable
+  conditions:
+    # Ignore changes made by script.den_ceiling_speakers_apply_eq_preset itself (prevents double-run loop)
+    - condition: state
+      entity_id: script.den_ceiling_speakers_apply_eq_preset
+      state: "off"
+  actions:
+    - action: script.den_ceiling_speakers_apply_eq_preset
+      continue_on_error: true
+      data:
+        preset: "{{ trigger.to_state.state }}"

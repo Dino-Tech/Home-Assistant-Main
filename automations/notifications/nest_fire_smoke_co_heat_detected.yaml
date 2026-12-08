@@ -1,4 +1,4 @@
-﻿- id: critical_safety_alerts_detected
+- id: critical_safety_alerts_detected
   alias: '[Notify] NEST Fire, Smoke, CO, & Heat Detected II'
   description: Handles all smoke, CO, and heat alerts with comprehensive safety actions.
   mode: queued
@@ -11,6 +11,7 @@
     - binary_sensor.nest_protect_garage_smoke_status
     - binary_sensor.laundry_smoke_detected
     - binary_sensor.bedroom_smoke_detected
+    - binary_sensor.office_smoke_detected
     to: 'on'
     for:
       seconds: 3
@@ -22,6 +23,7 @@
     - binary_sensor.nest_protect_garage_co_status
     - binary_sensor.laundry_co_detected
     - binary_sensor.bedroom_carbon_monoxide_detected
+    - binary_sensor.office_carbon_monoxide_detected
     to: 'on'
     for:
       seconds: 3
@@ -37,8 +39,7 @@
     trigger: state
   actions:
   - variables:
-      trigger_name: '{{ trigger.to_state.attributes.friendly_name | default(trigger.entity_id)
-        }}'
+      trigger_name: '{{ entity_name(trigger.entity_id) or device_name(trigger.entity_id) or trigger.entity_id }}'
       alert_title: "{% if trigger.id == 'smoke' %}\n  Smoke Alarm\n{% elif trigger.id
         == 'co' %}\n  Carbon Monoxide Alarm\n{% else %}\n  Heat Alarm\n{% endif %}"
       alert_message: "{% if trigger.id == 'smoke' %}\n  {{ trigger_name }} smoke detected
@@ -66,7 +67,9 @@
     - action: climate.turn_off
       continue_on_error: true
       target:
-        entity_id: climate.den
+        entity_id:
+          - climate.den
+          - climate.kitchen_minisplit
     - action: switch.turn_off
       continue_on_error: true
       target:
@@ -75,6 +78,7 @@
       continue_on_error: true
       target:
         entity_id:
+        - lock.front_door
         - lock.side_door
         - lock.back_door
     - action: cover.open_cover
@@ -105,3 +109,9 @@
         sticky: true
         importance: high
         notification_icon: '{{ alert_icon }}'
+  - action: notify.send_message
+    continue_on_error: true
+    target:
+      entity_id: notify.darren_wilson
+    data:
+      message: "<b>🔥 CRITICAL: {{ alert_title | trim }}</b>\n{{ alert_message | trim }}"

@@ -1,4 +1,4 @@
-﻿- id: '3383270780838229'
+- id: '3383270780838229'
   alias: '[Notify] Front Door Person Detected (Unified)'
   description: Triggers on Nest or Reolink person detection. Sends snapshot to Pixel
     & Fire TV.
@@ -9,43 +9,51 @@
     type: camera_person
   - trigger: device
     domain: binary_sensor
-    device_id: 65ffc57afcd59b6ced1b3c6b83255f9b
-    entity_id: 5a82940c665069df453de06251fe1250
+    device_id: 6b927dc1ef48155d9bf34e157c728bf5
+    entity_id: binary_sensor.front_door_person
     type: turned_on
   conditions: []
   actions:
   - variables:
-      base_url: http://192.168.1.134:8123
-      filename: reolink_snapshot_{{ now().strftime('%Y%m%d-%H%M%S') }}.jpg
-      local_path: /config/www/tmp/{{ filename }}
-      http_url: '{{ base_url }}/local/tmp/{{ filename }}'
+      media_path: /config/media/last_snapshot_front_door_person.jpg
   - action: camera.snapshot
     continue_on_error: true
     target:
       entity_id: camera.go2rtc_streams_front_door
     data:
-      filename: '{{ local_path }}'
-  - action: notify.android_tv_fire_tv
-    continue_on_error: true
-    data:
-      title: Front Door
-      message: Person Detected
-      data:
-        duration: 12
-        position: top-right
-        fontsize: large
-        transparency: 25%
-        color: grey
-        interrupt: 1
-        image:
-          url: '{{ http_url }}'
+      filename: '{{ media_path }}'
+  - if:
+      - condition: state
+        entity_id: binary_sensor.ping_den_tv_2
+        state: "on"
+      - condition: state
+        entity_id: binary_sensor.den_tv_screen
+        state: "on"
+    then:
+      - action: nfandroidtv.send_message
+        continue_on_error: true
+        target:
+          entity_id: notify.android_tv_fire_tv
+        data:
+          title: Front Door
+          message: Person Detected
+          duration:
+            seconds: 12
+          position: top-right
+          fontsize: large
+          transparency: 25%
+          background_color: grey
+          interactive: true
+          image:
+            media_content_id: media-source://media_source/local/last_snapshot_front_door_person.jpg
+            media_content_type: image/jpeg
   - action: notify.mobile_app_pixel_8_pro
     continue_on_error: true
     data:
       title: Person Detected at Front Door
       message: Tap to view live stream
       data:
-        image: '{{ http_url }}'
+        image: /media/local/last_snapshot_front_door_person.jpg
         tag: front_door_person
         clickAction: /dashboard-test/streams
         actions:

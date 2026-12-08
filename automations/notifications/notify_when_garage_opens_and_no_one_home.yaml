@@ -1,30 +1,58 @@
-﻿- id: '17016181157497534'
+- id: '17016181157497534'
   alias: Notify us when the garage door opens and no one home
+  mode: single
   triggers:
   - trigger: state
-    entity_id: group.person_group
-    to: not_home
+    entity_id: cover.garage_door
+    from: "closed"
+    to: "open"
     for:
-      minutes: 2
+      seconds: 5
   conditions:
   - condition: state
-    entity_id: cover.garage_door
-    state: open
+    entity_id: input_select.house_mode
+    state:
+    - "away"
+    - "vacation"
   actions:
-  - action: notify.mobile_app_pixel_8_pro
-    data:
-      message: TTS
+  - if:
+    - condition: state
+      entity_id: input_boolean.silent_mode_darren
+      state: 'off'
+    then:
+    - action: notify.mobile_app_pixel_8_pro
+      continue_on_error: true
       data:
-        ttl: 0
-        priority: high
-        tts_text: The garage is open.
-  - delay: 5
-  - action: notify.notify_all
-    data:
-      message: The garage is open and no one is home!!!
+        message: TTS
+        data:
+          ttl: 0
+          priority: high
+          media_stream: alarm_stream_max
+          tts_text: The garage is open and no one is home.
+    - delay: 5
+    - action: notify.notify_all
+      continue_on_error: true
       data:
-        color: red
-        actions:
-        - action: close_garage
-          title: Close Garage Door
-      title: GARAGE IS OPEN
+        message: The garage is open and no one is home!!!
+        data:
+          color: red
+          ttl: 0
+          priority: high
+          importance: high
+          channel: alarm_stream
+          actions:
+          - action: close_garage
+            title: Close Garage Door
+        title: GARAGE IS OPEN
+    else:
+    - action: notify.notify_all
+      continue_on_error: true
+      data:
+        title: GARAGE IS OPEN
+        message: The garage is open and no one is home!!!
+        data:
+          color: red
+          tag: garage_open_away
+          actions:
+          - action: close_garage
+            title: Close Garage Door

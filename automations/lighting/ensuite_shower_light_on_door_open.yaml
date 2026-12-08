@@ -1,4 +1,4 @@
-﻿- id: shower_motion_light
+- id: shower_motion_light
   alias: Ensuite Shower Light on Door Open
   description: Turns on shower light when shower door opens and turns off after 20
     minutes
@@ -6,7 +6,12 @@
   - trigger: state
     entity_id:
     - binary_sensor.shower_door_sensor
+    from: 'off'
     to: 'on'
+  conditions:
+  - condition: state
+    entity_id: input_boolean.guest_mode_active
+    state: 'off'
   actions:
   - action: light.turn_on
     target:

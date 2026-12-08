@@ -1,24 +1,13 @@
 # ==============================================================================
-# UIX Foundries — Reusable CSS Patterns
+# UIX Foundries — Reusable CSS & Forge Patterns
 # ==============================================================================
-# ⚠️  STATUS: INACTIVE — PENDING UIX BUG FIX
+# ✅  STATUS: ACTIVE — UIX v9.2.0+ (HA 2026.12+)
 # ==============================================================================
-# This file is registered with the UIX integration but NOT currently referenced
-# by any card in ui-lovelace.yaml or popup_cards.yaml.
+# Registered with the UIX integration (`lovelace/uix_foundries.yaml`).
+# `glass_tile` and `glass_button` are actively used on `ui-lovelace.yaml`
+# (Home view). Reloads automatically on YAML dashboard Refresh (`config-refresh`)
+# or via Developer Tools → YAML → UIX Foundries.
 #
-# REASON: YAML file foundries suffer from an async race condition where the
-# foundry definitions are loaded on-demand (when first requested by the
-# browser) rather than synchronously at integration startup. This causes
-# "Configuration error" failures approximately 3 out of 10 page loads
-#
-# RESOLUTION: Waiting for a UIX update that pre-loads YAML foundry files at
-# integration startup before the first dashboard request is served.
-#
-# TRACKING: https://github.com/Lint-Free-Technology/uix
-#
-# WHEN FIXED: These foundries replace the inline `uix: style:` blocks that
-# appear ~50+ times across ui-lovelace.yaml and popup_cards.yaml.
-# ==============================================================================
 # File:    lovelace/uix_foundries.yaml
 # Purpose: Centralized UIX Forge foundry definitions for recurring CSS patterns.
 # Register: Settings → Devices & Services → UI eXtension → Configure →
@@ -33,7 +22,6 @@ uix_foundries:
   # ────────────────────────────────────────────────────────────────────────────
   # The standard semi-transparent blurred tile used across the home view
   # for buttons, stack-in-cards, and grid containers.
-  # Target count: ~17 instances in ui-lovelace.yaml
   # ────────────────────────────────────────────────────────────────────────────
   glass_tile:
     forge:
@@ -45,6 +33,20 @@ uix_foundries:
             backdrop-filter: blur(12px);
             background: rgba(79, 79, 79, 0.5);
           }
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # glass_button
+  # ────────────────────────────────────────────────────────────────────────────
+  # Nested foundry extending glass_tile for standard text-only Home view
+  # button tiles (type: button, show_name: true, show_icon: false, 34px).
+  # ────────────────────────────────────────────────────────────────────────────
+  glass_button:
+    foundry: glass_tile
+    element:
+      type: button
+      show_name: true
+      show_icon: false
+      icon_height: 34px
 
   # ────────────────────────────────────────────────────────────────────────────
   # frosted_glass

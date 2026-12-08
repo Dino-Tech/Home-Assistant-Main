@@ -1,84 +1,233 @@
-﻿- id: front_yard_motion
-  alias: 'Camera Alert: Front Yard Motion'
-  description: Person/Mailbox gets snapshot + push notification. No TTS.
+- id: front_yard_motion
+  alias: "Camera Alert: Front Yard Motion"
+  description: "Handles Front Yard & Mailbox triggers with street vs. driveway/yard AI triage, video analysis, and TTS."
   triggers:
-  - trigger: state
-    entity_id: binary_sensor.front_yard_person
-    to: 'on'
-  - trigger: state
-    entity_id: binary_sensor.mailbox_door
-    to: 'on'
+    - trigger: state
+      entity_id: binary_sensor.front_yard_person
+      to: "on"
+    - trigger: state
+      entity_id: binary_sensor.mailbox_door
+      to: "on"
   conditions:
-  - condition: state
-    entity_id: input_boolean.camera_snapshots
-    state: 'on'
+    - condition: state
+      entity_id: input_boolean.front_alerts_snapshot
+      state: "on"
+    - condition: template
+      value_template: >-
+        {{ trigger.entity_id == 'binary_sensor.mailbox_door' or
+        (as_timestamp(now()) - as_timestamp(
+          state_attr('automation.camera_alert_front_yard_motion', 'last_triggered')
+          | default(0))) > 45 }}
   actions:
-  - continue_on_error: true
-    action: browser_mod.navigate
-    data:
-      path: /dashboard-cast/front_yard
-  - continue_on_error: true
-    action: input_boolean.turn_on
-    target:
-      entity_id: input_boolean.camera_motion_detected
-  - continue_on_error: true
-    action: camera.snapshot
-    target:
-      entity_id: camera.go2rtc_streams_front_yard
-    data:
-      filename: /config/www/tmp/last_snapshot_front_yard.jpg
-  - continue_on_error: true
-    action: camera.snapshot
-    target:
-      entity_id: camera.go2rtc_streams_front_yard
-    data:
-      filename: /config/media/last_snapshot_front_yard.jpg
-  - alias: Person Mobile Push
-    continue_on_error: true
-    action: notify.mobile_app_pixel_8_pro
-    data:
-      title: Front Yard Motion
-      message: Motion detected in front yard
+    - variables:
+        clip_ts: "{{ now().strftime('%Y-%m-%d_%H-%M-%S') }}"
+        is_mailbox_trigger: "{{ trigger.entity_id == 'binary_sensor.mailbox_door' }}"
+        alert_tag: "{{ 'front_yard_mailbox' if is_mailbox_trigger else 'front_yard_motion' }}"
+        snapshot_file: "{{ 'last_snapshot_front_yard_mailbox.jpg' if is_mailbox_trigger else 'last_snapshot_front_yard.jpg' }}"
+        front_yard_spatial_rules: >-
+          FRONT YARD PROPERTY LAYOUT: Our property includes (1) the light-gray
+          concrete driveway curving horizontally across the upper-left/upper-middle
+          behind the green bush and palm out to the road, (2) the curved concrete
+          front walkway and porch on the left, (3) the green front lawn, and (4) the
+          black post-mounted mailbox on the right curb (including anyone walking
+          along the road edge to or from our driveway or mailbox). The darker paved
+          road running diagonally from the top-left stop sign past the mailbox to
+          the right edge is the public street — do not call that road the driveway.
+          ALWAYS report any person, animal, or vehicle that steps onto our driveway,
+          walkway, lawn, OR approaches/opens/interacts with our black mailbox (even
+          if they briefly step onto the edge of the street to reach the mailbox).
+          ONLY respond 'No activity observed.' if a person or vehicle strictly
+          passes by along the public street or across the street without ever
+          touching our driveway, lawn, walkway, or black mailbox.
+          {{ 'NOTE: The mailbox door sensor just triggered — specifically report any person or vehicle near or interacting with the black mailbox on the right curb or walking to/from it.' if is_mailbox_trigger else '' }}
+    - action: script.turn_on
+      continue_on_error: true
+      target:
+        entity_id: script.record_motion_clip
       data:
-        notification_icon: mdi:walk
-        image: /local/tmp/last_snapshot_front_yard.jpg
-        persistent: true
-        color: red
-        channel: Cameras
-        tag: front_yard_motion
-        clickAction: /dashboard-cast/front_yard
-        actions:
-        - action: URI
-          title: View Live Stream
-          uri: /dashboard-cast/front_yard
-  - alias: Person Fire TV Overlay
-    continue_on_error: true
-    action: notify.android_tv_fire_tv
-    data:
-      title: Front Yard Motion
-      message: Motion detected in front yard
+        variables:
+          camera_entity: camera.go2rtc_streams_front_yard
+          camera_name: front_yard
+          clip_ts: "{{ clip_ts }}"
+    - continue_on_error: true
+      action: camera.snapshot
+      target:
+        entity_id: camera.go2rtc_streams_front_yard
       data:
-        duration: 20
-        position: top-right
-        fontsize: large
-        transparency: 25%
-        color: grey
-        interrupt: 1
-        image:
-          url: http://192.168.1.134:8123/local/tmp/last_snapshot_front_yard.jpg
-  - continue_on_error: true
-    action: script.turn_on
-    target:
-      entity_id: script.front_yard_video_processing
-  - delay:
-      minutes: 4
-  - continue_on_error: true
-    action: input_boolean.turn_off
-    target:
-      entity_id: input_boolean.camera_motion_detected
-  - continue_on_error: true
-    action: browser_mod.javascript
-    data:
-      code: history.back()
-  mode: single
+        filename: /config/media/{{ snapshot_file }}
+    - delay:
+        seconds: 1
+    - if:
+        - condition: template
+          value_template: "{{ not is_mailbox_trigger }}"
+      then:
+        - variables:
+            triage_instructions: >-
+              Classify the security event in this Front Yard camera image.
+              IMPORTANT SPATIAL LAYOUT: The paved road running diagonally from the
+              top-left (near the red stop sign) past the black post-mounted mailbox
+              down to the right edge is the PUBLIC STREET. Our property is ONLY:
+              (1) the concrete DRIVEWAY slab on the left between the red brick house,
+              sago palm, curved walkway, and the black mailbox at the curb,
+              (2) the curved concrete front walkway leading to the house,
+              (3) the green grass front lawn in the foreground, and
+              (4) the black post-mounted mailbox.
+              IGNORE any people, walkers, joggers, dogs, or vehicles that are on the
+              diagonal public street or across the street.
+              Choose exactly one option: "passive" (no people/vehicles on our property,
+              or people/vehicles are ONLY on the public street), "time-sensitive"
+              (person, animal, or vehicle is ON our concrete driveway slab, ON our
+              front lawn, ON our curved walkway, or right at our black mailbox), or
+              "critical" (highly suspicious/intruder at house).
+              Respond ONLY with the exact word.
+        - continue_on_error: true
+          action: ai_task.generate_data
+          data:
+            entity_id: ai_task.google_ai_task
+            task_name: Front Yard Triage
+            instructions: "{{ triage_instructions }}"
+            attachments:
+              - media_content_id: media-source://media_source/local/{{ snapshot_file }}
+                media_content_type: image/jpeg
+          response_variable: triage_primary
+        - variables:
+            triage_primary_clean: >-
+              {%- set raw = (triage_primary.data | default('') | string | lower | trim)
+                  if (triage_primary is defined and triage_primary is mapping and triage_primary.data is defined)
+                  else '' -%}
+              {%- if 'critical' in raw -%}critical
+              {%- elif 'time-sensitive' in raw -%}time-sensitive
+              {%- elif 'passive' in raw -%}passive
+              {%- endif -%}
+        - if:
+            - condition: template
+              value_template: "{{ triage_primary_clean | trim == '' }}"
+          then:
+            - continue_on_error: true
+              action: ai_task.generate_data
+              data:
+                entity_id: ai_task.openai_ai_task
+                task_name: Front Yard Triage (Fallback)
+                instructions: "{{ triage_instructions }}"
+                attachments:
+                  - media_content_id: media-source://media_source/local/{{ snapshot_file }}
+                    media_content_type: image/jpeg
+              response_variable: triage_fallback
+    - variables:
+        triage_result: >-
+          {%- if is_mailbox_trigger -%}
+            mailbox
+          {%- elif triage_primary_clean is defined and (triage_primary_clean | trim != '') -%}
+            {{ triage_primary_clean | trim }}
+          {%- else -%}
+            {%- set raw = (triage_fallback.data | default('') | string | lower | trim)
+                if (triage_fallback is defined and triage_fallback is mapping and triage_fallback.data is defined)
+                else '' -%}
+            {%- if 'critical' in raw -%}critical
+            {%- elif 'time-sensitive' in raw -%}time-sensitive
+            {%- elif 'passive' in raw -%}passive
+            {%- else -%}unverified
+            {%- endif -%}
+          {%- endif -%}
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: >-
+                {{ is_mailbox_trigger or ((triage_result | default('unverified') | trim) != 'passive') }}
+          sequence:
+            - continue_on_error: true
+              action: browser_mod.navigate
+              data:
+                path: /dashboard-cast/front_yard
+            - continue_on_error: true
+              action: input_boolean.turn_on
+              target:
+                entity_id: input_boolean.camera_motion_detected
+            - alias: Initial fast notification (Darren)
+              continue_on_error: true
+              action: notify.mobile_app_pixel_8_pro
+              data:
+                title: >-
+                  Front Yard: {{ 'Mailbox' if is_mailbox_trigger else (triage_result | default('unverified') | trim | title) }} Motion
+                message: Recording video for deep analysis...
+                data:
+                  notification_icon: mdi:cctv
+                  image: /media/local/{{ snapshot_file }}
+                  persistent: true
+                  color: red
+                  channel: Cameras
+                  tag: "{{ alert_tag }}"
+                  actions:
+                    - action: URI
+                      title: Click to Open Cameras
+                      uri: /dashboard-cast/front_yard
+            - alias: Initial fast notification (Donna)
+              continue_on_error: true
+              action: notify.mobile_app_pixel_10a
+              data:
+                title: >-
+                  Front Yard: {{ 'Mailbox' if is_mailbox_trigger else (triage_result | default('unverified') | trim | title) }} Motion
+                message: Recording video for deep analysis...
+                data:
+                  notification_icon: mdi:cctv
+                  image: /media/local/{{ snapshot_file }}
+                  persistent: true
+                  color: red
+                  channel: Cameras
+                  tag: "{{ alert_tag }}"
+                  actions:
+                    - action: URI
+                      title: Click to Open Cameras
+                      uri: /dashboard-cast/front_yard
+            - alias: Person Fire TV Overlay
+              continue_on_error: true
+              if:
+                - condition: state
+                  entity_id: media_player.den_tv_2
+                  state:
+                    - "playing"
+                    - "paused"
+                    - "idle"
+                    - "on"
+                - condition: state
+                  entity_id: binary_sensor.ping_den_tv_2
+                  state: "on"
+              then:
+                - action: nfandroidtv.send_message
+                  target:
+                    entity_id: notify.android_tv_fire_tv
+                  data:
+                    title: Front Yard Motion
+                    message: Motion detected in front yard
+                    duration:
+                      seconds: 15
+                    position: top-right
+                    fontsize: large
+                    transparency: 25%
+                    background_color: grey
+                    interactive: true
+                    image:
+                      media_content_id: media-source://media_source/local/{{ snapshot_file }}
+                      media_content_type: image/jpeg
+            - continue_on_error: true
+              action: script.turn_on
+              target:
+                entity_id: script.analyze_motion_clip
+              data:
+                variables:
+                  camera_entity: camera.go2rtc_streams_front_yard
+                  camera_name: front_yard
+                  clip_ts: "{{ clip_ts }}"
+                  notify_title: "{{ 'Front Yard Mailbox' if is_mailbox_trigger else 'Front Yard' }}"
+                  tag: "{{ alert_tag }}"
+                  click_action: /dashboard-cast/front_yard
+                  extra_instructions: "{{ front_yard_spatial_rules }}"
+                  snapshot_file: "{{ snapshot_file }}"
+                  enable_tts: true
+            - continue_on_error: true
+              action: script.turn_on
+              target:
+                entity_id: script.camera_motion_cast_reset
+  mode: parallel
+  max: 3
   max_exceeded: silent

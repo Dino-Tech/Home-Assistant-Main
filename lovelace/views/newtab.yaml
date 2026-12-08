@@ -83,7 +83,7 @@ title: Newtab
 path: newtab
 background: rgba(0,0,0,0.0)
 #animated_background: none
-icon: si:teradata
+icon: mdi:alpha-t-box
 type: panel
 cards:
   - type: custom:mod-card
@@ -220,6 +220,7 @@ cards:
                   uix:
                     style: |
                       ha-card {
+                        padding-top: 30px
                         border-radius: 0px;
                         background: rgba(0,0,0,0.0);
                         border: solid 0px rgba(0,0,0,0.0);
@@ -250,7 +251,7 @@ cards:
                         background: rgba(0,0,0,0.0);
                         font-family: Poetsen One;
                         font-size: 2.7em;
-                        height: 470px !important;
+                        height: 550px !important;
                         opacity: 0.68;
                         overflow: hidden;
                       }
@@ -344,30 +345,30 @@ cards:
                   disableCalEventLink: true
                   compactMode: false
                   disableCalLink: true
-                - type: custom:simple-weather-card
-                  uix:
-                    style: |
-                      ha-card {
-                        border-radius: 0px 0px 20px 20px;
-                        border: solid 0px rgba(0,0,0,0.0);
-                        box-shadow: 0px 0px rgba(0,0,0,0.0);
-                        background: rgba(0,0,0,0.0);
-                        --ha-card-border-width: 0px;
-                        font-size: 19px;
-                        overflow: hidden;
-                        height: 70px;
-                      }
-                  entity: weather.tomorrow_io_new_life_daily
-                  secondary_info: humidity
-                  name: "Current conditions at home... "
-                  backdrop:
-                    day: rgba(0,0,0,0.0)
-                    night: rgba(0,0,0,0.0)
-                    text: rgba(255,255,255,0.75)
+            #                - type: custom:simple-weather-card
+            #                  uix:
+            #                    style: |
+            #                      ha-card {
+            #                        border-radius: 0px 0px 20px 20px;
+            #                        border: solid 0px rgba(0,0,0,0.0);
+            #                        box-shadow: 0px 0px rgba(0,0,0,0.0);
+            #                        background: rgba(0,0,0,0.0);
+            #                        --ha-card-border-width: 0px;
+            #                        font-size: 19px;
+            #                        overflow: hidden;
+            #                        height: 70px;
+            #                      }
+            #                  entity: weather.tomorrow_io_new_life_daily
+            #                  secondary_info: humidity
+            #                  name: "Current conditions at home... "
+            #                  backdrop:
+            #                    day: rgba(0,0,0,0.0)
+            #                    night: rgba(0,0,0,0.0)
+            #                    text: rgba(255,255,255,0.75)
 
             section1:
               type: custom:webrtc-camera
-              url: rtsp://thingino:thingino@192.168.20.13:554/ch0
+              url: !secret kitchen_cam_rtsp
               uix:
                 style: |
                   ha-card {
@@ -381,7 +382,7 @@ cards:
                   }
             section2:
               type: custom:webrtc-camera
-              url: rtsp://thingino:thingino@192.168.20.69:554/ch1
+              url: !secret driveway_cam_rtsp
               uix:
                 style: |
                   ha-card {
@@ -568,15 +569,11 @@ cards:
                         ha-card {
                           background: rgba(0,0,0,0.7);
                           box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
-                          border-radius: 20px;
                           border: none;
-                          height: 85px;
-                        }
-                        .name-combined {
-                        font-size: 20px;
-                        }
-                        .secondary-info-detail-combined {
-                        font-size: 22px;
+                          --epb-card-border-radius: 20px;
+                          --epb-card-height: 85px;
+                          --epb-name-font-size: 20px;
+                          --epb-detail-font-size: 22px;
                         }
                   - type: custom:entity-progress-card
                     entity: sensor.outside_humidity_at_home
@@ -593,44 +590,13 @@ cards:
                         ha-card {
                           background: rgba(0,0,0,0.7);
                           box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
-                          border-radius: 20px;
                           border: none;
-                          height: 85px;
+                          --epb-card-border-radius: 20px;
+                          --epb-card-height: 85px;
+                          --epb-name-font-size: 20px;
+                          --epb-detail-font-size: 22px;
                         }
-                        .name-combined {
-                        font-size: 20px;
-                        }
-                        .secondary-info-detail-combined {
-                        font-size: 22px;
-                        }
-                  - type: custom:entity-progress-card
-                    entity: sensor.inside_temperature_at_home
-                    unit: °F
-                    min_value: 30
-                    max_value: 105
-                    bar_size: large
-                    bar_effect:
-                      - radius
-                      - shimmer
-                    theme: temperature
-                    name: Inside Temperature
-                    icon_tap_action:
-                      action: more-info
-                    uix:
-                      style: |
-                        ha-card {
-                          background: rgba(0,0,0,0.7);
-                          box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
-                          border-radius: 20px;
-                          border: none;
-                          height: 85px;
-                        }
-                        .name-combined {
-                        font-size: 20px;
-                        }
-                        .secondary-info-detail-combined {
-                        font-size: 22px;
-                        }
+
                   - type: custom:entity-progress-card
                     entity: sensor.inside_humidity_at_home
                     theme: humidity
@@ -646,16 +612,55 @@ cards:
                         ha-card {
                           background: rgba(0,0,0,0.7);
                           box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
-                          border-radius: 20px;
                           border: none;
-                          height: 85px;
+                          --epb-card-border-radius: 20px;
+                          --epb-card-height: 85px;
+                          --epb-name-font-size: 20px;
+                          --epb-detail-font-size: 22px;
                         }
-                        .name-combined {
-                        font-size: 20px;
-                        }
-                        .secondary-info-detail-combined {
-                        font-size: 22px;
-                        }
+
+                  - features:
+                      - type: custom:service-call
+                        entries:
+                          - type: toggle
+                            entity_id: lock.front_door
+                            value_attribute: state
+                            styles: |-
+                              :host {
+                                --color: var(--feature-color);
+                              }
+                            tap_action:
+                              action: toggle
+                              target:
+                                entity_id: lock.front_door
+                              data: {}
+                            checked_values:
+                              - locked
+                            checked_icon: mdi:lock
+                            unchecked_icon: mdi:lock-open-outline
+                            icon: mdi:door
+                    type: tile
+                    entity: lock.front_door
+                    show_entity_picture: false
+                    vertical: false
+                    layout_options:
+                      grid_columns: 4
+                      grid_rows: 2
+                    features_position: bottom
+                    uix:
+                      style:
+                        ha-tile-info$: |
+                          .secondary:after {
+                            visibility: visible;
+                            content: " ⸱ {{ states('sensor.front_door_lock_battery') }}%";
+                          }
+                        .: |
+                          ha-card {
+                            background: rgba(0,0,0,0.7);
+                            box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                            border-radius: 20px;
+                            border: none;
+                          }
                   - features:
                       - type: custom:service-call
                         entries:
@@ -685,17 +690,18 @@ cards:
                       grid_rows: 2
                     features_position: bottom
                     uix:
-                      style: |
-                        ha-card {
-                          background: rgba(0,0,0,0.7);
-                          box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
-                          border-radius: 20px;
-                          border: none;
-                        }
+                      style:
                         ha-tile-info$: |
                           .secondary:after {
                             visibility: visible;
                             content: " ⸱ {{ states('sensor.side_door_lock_battery') }}%";
+                          }
+                        .: |
+                          ha-card {
+                            background: rgba(0,0,0,0.7);
+                            box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                            border-radius: 20px;
+                            border: none;
                           }
 
                   - features:
@@ -727,17 +733,18 @@ cards:
                       grid_rows: 2
                     features_position: bottom
                     uix:
-                      style: |
-                        ha-card {
-                          background: rgba(0,0,0,0.7);
-                          box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
-                          border-radius: 20px;
-                          border: none;
-                        }
+                      style:
                         ha-tile-info$: |
                           .secondary:after {
                             visibility: visible;
                             content: " ⸱ {{ states('sensor.back_door_lock_battery') }}%";
+                          }
+                        .: |
+                          ha-card {
+                            background: rgba(0,0,0,0.7);
+                            box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                            border-radius: 20px;
+                            border: none;
                           }
 
                   - type: horizontal-stack
@@ -783,7 +790,7 @@ cards:
                             }
                         entity: cover.garage_door
                         show_state: true
-                        state_color: true
+                        color: true
                         show_name: true
                         name: Garage
                         show_icon: true
@@ -808,7 +815,7 @@ cards:
                           target: {}
                           data:
                             entity_id: alarm_control_panel.alarmo
-                            code: "3971"
+                            code: !secret alarm_code
                         entity: alarm_control_panel.alarmo
                         show_state: true
                         hold_action:
@@ -881,15 +888,11 @@ cards:
                                 ha-card {
                                   background: rgba(0,0,0,0.7);
                                   box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
-                                  border-radius: 20px;
                                   border: none;
-                                  height: 74px;
-                                }
-                                .name-combined {
-                                font-size: 18px;
-                                }
-                                .secondary-info-detail-combined {
-                                font-size: 22px;
+                                  --epb-card-border-radius: 20px;
+                                  --epb-card-height: 74px;
+                                  --epb-name-font-size: 18px;
+                                  --epb-detail-font-size: 22px;
                                 }
                       exclude:
                         - state: ">50"
@@ -935,7 +938,7 @@ cards:
                           target: {}
                           data:
                             entity_id: alarm_control_panel.alarmo
-                            code: "3971"
+                            code: !secret alarm_code
                         entity: alarm_control_panel.alarmo
                         show_state: true
                         hold_action:
@@ -1236,7 +1239,7 @@ cards:
                           target: {}
                           data:
                             entity_id: alarm_control_panel.alarmo
-                            code: "3971"
+                            code: !secret alarm_code
                         entity: alarm_control_panel.alarmo
                         show_state: true
                         hold_action:

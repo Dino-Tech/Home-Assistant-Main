@@ -1,64 +1,167 @@
-﻿- id: '421345566532245565054'
+- id: '421345566532245565054'
   alias: '[Motion] Nightlights and Kiosk'
   description: Manages Den nightlights and Kiosk wake/sleep based on motion.
   mode: restart
   triggers:
   - trigger: state
     entity_id: binary_sensor.den_night_light_motion
+    from: 'off'
     to: 'on'
   variables:
-    is_night: '{{ now().hour >= 23 or now().hour < 5 or (now().hour == 5 and now().minute
-      < 30) }}
-
-      '
+    is_night: "{{ now().hour >= 23 or now().hour < 5 or (now().hour == 5 and now().minute < 30) }}"
   actions:
-  - action: light.turn_on
-    target:
-      entity_id: light.den_night_lights_zb
-    data:
-      hs_color:
-      - '{{ range(360)|random }}'
-      - '{{ range(80,101)|random }}'
-      brightness_pct: '{{ 30 if is_night else 100 }}'
-  - if:
-    - condition: template
-      value_template: '{{ not is_night }}'
-    then:
-    - action: switch.turn_on
-      target:
-        entity_id: switch.main_kiosk_screen
-    - action: light.turn_on
-      target:
-        entity_id: light.main_kiosk_screen
-    - if:
+  - choose:
+    # ── XHOSE: Termite swarm active ───────────────────────
+    - conditions:
       - condition: state
-        entity_id: input_boolean.camera_motion_detected
-        state: 'off'
-      then:
-      - action: browser_mod.navigate
-        data:
-          path: /lovelace/newtab
-          browser_id:
-          - 22de4b5bc46885f8fafdf89c6db80a28
-          - 6077e78a0bccd7ab8ef18e1689611a46
+        entity_id: input_boolean.termite_swarm
+        state: 'on'
+      sequence:
+      - parallel:
+        - sequence:
+          - if:
+            - condition: template
+              value_template: "{{ expand(state_attr('light.den_night_lights_zb_group', 'group_entities') or []) | selectattr('state', 'eq', 'off') | list | length > 0 }}"
+            then:
+            - action: light.turn_on
+              continue_on_error: true
+              target:
+                entity_id: light.den_night_lights_zb_group
+              data:
+                rgb_color: [255, 0, 0]
+                brightness_pct: 100
+            - repeat:
+                until:
+                  - condition: template
+                    value_template: "{{ expand(state_attr('light.den_night_lights_zb_group', 'group_entities') or []) | selectattr('state', 'eq', 'off') | list | length == 0 or repeat.index >= 2 }}"
+                sequence:
+                - delay:
+                    seconds: 2
+                - variables:
+                    still_off: "{{ expand(state_attr('light.den_night_lights_zb_group', 'group_entities') or []) | selectattr('state', 'eq', 'off') | map(attribute='entity_id') | list }}"
+                - if:
+                  - condition: template
+                    value_template: "{{ still_off | length > 0 }}"
+                  then:
+                  - action: light.turn_on
+                    continue_on_error: true
+                    target:
+                      entity_id: '{{ still_off }}'
+                    data:
+                      rgb_color: [255, 0, 0]
+                      brightness_pct: 100
+        - action: switch.turn_off
+          continue_on_error: true
+          target:
+            entity_id: switch.main_kiosk_screen
+    # ── DEFAULT: Normal nightlight / kiosk behavior ───────
+    default:
+    - parallel:
+      - sequence:
+        - if:
+          - condition: template
+            value_template: "{{ expand(state_attr('light.den_night_lights_zb_group', 'group_entities') or []) | selectattr('state', 'eq', 'off') | list | length > 0 }}"
+          then:
+          - variables:
+              chosen_hs:
+              - '{{ range(360)|random }}'
+              - '{{ range(80,101)|random }}'
+              target_brightness: '{{ 30 if is_night else 100 }}'
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: light.den_night_lights_zb_group
+            data:
+              hs_color: '{{ chosen_hs }}'
+              brightness_pct: '{{ target_brightness }}'
+          - repeat:
+              until:
+                - condition: template
+                  value_template: "{{ expand(state_attr('light.den_night_lights_zb_group', 'group_entities') or []) | selectattr('state', 'eq', 'off') | list | length == 0 or repeat.index >= 2 }}"
+              sequence:
+              - delay:
+                  seconds: 2
+              - variables:
+                  still_off: "{{ expand(state_attr('light.den_night_lights_zb_group', 'group_entities') or []) | selectattr('state', 'eq', 'off') | map(attribute='entity_id') | list }}"
+              - if:
+                - condition: template
+                  value_template: "{{ still_off | length > 0 }}"
+                then:
+                - action: light.turn_on
+                  continue_on_error: true
+                  target:
+                    entity_id: '{{ still_off }}'
+                  data:
+                    hs_color: '{{ chosen_hs }}'
+                    brightness_pct: '{{ target_brightness }}'
+      - if:
+        - condition: template
+          value_template: '{{ not is_night }}'
+        then:
+        - action: switch.turn_on
+          continue_on_error: true
+          target:
+            entity_id: switch.main_kiosk_screen
+        - action: light.turn_on
+          continue_on_error: true
+          target:
+            entity_id: light.main_kiosk
+        - if:
+          - condition: state
+            entity_id: input_boolean.camera_motion_detected
+            state: 'off'
+          then:
+          - action: browser_mod.navigate
+            continue_on_error: true
+            data:
+              path: /lovelace/newtab?kiosk
+              browser_id:
+              - 22de4b5bc46885f8fafdf89c6db80a28
+              - 6077e78a0bccd7ab8ef18e1689611a46
   - wait_for_trigger:
     - trigger: state
       entity_id: binary_sensor.den_night_light_motion
       to: 'off'
       for:
         seconds: 90
-  - action: light.turn_off
-    target:
-      entity_id: light.den_night_lights_zb
+  - variables:
+      still_on: "{{ expand(state_attr('light.den_night_lights_zb_group', 'group_entities') or []) | selectattr('state', 'eq', 'on') | map(attribute='entity_id') | list }}"
+  - if:
+    - condition: template
+      value_template: "{{ still_on | length > 0 }}"
+    then:
+    - action: light.turn_off
+      continue_on_error: true
+      target:
+        entity_id: light.den_night_lights_zb_group
+    - repeat:
+        until:
+          - condition: template
+            value_template: "{{ expand(state_attr('light.den_night_lights_zb_group', 'group_entities') or []) | selectattr('state', 'eq', 'on') | list | length == 0 or repeat.index >= 3 }}"
+        sequence:
+        - delay:
+            seconds: 2
+        - variables:
+            still_on_retry: "{{ expand(state_attr('light.den_night_lights_zb_group', 'group_entities') or []) | selectattr('state', 'eq', 'on') | map(attribute='entity_id') | list }}"
+        - if:
+          - condition: template
+            value_template: "{{ still_on_retry | length > 0 }}"
+          then:
+          - action: light.turn_off
+            continue_on_error: true
+            target:
+              entity_id: '{{ still_on_retry }}'
   - choose:
     - conditions: '{{ is_night }}'
       sequence:
       - delay: 15
       - action: light.turn_off
+        continue_on_error: true
         target:
-          entity_id: light.main_kiosk_screen
+          entity_id: light.main_kiosk
     default:
     - action: browser_mod.navigate
+      continue_on_error: true
       data:
         path: /lovelace/screen
         browser_id:

@@ -1,0 +1,77 @@
+- id: ting_critical_fire_hazard_broadcast
+  alias: "Security: Ting Critical Fire Hazard Broadcast"
+  initial_state: false
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: 
+        - binary_sensor.wilson_residence_fire_hazard
+        - binary_sensor.wilson_residence_electrical_fire_hazard
+      to: 'on'
+  conditions: []
+  actions:
+    # Notify Darren (Loud Critical when silent_mode_darren is off; silent visual push when on)
+    - if:
+        - condition: state
+          entity_id: input_boolean.silent_mode_darren
+          state: "off"
+      then:
+        - action: notify.mobile_app_pixel_8_pro
+          continue_on_error: true
+          data:
+            title: "CRITICAL: Ting Fire Hazard Detected"
+            message: "{{ states('sensor.wilson_residence_hazard_message') | default('A severe electrical fire hazard was detected.', true) }}"
+            data:
+              push:
+                sound:
+                  name: default
+                  critical: 1
+                  volume: 1.0
+      else:
+        - action: notify.mobile_app_pixel_8_pro
+          continue_on_error: true
+          data:
+            title: "CRITICAL: Ting Fire Hazard Detected"
+            message: "{{ states('sensor.wilson_residence_hazard_message') | default('A severe electrical fire hazard was detected.', true) }}"
+            data:
+              tag: ting_fire_hazard
+              color: red
+              sticky: true
+
+    # Notify Donna (Critical Alert bypassing silent mode)
+    - action: notify.mobile_app_pixel_10a
+      continue_on_error: true
+      data:
+        title: "CRITICAL: Ting Fire Hazard Detected"
+        message: "{{ states('sensor.wilson_residence_hazard_message') | default('A severe electrical fire hazard was detected.', true) }}"
+        data:
+          push:
+            sound:
+              name: default
+              critical: 1
+              volume: 1.0
+    - action: notify.send_message
+      continue_on_error: true
+      target:
+        entity_id: notify.darren_wilson
+      data:
+        message: "<b>⚡ CRITICAL: Ting Fire Hazard Detected</b>\n{{ states('sensor.wilson_residence_hazard_message') | default('A severe electrical fire hazard was detected.', true) }}"
+
+    # Whole House TTS Announcement
+    - action: music_assistant.play_announcement
+      continue_on_error: true
+      target:
+        entity_id: media_player.everywhere_music_assistant
+      data:
+        tts_entity_id: tts.home_assistant_cloud
+        message: "Emergency. Ting has detected a critical electrical fire hazard. Please check your devices immediately."
+        announce_volume: 90
+        use_pre_announce: false
+
+    # Egress Lighting Activation
+    - action: light.turn_on
+      continue_on_error: true
+      target:
+        entity_id: light.every_light
+      data:
+        brightness_pct: 100

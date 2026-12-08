@@ -1,4 +1,4 @@
-﻿- id: '1762304880858'
+- id: '1762304880858'
   alias: '[Notify] Water Leak All Clear'
   description: Resets systems and sends notification when ALL water leak alerts are
     clear.
@@ -25,8 +25,7 @@
     state: 'off'
   actions:
   - variables:
-      trigger_name: '{{ trigger.to_state.attributes.friendly_name | default(trigger.entity_id)
-        }}'
+      trigger_name: '{{ device_name(trigger.entity_id) or entity_name(trigger.entity_id) or trigger.entity_id }}'
       clear_title: WATER LEAK ALL CLEAR
       clear_message: All water leak sensors are now clear. {{ trigger_name }} was
         the last to clear. ✅
@@ -58,19 +57,19 @@
         channel: alert
         importance: high
         notification_icon: '{{ clear_icon }}'
-  - action: media_player.volume_set
+  - action: notify.send_message
     continue_on_error: true
     target:
-      entity_id: media_player.everywhere
+      entity_id: notify.darren_wilson
     data:
-      volume_level: 0.6
-  - delay:
-      seconds: 2
-  - action: tts.speak
+      message: "<b>✅ {{ clear_title }}</b>\n{{ clear_message }}"
+  - action: music_assistant.play_announcement
     continue_on_error: true
     target:
-      entity_id: tts.home_assistant_cloud
+      entity_id: media_player.everywhere_music_assistant
     data:
-      media_player_entity_id: media_player.everywhere
+      tts_entity_id: tts.home_assistant_cloud
       message: All water leak sensors are now clear. Resuming normal operation.
+      announce_volume: 60
+      use_pre_announce: false
   mode: restart

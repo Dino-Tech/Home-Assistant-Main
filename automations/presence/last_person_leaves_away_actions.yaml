@@ -1,88 +1,255 @@
-﻿- id: '1761928278535'
-  alias: '[Presence] Last Person Leaves - Away actions'
-  description: Triggers on house_mode_changed event (new_mode=away). 6-min delay at top allows for quick returns before away actions fire.
+- id: "1761928278535"
+  alias: "[Presence] Last Person Leaves - Away actions"
+  description: >-
+    Triggers on house_mode_changed event (new_mode=away).
+    Checks garage state: if closed, runs away payload. If open, prompts via mobile
+    and also detects manual garage close. Auto-closes garage after 15-min timeout
+    if no response. Aborts if house leaves away mode during the wait. Includes fallback for offline sensor.
+  mode: single
   triggers:
-  - trigger: event
-    event_type: house_mode_changed
-    event_data:
-      new_mode: away
+    - trigger: event
+      event_type: house_mode_changed
+      event_data:
+        new_mode: away
   conditions: []
   actions:
-  - delay:
-      minutes: 6
-  - continue_on_error: true
-    target:
-      entity_id: alarm_control_panel.alarmo
-    data:
-      code: '{{ states(''input_text.secure_code'') }}'
-    action: alarm_control_panel.alarm_arm_away
-  - continue_on_error: true
-    target:
-      entity_id: switch.main_kiosk_screen
-    action: switch.turn_off
-  - continue_on_error: true
-    target:
-      entity_id:
-      - input_boolean.people_home_boolean
-      - light.every_light
-      - input_boolean.auto_tablet
-      - input_boolean.auto_cameras
-      - input_boolean.disable_popups
-      - input_boolean.disable_cabinet_auto_lights
-      - input_boolean.disable_patio_motion
-      - input_boolean.disable_garage_auto_lights
-      - input_boolean.auto_backgroundz
-      - switch.night_switches
-      - switch.den_nightlight_plugs
-      - switch.office_work_bench_zb
-    action: homeassistant.turn_off
-  - delay:
-      seconds: 3
-  - continue_on_error: true
-    data:
-      command: turn off kitchen water heater
-    action: google_assistant_sdk.send_text_command
-  - continue_on_error: true
-    target:
-      entity_id:
-      - input_boolean.door_announcements
-      - input_boolean.camera_snapshots
-      - input_boolean.patio_garage_alerts
-      - light.sofa_lamp
-      - light.under_cabinet_lights
-      - input_boolean.guest_mode_active
-    action: homeassistant.turn_on
-  - continue_on_error: true
-    action: script.nest_set_away
-  - delay:
-      seconds: 10
-  - continue_on_error: true
-    target:
-      entity_id: media_player.kitchen_speakers_2
-    data:
-      volume_level: 0.5
-    action: media_player.volume_set
-  - delay:
-      seconds: 5
-  - continue_on_error: true
-    target:
-      entity_id: media_player.kitchen_speakers_2
-    data:
-      media_content_id: library://radio/3
-      media_content_type: music
-    action: media_player.play_media
-  - delay:
-      seconds: 3
-  - continue_on_error: true
-    data:
-      command: turn off den tv
-    action: google_assistant_sdk.send_text_command
-  - delay:
-      seconds: 3
-  - continue_on_error: true
-    target:
-      entity_id:
-      - lock.side_door
-      - lock.back_door
-    action: lock.lock
-  mode: single
+    - parallel:
+        - action: script.turn_off
+          target:
+            entity_id: script.arrival_kiosk_refresh
+          continue_on_error: true
+        - action: climate.set_fan_mode
+          target:
+            entity_id: climate.kitchen_minisplit
+          data:
+            fan_mode: auto
+          continue_on_error: true
+        - action: switch.turn_off
+          target:
+            entity_id: switch.guest_outlet
+          continue_on_error: true
+    - choose:
+        # Branch 1: Normal execution (Garage Closed)
+        - conditions:
+            - condition: state
+              entity_id: cover.garage_door
+              state: "closed"
+          sequence:
+            - action: script.turn_on
+              target:
+                entity_id: script.people_away_payload
+              continue_on_error: true
+
+        # Branch 2: Safety Buffer (Garage Open)
+        - conditions:
+            - condition: state
+              entity_id: cover.garage_door
+              state: "open"
+          sequence:
+            - parallel:
+                - action: notify.mobile_app_pixel_10a
+                  data:
+                    message: "🚨 Garage is open but Away mode triggered. Close garage and arm system? (Auto-closes in 15 min)"
+                    data:
+                      tag: "garage_away_prompt"
+                      ttl: 0
+                      priority: high
+                      importance: high
+                      channel: alarm_stream
+                      media_stream: alarm_stream_max
+                      actions:
+                        - action: "CLOSE_AND_ARM_AWAY"
+                          title: "Close & Arm Away"
+                  continue_on_error: true
+                - action: notify.mobile_app_pixel_8_pro
+                  data:
+                    message: "🚨 Garage is open but Away mode triggered. Close garage and arm system? (Auto-closes in 15 min)"
+                    data:
+                      tag: "garage_away_prompt"
+                      ttl: 0
+                      priority: high
+                      importance: high
+                      channel: alarm_stream
+                      media_stream: alarm_stream_max
+                      actions:
+                        - action: "CLOSE_AND_ARM_AWAY"
+                          title: "Close & Arm Away"
+                  continue_on_error: true
+            - wait_for_trigger:
+                - trigger: event
+                  event_type: mobile_app_notification_action
+                  event_data:
+                    action: "CLOSE_AND_ARM_AWAY"
+                  id: close_tapped
+                - trigger: state
+                  entity_id: cover.garage_door
+                  to: "closed"
+                  id: garage_closed_manually
+              timeout: "00:15:00"
+              continue_on_timeout: true
+
+            # Clear the notifications immediately after click, manual close, or timeout
+            - parallel:
+                - action: notify.mobile_app_pixel_10a
+                  data:
+                    message: "clear_notification"
+                    data:
+                      tag: "garage_away_prompt"
+                  continue_on_error: true
+                - action: notify.mobile_app_pixel_8_pro
+                  data:
+                    message: "clear_notification"
+                    data:
+                      tag: "garage_away_prompt"
+                  continue_on_error: true
+
+            # Abort execution if house mode changed during the 15-minute wait (someone arrived)
+            - condition: state
+              entity_id: input_select.house_mode
+              state: "away"
+
+            - choose:
+                # Garage was closed manually (car remote / wall button / dashboard)
+                - conditions:
+                    - condition: template
+                      value_template: "{{ wait.trigger is not none and wait.trigger.id == 'garage_closed_manually' }}"
+                  sequence:
+                    - action: script.turn_on
+                      target:
+                        entity_id: script.people_away_payload
+                      continue_on_error: true
+                # User tapped "Close & Arm Away" within 15 minutes
+                - conditions:
+                    - condition: template
+                      value_template: "{{ wait.trigger is not none and wait.trigger.id == 'close_tapped' }}"
+                  sequence:
+                    - action: cover.close_cover
+                      target:
+                        entity_id: cover.garage_door
+                      continue_on_error: true
+                    - wait_for_trigger:
+                        - trigger: state
+                          entity_id: cover.garage_door
+                          to: "closed"
+                      timeout: "00:00:25"
+                      continue_on_timeout: true
+                    - condition: state
+                      entity_id: input_select.house_mode
+                      state: "away"
+                    - if:
+                        - condition: state
+                          entity_id: cover.garage_door
+                          state: "open"
+                      then:
+                        - parallel:
+                            - action: notify.mobile_app_pixel_8_pro
+                              data:
+                                message: "🚨 CRITICAL: Remote close FAILED — garage is still open! Check immediately."
+                                data:
+                                  tag: "garage_auto_close_failed"
+                                  ttl: 0
+                                  priority: high
+                                  importance: high
+                                  channel: alarm_stream
+                                  media_stream: alarm_stream_max
+                              continue_on_error: true
+                            - action: notify.mobile_app_pixel_10a
+                              data:
+                                message: "🚨 CRITICAL: Remote close FAILED — garage is still open! Check immediately."
+                                data:
+                                  tag: "garage_auto_close_failed"
+                                  ttl: 0
+                                  priority: high
+                                  importance: high
+                                  channel: alarm_stream
+                                  media_stream: alarm_stream_max
+                              continue_on_error: true
+                    - action: script.turn_on
+                      target:
+                        entity_id: script.people_away_payload
+                      continue_on_error: true
+              # FALLBACK: 15-min timeout expired — auto-close garage and arm house
+              default:
+                - action: cover.close_cover
+                  target:
+                    entity_id: cover.garage_door
+                  continue_on_error: true
+                - wait_for_trigger:
+                    - trigger: state
+                      entity_id: cover.garage_door
+                      to: "closed"
+                  timeout: "00:00:25"
+                  continue_on_timeout: true
+                - condition: state
+                  entity_id: input_select.house_mode
+                  state: "away"
+                # Verify garage actually closed
+                - if:
+                    - condition: state
+                      entity_id: cover.garage_door
+                      state: "open"
+                  then:
+                    # Garage failed to close — send critical alert
+                    - parallel:
+                        - action: notify.mobile_app_pixel_8_pro
+                          data:
+                            message: "🚨 CRITICAL: Auto-close FAILED — garage is still open! Check immediately."
+                            data:
+                              tag: "garage_auto_close_failed"
+                              ttl: 0
+                              priority: high
+                              importance: high
+                              channel: alarm_stream
+                              media_stream: alarm_stream_max
+                          continue_on_error: true
+                        - action: notify.mobile_app_pixel_10a
+                          data:
+                            message: "🚨 CRITICAL: Auto-close FAILED — garage is still open! Check immediately."
+                            data:
+                              tag: "garage_auto_close_failed"
+                              ttl: 0
+                              priority: high
+                              importance: high
+                              channel: alarm_stream
+                              media_stream: alarm_stream_max
+                          continue_on_error: true
+                # Arm the house regardless
+                - action: script.turn_on
+                  target:
+                    entity_id: script.people_away_payload
+                  continue_on_error: true
+                # Confirm what happened
+                - parallel:
+                    - action: notify.mobile_app_pixel_8_pro
+                      data:
+                        message: "⚠️ AUTO-ACTION: No response after 15 min. Garage {{ 'closed' if is_state('cover.garage_door', 'closed') else 'STILL OPEN' }} automatically. House armed."
+                        data:
+                          tag: "garage_auto_closed"
+                          ttl: 0
+                          priority: high
+                          importance: high
+                          channel: alarm_stream
+                          media_stream: alarm_stream_max
+                      continue_on_error: true
+                    - action: notify.mobile_app_pixel_10a
+                      data:
+                        message: "⚠️ AUTO-ACTION: No response after 15 min. Garage {{ 'closed' if is_state('cover.garage_door', 'closed') else 'STILL OPEN' }} automatically. House armed."
+                        data:
+                          tag: "garage_auto_closed"
+                          ttl: 0
+                          priority: high
+                          importance: high
+                          channel: alarm_stream
+                          media_stream: alarm_stream_max
+                      continue_on_error: true
+
+      # Default Branch: Sensor is offline/unavailable. Arm house anyway and alert.
+      default:
+        - action: script.turn_on
+          target:
+            entity_id: script.people_away_payload
+          continue_on_error: true
+        - action: notify.mobile_app_pixel_8_pro # Sending this to your phone as the IT admin
+          data:
+            message: "WARNING: House armed, but Garage Door sensor is offline/unavailable. Check the camera!"
+          continue_on_error: true

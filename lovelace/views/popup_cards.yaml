@@ -29,8 +29,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -82,30 +82,24 @@ cards:
                 styles:
                   card:
                     - width: 8px
-          - type: custom:mushroom-cover-card
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(9.6px) brightness(0.3) !important;
-                  -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
-                }
-            entity: cover.garage_door
-            layout: vertical
-            fill_container: true
-            show_position_control: false
-            show_buttons_control: true
-          - type: custom:mushroom-light-card
-            uix:
-              style: |
-                ha-card {
-                  backdrop-filter: blur(9.6px) brightness(0.3) !important;
-                  -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
-                }
-            entity: light.garage_lights
-            icon: mdi:light-recessed
-            layout: vertical
-            fill_container: true
-            show_brightness_control: true
+          - type: custom:uix-forge
+            foundry: frosted_glass
+            element:
+              type: custom:mushroom-cover-card
+              entity: cover.garage_door
+              layout: vertical
+              fill_container: true
+              show_position_control: false
+              show_buttons_control: true
+          - type: custom:uix-forge
+            foundry: frosted_glass
+            element:
+              type: custom:mushroom-light-card
+              entity: light.garage_lights
+              icon: mdi:light-recessed
+              layout: vertical
+              fill_container: true
+              show_brightness_control: true
 
   - popup_card_id: current_weather_popup
     popup_card_all_views: true
@@ -120,8 +114,126 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        .: |
+          ha-dialog, ha-adaptive-dialog {
+            --ha-dialog-width-md: 100vw !important;
+            --ha-dialog-max-width: 100vw !important;
+            --popup-width: 100vw !important;
+            --popup-max-width: 100vw !important;
+            --popup-padding-x: 0px !important;
+          }
+          ha-dialog > .content,
+          ha-adaptive-dialog > .content {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            box-sizing: border-box !important;
+            overflow-x: hidden !important;
+            scrollbar-width: none !important;
+          }
+          .content::-webkit-scrollbar {
+            display: none !important;
+            width: 0px !important;
+            height: 0px !important;
+          }
+          .content .container {
+            padding: 4px 0px 12px 0px !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+          }
+          msn-weather-details-card {
+            --ha-card-border-radius: 0px !important;
+            --ha-card-border-width: 0px !important;
+            --ha-card-box-shadow: none !important;
+          }
+        ha-dialog $: |
+          ha-dialog-header {
+            display: none !important;
+          }
+          wa-dialog::part(dialog) {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            margin: 0 !important;
+          }
+          wa-dialog::part(body) {
+            padding: 0 !important;
+            scrollbar-width: none !important;
+          }
+          wa-dialog::part(body)::-webkit-scrollbar {
+            display: none !important;
+            width: 0px !important;
+            height: 0px !important;
+          }
+        ha-dialog $ wa-dialog $: |
+          .body, [part="body"], dialog {
+            scrollbar-width: none !important;
+          }
+          .body::-webkit-scrollbar,
+          [part="body"]::-webkit-scrollbar,
+          dialog::-webkit-scrollbar {
+            display: none !important;
+            width: 0px !important;
+            height: 0px !important;
+          }
+        msn-weather-details-card $: |
+          ha-card {
+            padding: 6px 4px !important;
+            border-radius: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+          }
+          .head {
+            font-size: 18px !important;
+          }
+          .grid {
+            gap: 10px !important;
+          }
+          .tile {
+            height: 220px !important;
+          }
+          .tile .t {
+            font-size: 16px !important;
+          }
+          .tile .hl {
+            font-size: 16px !important;
+          }
+          .tile .sm {
+            font-size: 13.5px !important;
+            line-height: 1.28 !important;
+          }
+          .lbl {
+            font-size: 14px !important;
+          }
+    content:
+#      type: custom:vertical-stack-in-card
+#      uix:
+#        style: |
+#          ha-card {
+#            padding: 0 15px 15px 15px;
+#            box-shadow: 0px 0px 2px 1px var(--accent-color);
+#            backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#            -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#            --ha-card-border-width: 0px;
+#          }
+#      cards:
+      type: custom:msn-weather-details-card
+      entity: weather.msn_weather
+      title: " "
+
+  - popup_card_id: neon_weather_popup
+    popup_card_all_views: true
+    type: custom:popup-card
+    hide_header: true
+    title: Current Weather
+    size: fullscreen
+    right_button: CLOSE
+    right_button_close: true
+    right_button_variant: neutral
+    right_button_appearance: accent
+    dismissable: false
+    uix:
+      style:
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -136,35 +248,49 @@ cards:
             --ha-card-border-width: 0px;
           }
       cards:
-        - type: custom:weather-forecast-card
-          show_current: true
-          show_forecast: true
-          default_forecast: daily
-          entity: weather.bayou_gman_s
-          icons_path: /local/weather_icons/animated/
-          name: Weather at Home
-          forecast:
-            mode: chart
-            show_sun_times: true
-            extra_attribute: precipitation_probability
-            hourly_group_size: 4
-          forecast_action:
-            tap_action:
-              action: toggle-forecast
-        - type: picture
-          uix:
-            style: |
-              ha-card {
-                margin: 0px !important;
-                padding: 0px !important;
-                box-shadow: 0px;
-                overflow: hidden;
-                height: 247px !important;
-              }
-          image: >-
-            https://s.w-x.co/staticmaps/wu/wu/wxtype1200_cur/usmsy/animate.png
+        - type: custom:weather-neon-card-webgl
+          entity: weather.msn_weather
+          forecast_type: daily
+          forecast_count: 5
+          alert_entity: sensor.nws_alerts_alerts
+          name: Madisonville
+          show_clock: true
+          clock_seconds: false
+          orbitron: true
+          reactive_bg: false
+          fx_glitch_nuit_dehors: false
+          fx_lune_rouge_toujours: false
+          fx_lune_etoile_toujours: false
+          fx_aurore_toujours: true
+          fx_feu_toujours: false
+          fx_feu_dates: 07-04, 12-31
+          fx_avril_toujours: false
+          show_pressure: true
+          condition_label: true
+          show_humidity: true
+          show_wind: true
+          show_atmo: true
+          fx_pluie_toujours: false
+          fx_aurore_opacite: 0.45
+          fx_noel_toujours: false
+          air_entity: sensor.aqi_today
+          air_entity_next: sensor.aqi_d_1
+          pollen_entity: sensor.pollen_today
+          pollen_entity_next: sensor.pollen_d_1
+          clock_format: 12h
+          clock_size: 48
+          neon_fx: true
           tap_action:
             action: none
+        - type: custom:neon-climate-card-webgl
+          entity: climate.kitchen_minisplit
+          humidity_entity: sensor.kitchen_humidity_2
+          power_entity: sensor.air_conditioner_34f607_air_conditioner_power_usage
+          name: Kitchen Mini Split
+          extra_climates:
+            - entity: climate.den
+              name: Den Thermostat
+              humidity_entity: sensor.den_humidity
 
   - popup_card_id: darren_location_popup
     popup_card_all_views: true
@@ -179,9 +305,39 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        .: |
+          .content {
+            overflow-x: hidden !important;
+            scrollbar-width: none !important;
+          }
+          .content::-webkit-scrollbar {
             display: none !important;
+            width: 0px !important;
+            height: 0px !important;
+          }
+          ha-dialog {
+            --mdc-dialog-scroll-divider-color: transparent !important;
+            --divider-color: transparent !important;
+          }
+          footer {
+            border-top: none !important;
+          }
+          .mdc-dialog__actions {
+            border-top: none !important;
+          }
+        ha-dialog $: |
+          ha-dialog-header {
+            display: none !important;
+          }
+          .mdc-dialog__actions {
+            border-top: none !important;
+          }
+          footer {
+            border-top: none !important;
+          }
+        ha-dialog $ wa-dialog $: |
+          .dialog__footer, footer {
+            border-top: none !important;
           }
     content:
       type: custom:vertical-stack-in-card
@@ -194,7 +350,14 @@ cards:
             backdrop-filter: blur(9.6px) brightness(0.3) !important;
             -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
             --ha-card-border-width: 0px;
-            height: 780px;
+            overflow: hidden !important;
+          }
+          ha-card ha-card {
+            border: none !important;
+            box-shadow: none !important;
+          }
+          ha-card ha-card::before {
+            display: none !important;
           }
       cards:
         - type: custom:mushroom-entity-card
@@ -203,6 +366,16 @@ cards:
           primary_info: state
           icon: mdi:map-marker
           icon_color: yellow
+          uix:
+            style: |
+              ha-card {
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
+              }
+              ha-card::before {
+                display: none !important;
+              }
         - type: custom:mushroom-entity-card
           entity: sensor.pixel_8_pro_detected_activity_formatted
           secondary_info: last-updated
@@ -212,6 +385,16 @@ cards:
             service: notify.mobile_app_pixel_8_pro
             data:
               message: request_location_update
+          uix:
+            style: |
+              ha-card {
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
+              }
+              ha-card::before {
+                display: none !important;
+              }
         - type: map
           entities:
             - entity: person.darren
@@ -220,6 +403,15 @@ cards:
           hours_to_show: 12
           auto_fit: true
           default_zoom: 16
+          uix:
+            style: |
+              ha-card {
+                border: none !important;
+                box-shadow: none !important;
+              }
+              ha-card::before {
+                display: none !important;
+              }
 
   - popup_card_id: darren_battery_popup
     popup_card_all_views: true
@@ -234,8 +426,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -269,9 +461,39 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        .: |
+          .content {
+            overflow-x: hidden !important;
+            scrollbar-width: none !important;
+          }
+          .content::-webkit-scrollbar {
             display: none !important;
+            width: 0px !important;
+            height: 0px !important;
+          }
+          ha-dialog {
+            --mdc-dialog-scroll-divider-color: transparent !important;
+            --divider-color: transparent !important;
+          }
+          footer {
+            border-top: none !important;
+          }
+          .mdc-dialog__actions {
+            border-top: none !important;
+          }
+        ha-dialog $: |
+          ha-dialog-header {
+            display: none !important;
+          }
+          .mdc-dialog__actions {
+            border-top: none !important;
+          }
+          footer {
+            border-top: none !important;
+          }
+        ha-dialog $ wa-dialog $: |
+          .dialog__footer, footer {
+            border-top: none !important;
           }
     content:
       type: custom:vertical-stack-in-card
@@ -284,7 +506,14 @@ cards:
             backdrop-filter: blur(9.6px) brightness(0.3) !important;
             -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
             --ha-card-border-width: 0px;
-            height: 780px;
+            overflow: hidden !important;
+          }
+          ha-card ha-card {
+            border: none !important;
+            box-shadow: none !important;
+          }
+          ha-card ha-card::before {
+            display: none !important;
           }
       cards:
         - type: custom:mushroom-entity-card
@@ -293,6 +522,16 @@ cards:
           primary_info: state
           icon: mdi:map-marker
           icon_color: yellow
+          uix:
+            style: |
+              ha-card {
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
+              }
+              ha-card::before {
+                display: none !important;
+              }
         - type: custom:mushroom-entity-card
           entity: sensor.pixel_10a_detected_activity_formatted
           secondary_info: last-updated
@@ -302,6 +541,16 @@ cards:
             service: notify.mobile_app_pixel_10a
             data:
               message: request_location_update
+          uix:
+            style: |
+              ha-card {
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
+              }
+              ha-card::before {
+                display: none !important;
+              }
         - type: map
           entities:
             - entity: person.donna
@@ -310,6 +559,15 @@ cards:
           hours_to_show: 12
           auto_fit: true
           default_zoom: 16
+          uix:
+            style: |
+              ha-card {
+                border: none !important;
+                box-shadow: none !important;
+              }
+              ha-card::before {
+                display: none !important;
+              }
 
   - popup_card_id: donna_battery_popup
     popup_card_all_views: true
@@ -324,8 +582,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -359,8 +617,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -369,25 +627,25 @@ cards:
         - type: conditional
           conditions:
             - condition: state
-              entity: light.den_night_lights_zb
+              entity: light.den_night_lights_zb_group
               state: "on"
           card:
             type: custom:mushroom-light-card
             show_brightness_control: true
             show_color_control: true
             show_color_temp_control: true
-            entity: light.den_night_lights_zb
+            entity: light.den_night_lights_zb_group
         - type: conditional
           conditions:
             - condition: state
-              entity: light.office_floor_lights
+              entity: light.office_floor_lights_zb_group
               state: "on"
           card:
             type: custom:mushroom-light-card
             show_brightness_control: true
             show_color_control: true
             show_color_temp_control: true
-            entity: light.office_floor_lights
+            entity: light.office_floor_lights_zb_group
         - type: conditional
           conditions:
             - condition: state
@@ -495,11 +753,10 @@ cards:
               - entity_id: light.foyer_accent_lights
               - entity_id: light.night_light_2
               - entity_id: light.night_light_3
-              - entity_id: light.night_light_4
+              - entity_id: light.den_night_light_4
               - entity_id: light.night_light_5
               - entity_id: light.ha2_office_1
               - entity_id: light.ha2_office_2
-              - entity_id: light.ha2_office_3
               - entity_id: light.ha2_office_4
               - entity_id: light.ha2_guest_dimmer
           show_empty: true
@@ -524,8 +781,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -573,8 +830,8 @@ cards:
               allow_multiple: true
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -606,8 +863,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -637,8 +894,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -673,8 +930,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -694,7 +951,7 @@ cards:
             - entity: calendar.phases_of_the_moon
               label: mdi:moon-waning-crescent
               show_time: false
-          days_to_show: 6
+          days_to_show: 8
           show_empty_days: true
           filter_duplicates: true
           show_past_events: true
@@ -716,7 +973,7 @@ cards:
               icon_size: 15px
               font_size: 13px
               color: var(--primary-text-color)
-            entity: weather.bayou_gman_s
+            entity: weather.msn_weather
           type: custom:calendar-card-pro
           tap_action:
             action: expand
@@ -765,9 +1022,39 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        .: |
+          .content {
+            overflow-x: hidden !important;
+            scrollbar-width: none !important;
+          }
+          .content::-webkit-scrollbar {
             display: none !important;
+            width: 0px !important;
+            height: 0px !important;
+          }
+          ha-dialog {
+            --mdc-dialog-scroll-divider-color: transparent !important;
+            --divider-color: transparent !important;
+          }
+          footer {
+            border-top: none !important;
+          }
+          .mdc-dialog__actions {
+            border-top: none !important;
+          }
+        ha-dialog $: |
+          ha-dialog-header {
+            display: none !important;
+          }
+          .mdc-dialog__actions {
+            border-top: none !important;
+          }
+          footer {
+            border-top: none !important;
+          }
+        ha-dialog $ wa-dialog $: |
+          .dialog__footer, footer {
+            border-top: none !important;
           }
     content:
       type: vertical-stack
@@ -786,6 +1073,8 @@ cards:
                 backdrop-filter: blur(9.6px) brightness(0.3) !important;
                 -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
                 height: 800px;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
               }
               ha-card::before {
                 content: '';
@@ -870,8 +1159,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -998,8 +1287,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -1055,8 +1344,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -1133,8 +1422,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -1177,36 +1466,36 @@ cards:
           cards:
             - type: entities
               entities:
-                - entity: sensor.darren_w_calories
-                  name: Calories
-                - entity: sensor.darren_w_distance
+                - entity: sensor.darren_total_calories
+                  name: Total calories
+                - entity: sensor.darren_active_calories
+                  name: Active calories
+                - entity: sensor.darren_distance
                   name: Distance
-                - entity: sensor.darren_w_resting_heart_rate
-                  name: Resting heart rate
-                - entity: sensor.darren_w_steps
+                - entity: sensor.darren_steps
                   name: Steps
-                - entity: sensor.darren_w_activity_calories
-                  name: Activity calories
-                - entity: sensor.darren_w_minutes_lightly_active
-                  name: Minutes lightly active
-                - entity: sensor.darren_w_minutes_sedentary
-                  name: Minutes sedentary
-                - entity: sensor.darren_w_minutes_very_active
-                  name: Minutes very active
+                - entity: sensor.darren_floors
+                  name: Floors
+                - entity: sensor.darren_resting_heart_rate
+                  name: Resting heart rate
+                - entity: sensor.darren_weight
+                  name: Weight
+                - entity: sensor.google_pixel_watch_5_battery
+                  name: Pixel Watch 2 battery
               title: Activity
             - type: entities
               entities:
-                - entity: sensor.darren_w_sleep_efficiency
-                  name: Sleep efficiency
-                - entity: sensor.darren_w_sleep_minutes_asleep
-                  name: Sleep minutes asleep
-                - entity: sensor.darren_w_sleep_minutes_awake
-                  name: Sleep minutes awake
-                - entity: sensor.darren_w_sleep_start_time
-                  name: Sleep start time
-                - entity: sensor.darren_w_sleep_time_in_bed
+                - entity: sensor.darren_time_asleep
+                  name: Time asleep
+                - entity: sensor.darren_time_awake
+                  name: Time awake
+                - entity: sensor.darren_time_in_bed
                   icon: mdi:timer
-                  name: Sleep time in bed
+                  name: Time in bed
+                - entity: sensor.darren_time_to_fall_asleep
+                  name: Time to fall asleep
+                - entity: sensor.darren_time_after_waking_up
+                  name: Time after waking up
               title: Sleep
 
   - popup_card_id: den_remote
@@ -1222,8 +1511,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -1252,6 +1541,333 @@ cards:
       android_tv_remote_entity: remote.den_tv
       defaultRemoteStyle_override: CC2
 
+#   - popup_card_id: den_hvac_popup
+#     popup_card_all_views: true
+#     type: custom:popup-card
+#     hide_header: true
+#     title: " "
+#     size: fullscreen
+#     right_button: CLOSE
+#     right_button_close: true
+#     right_button_variant: neutral
+#     right_button_appearance: accent
+#     left_button: KITCHEN
+#     left_button_close: false
+#     left_button_variant: neutral
+#     left_button_appearance: accent
+#     left_button_action:
+#       service: browser_mod.popup
+#       data:
+#         popup_card_id: kitchen_hvac_popup
+#     allow_nested_more_info: true
+#     dismissable: false
+#     uix:
+#       style:
+#         ha-dialog $: |
+#           ha-dialog-header {
+#             display: none !important;
+#           }
+#     content:
+#       type: vertical-stack
+#       cards:
+#         - type: custom:mod-card
+#           uix:
+#             style:
+#               swipe-card$: |
+#                 .swiper-container {
+#                   padding-bottom: 50px !important;
+#                 }
+#                 .swiper-pagination-bullets {
+#                   position: absolute !important;
+#                   bottom: 4px !important;
+#                   top: auto !important;
+#                   left: 0 !important;
+#                   width: 100% !important;
+#                   display: grid !important;
+#                   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+#                   gap: 6px !important;
+#                   padding: 4px !important;
+#                   box-sizing: border-box !important;
+#                   border-radius: 12px !important;
+#                   background: rgba(15, 10, 10, 0.88) !important;
+#                   box-shadow: 0px 0px 2px 1px var(--accent-color-lighter) !important;
+#                   z-index: 20 !important;
+#                 }
+#                 .swiper-pagination-bullets > span.swiper-pagination-bullet {
+#                   margin: 0 !important;
+#                   width: 100% !important;
+#                   height: 34px !important;
+#                   border-radius: 9px !important;
+#                   background: rgba(255, 255, 255, 0.06) !important;
+#                   border: 1px solid rgba(255, 255, 255, 0.1) !important;
+#                   opacity: 1 !important;
+#                   display: flex !important;
+#                   align-items: center !important;
+#                   justify-content: center !important;
+#                   font-size: 12px !important;
+#                   font-weight: 600 !important;
+#                   letter-spacing: 0.02em !important;
+#                   color: rgba(255, 255, 255, 0.68) !important;
+#                   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
+#                 }
+#                 .swiper-pagination-bullets > span.swiper-pagination-bullet-active {
+#                   background: rgba(3, 169, 244, 0.28) !important;
+#                   border-color: var(--accent-color, #03a9f4) !important;
+#                   color: #ffffff !important;
+#                   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+#                 }
+#                 .swiper-pagination-bullets > span:nth-child(1):before {
+#                   content: "Controls";
+#                 }
+#                 .swiper-pagination-bullets > span:nth-child(2):before {
+#                   content: "Schedules";
+#                 }
+#                 .swiper-pagination-bullets > span:nth-child(3):before {
+#                   content: "Health";
+#                 }
+#                 .swiper-pagination-bullets > span:nth-child(4):before {
+#                   content: "Runtime";
+#                 }
+#           card:
+#             type: custom:swipe-card
+#             parameters:
+#               effect: cube
+#               shadow: true
+#               shadowOffset: 20
+#               shadowScale: 0.94
+#               slideShadows: true
+#               pagination:
+#                 type: bullets
+#                 clickable: true
+#               keyboard:
+#                 enabled: true
+#                 onlyInViewport: true
+#             cards:
+#               - type: custom:comfort-thermostat-card
+#                 entity: climate.controls_den_thermostat
+#                 fan_timers:
+#                   - entity: input_button.hvac_15_fan_timer
+#                     label: 15m
+#                     minutes: 15
+#                   - entity: input_button.hvac_30_fan_timer
+#                     label: 30m
+#                     minutes: 30
+#                 uix:
+#                   style: |
+#                     ha-card {
+#                       border-radius: 12px;
+#                       box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+#                       background: rgba(15, 10, 10, 0.84) !important;
+#                       --state-icon-color: var(--accent-color);
+#                       backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       min-height: 78vh;
+#                       box-sizing: border-box;
+#                     }
+#               - type: custom:comfort-schedule-card
+#                 entity: climate.controls_den_thermostat
+#                 uix:
+#                   style: |
+#                     ha-card {
+#                       border-radius: 12px;
+#                       box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+#                       background: rgba(15, 10, 10, 0.84) !important;
+#                       --state-icon-color: var(--accent-color);
+#                       backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       min-height: 78vh;
+#                       box-sizing: border-box;
+#                     }
+#               - type: custom:comfort-health-card
+#                 entity: climate.controls_den_thermostat
+#                 uix:
+#                   style: |
+#                     ha-card {
+#                       border-radius: 12px;
+#                       box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+#                       background: rgba(15, 10, 10, 0.84) !important;
+#                       --state-icon-color: var(--accent-color);
+#                       backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       min-height: 78vh;
+#                       box-sizing: border-box;
+#                     }
+#               - type: custom:comfort-runtime-card
+#                 entity: climate.controls_den_thermostat
+#                 uix:
+#                   style: |
+#                     ha-card {
+#                       border-radius: 12px;
+#                       box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+#                       background: rgba(15, 10, 10, 0.84) !important;
+#                       --state-icon-color: var(--accent-color);
+#                       backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       min-height: 78vh;
+#                       box-sizing: border-box;
+#                     }
+# 
+#   - popup_card_id: kitchen_hvac_popup
+#     popup_card_all_views: true
+#     type: custom:popup-card
+#     hide_header: true
+#     title: " "
+#     size: fullscreen
+#     right_button: CLOSE
+#     right_button_close: true
+#     right_button_variant: neutral
+#     right_button_appearance: accent
+#     left_button: DEN
+#     left_button_close: false
+#     left_button_variant: neutral
+#     left_button_appearance: accent
+#     left_button_action:
+#       service: browser_mod.popup
+#       data:
+#         popup_card_id: den_hvac_popup
+#     allow_nested_more_info: true
+#     dismissable: false
+#     uix:
+#       style:
+#         ha-dialog $: |
+#           ha-dialog-header {
+#             display: none !important;
+#           }
+#     content:
+#       type: vertical-stack
+#       cards:
+#         - type: custom:mod-card
+#           uix:
+#             style:
+#               swipe-card$: |
+#                 .swiper-container {
+#                   padding-bottom: 50px !important;
+#                 }
+#                 .swiper-pagination-bullets {
+#                   position: absolute !important;
+#                   bottom: 4px !important;
+#                   top: auto !important;
+#                   left: 0 !important;
+#                   width: 100% !important;
+#                   display: grid !important;
+#                   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+#                   gap: 6px !important;
+#                   padding: 4px !important;
+#                   box-sizing: border-box !important;
+#                   border-radius: 12px !important;
+#                   background: rgba(15, 10, 10, 0.88) !important;
+#                   box-shadow: 0px 0px 2px 1px var(--accent-color-lighter) !important;
+#                   z-index: 20 !important;
+#                 }
+#                 .swiper-pagination-bullets > span.swiper-pagination-bullet {
+#                   margin: 0 !important;
+#                   width: 100% !important;
+#                   height: 34px !important;
+#                   border-radius: 9px !important;
+#                   background: rgba(255, 255, 255, 0.06) !important;
+#                   border: 1px solid rgba(255, 255, 255, 0.1) !important;
+#                   opacity: 1 !important;
+#                   display: flex !important;
+#                   align-items: center !important;
+#                   justify-content: center !important;
+#                   font-size: 12px !important;
+#                   font-weight: 600 !important;
+#                   letter-spacing: 0.02em !important;
+#                   color: rgba(255, 255, 255, 0.68) !important;
+#                   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
+#                 }
+#                 .swiper-pagination-bullets > span.swiper-pagination-bullet-active {
+#                   background: rgba(3, 169, 244, 0.28) !important;
+#                   border-color: var(--accent-color, #03a9f4) !important;
+#                   color: #ffffff !important;
+#                   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+#                 }
+#                 .swiper-pagination-bullets > span:nth-child(1):before {
+#                   content: "Controls";
+#                 }
+#                 .swiper-pagination-bullets > span:nth-child(2):before {
+#                   content: "Schedules";
+#                 }
+#                 .swiper-pagination-bullets > span:nth-child(3):before {
+#                   content: "Health";
+#                 }
+#                 .swiper-pagination-bullets > span:nth-child(4):before {
+#                   content: "Runtime";
+#                 }
+#           card:
+#             type: custom:swipe-card
+#             parameters:
+#               effect: cube
+#               shadow: true
+#               shadowOffset: 20
+#               shadowScale: 0.94
+#               slideShadows: true
+#               pagination:
+#                 type: bullets
+#                 clickable: true
+#               keyboard:
+#                 enabled: true
+#                 onlyInViewport: true
+#             cards:
+#               - type: custom:comfort-thermostat-card
+#                 entity: climate.controls_kitchen_mini_split
+#                 temperature_entity: sensor.kitchen_temperature_2
+#                 uix:
+#                   style: |
+#                     ha-card {
+#                       border-radius: 12px;
+#                       box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+#                       background: rgba(15, 10, 10, 0.84) !important;
+#                       --state-icon-color: var(--accent-color);
+#                       backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       min-height: 78vh;
+#                       box-sizing: border-box;
+#                     }
+#               - type: custom:comfort-schedule-card
+#                 entity: climate.controls_kitchen_mini_split
+#                 uix:
+#                   style: |
+#                     ha-card {
+#                       border-radius: 12px;
+#                       box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+#                       background: rgba(15, 10, 10, 0.84) !important;
+#                       --state-icon-color: var(--accent-color);
+#                       backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       min-height: 78vh;
+#                       box-sizing: border-box;
+#                     }
+#               - type: custom:comfort-health-card
+#                 entity: climate.controls_kitchen_mini_split
+#                 temperature_entity: sensor.kitchen_temperature_2
+#                 uix:
+#                   style: |
+#                     ha-card {
+#                       border-radius: 12px;
+#                       box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+#                       background: rgba(15, 10, 10, 0.84) !important;
+#                       --state-icon-color: var(--accent-color);
+#                       backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       min-height: 78vh;
+#                       box-sizing: border-box;
+#                     }
+#               - type: custom:comfort-runtime-card
+#                 entity: climate.controls_kitchen_mini_split
+#                 uix:
+#                   style: |
+#                     ha-card {
+#                       border-radius: 12px;
+#                       box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+#                       background: rgba(15, 10, 10, 0.84) !important;
+#                       --state-icon-color: var(--accent-color);
+#                       backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+#                       min-height: 78vh;
+#                       box-sizing: border-box;
+#                     }
+
   - popup_card_id: thermostat
     popup_card_all_views: true
     type: custom:popup-card
@@ -1262,20 +1878,20 @@ cards:
     right_button_close: true
     right_button_variant: neutral
     right_button_appearance: accent
-    left_button: FANS
+    left_button: KITCHEN
     left_button_close: false
     left_button_variant: neutral
     left_button_appearance: accent
     left_button_action:
       service: browser_mod.popup
       data:
-        popup_card_id: fans_popup
+        popup_card_id: kitchen_minisplit_popup
     allow_nested_more_info: true
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -1431,6 +2047,139 @@ cards:
               hide_state: true
               color: blue
 
+  - popup_card_id: kitchen_minisplit_popup
+    popup_card_all_views: true
+    type: custom:popup-card
+    hide_header: true
+    title: " "
+    size: fullscreen
+    right_button: CLOSE
+    right_button_close: true
+    right_button_variant: neutral
+    right_button_appearance: accent
+    left_button: ENERGY
+    left_button_close: true
+    left_button_variant: neutral
+    left_button_appearance: accent
+    left_button_action:
+      action: browser_mod.navigate
+      data:
+        path: /lovelace/mini-split
+    allow_nested_more_info: true
+    dismissable: false
+    uix:
+      style:
+        ha-dialog $: |
+          ha-dialog-header {
+            display: none !important;
+          }
+    content:
+      type: vertical-stack
+      cards:
+        - type: custom:button-card
+          color_type: blank-card
+          styles:
+            card:
+              - height: 5px
+        - type: custom:stack-in-card
+          mode: vertical
+          uix:
+            style: |
+              ha-card {
+                backdrop-filter: blur(19.6px) brightness(0.3);
+                -webkit-backdrop-filter: blur(19.6px) brightness(0.3);
+              }
+          cards:
+            - type: grid
+              square: false
+              columns: 2
+              cards:
+                - type: custom:mushroom-legacy-template-card
+                  entity: climate.kitchen_minisplit
+                  tap_action:
+                    action: none
+                  icon: |-
+                    {% if is_state(entity, 'heat') %}
+                      mdi:fire
+                    {% elif is_state(entity, 'heat_cool') %}
+                      mdi:sun-snowflake
+                    {% elif is_state(entity, 'cool') %}
+                      mdi:snowflake
+                    {% elif is_state(entity, 'fan_only') %}
+                      mdi:fan
+                    {% else %}
+                      mdi:radiator-off
+                    {% endif %}
+                  icon_color: |-
+                    {% if is_state_attr(entity,
+                    'hvac_action', 'heating') %}
+                      deep-orange
+                    {% elif is_state_attr(entity,
+                    'hvac_action', 'cooling') %}
+                      blue
+                    {% elif is_state_attr(entity,
+                    'hvac_action', 'drying') %}
+                      orange
+                    {% elif is_state_attr(entity,
+                    'hvac_action', 'fan') %}
+                      turquoise
+                    {% else %}
+                      disabled
+                    {% endif %}
+                  primary: |
+                    {{ states('sensor.kitchen_temperature_2') | round(1) }}°F
+                  secondary: |-
+                    {% if is_state(entity, 'heat_cool') %}
+                      Heat/Cool
+                    {% elif is_state_attr(entity,
+                    'hvac_action', 'heating') %}
+                      Heating
+                    {% elif is_state_attr(entity,
+                    'hvac_action', 'cooling') %}
+                      Cooling
+                    {% elif is_state(entity, 'heat') %}
+                      Heat
+                    {% elif is_state(entity, 'cool') %}
+                      Cool
+                    {% elif is_state(entity, 'fan_only') %}
+                      Fan
+                    {% else %}
+                      Off 
+                    {% endif %}
+                - type: custom:mushroom-legacy-template-card
+                  entity: sensor.kitchen_humidity_2
+                  tap_action:
+                    action: none
+                  primary: |
+                    {{ states(entity) | round(1) }}%
+                  secondary: Humidity
+                  icon: mdi:water-percent
+                  icon_color: blue
+            - type: thermostat
+              entity: climate.kitchen_minisplit
+              theme: Blue-Nightz
+              features:
+                - type: climate-hvac-modes
+                - type: climate-fan-modes
+                  style: dropdown
+                - type: climate-swing-modes
+                  style: dropdown
+            - type: custom:button-card
+              color_type: blank-card
+              styles:
+                card:
+                  - height: 15px
+            - type: custom:mushroom-entity-card
+              entity: sensor.kitchen_air_conditioner_outdoor_temperature
+              layout: vertical
+              fill_container: true
+              icon_type: none
+            - type: custom:button-card
+              color_type: blank-card
+              styles:
+                card:
+                  - height: 40px
+
   - popup_card_id: fans_popup
     popup_card_all_views: true
     type: custom:popup-card
@@ -1444,8 +2193,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -1458,9 +2207,20 @@ cards:
               tap_action:
                 action: toggle
             - type: custom:mushroom-fan-card
-              entity: fan.den_fan
+              entity: fan.den_fan_2
               tap_action:
                 action: toggle
+        - entity: fan.den_fan_2
+          type: custom:fan-mode-button-row
+          name: Den Fan
+          customTheme: true
+          buttonInactiveColor: rgba(0,0,0, 0.60)
+          isOffColor: rgba(220,220,220, 0.3)
+          isOnModeOneColor: var(--accent-color)
+          isOnModeTwoColor: var(--accent-color)
+          isOnModeThreeColor: var(--accent-color)
+          width: 35px
+          color: false
         - type: custom:button-card
           color_type: blank-card
           styles:
@@ -1632,8 +2392,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -1692,14 +2452,14 @@ cards:
               icon: "null"
               entity: sensor.pollen_info_30_418239_90_175324_last_updated
               name: Pollen Info Last Updated
-              state_color: false
+              color: false
             - type: horizontal-stack
               title: null
               cards:
                 - type: custom:mushroom-legacy-template-card
-                  primary: "{{ state_attr(entity, 'friendly_name') }}"
-                  secondary: "{{ state_attr(entity, 'category') | default('Unknown', true) }}"
-                  icon: mdi:flower-pollen-outline
+                  primary: Grass
+                  secondary: "{{ state_attr(entity, 'category') | default('Out of Season', true) }}"
+                  icon: mdi:grass
                   entity: sensor.grass
                   layout: vertical
                   fill_container: true
@@ -1711,7 +2471,7 @@ cards:
                     action: none
                   icon_color: |-
                     {% set entity = 'sensor.grass' %}
-                    {% if states(entity) != "unknown" %}
+                    {% if states(entity) not in ['unknown', 'unavailable'] %}
                       {% set category = state_attr(entity, 'category') %}
                       {% set color_map = {
                         'Very Low': 'green',
@@ -1722,11 +2482,13 @@ cards:
                         'Extremely High': 'red'
                       } %}
                       {{ color_map.get(category, 'grey') }}
+                    {% else %}
+                      grey
                     {% endif %}
                 - type: custom:mushroom-legacy-template-card
-                  primary: "{{ state_attr(entity, 'friendly_name') }}"
-                  secondary: "{{ state_attr(entity, 'category') | default('Unknown', true) }}"
-                  icon: mdi:flower-pollen-outline
+                  primary: Tree
+                  secondary: "{{ state_attr(entity, 'category') | default('Out of Season', true) }}"
+                  icon: mdi:tree
                   entity: sensor.tree
                   layout: vertical
                   fill_container: true
@@ -1738,7 +2500,7 @@ cards:
                     action: none
                   icon_color: |-
                     {% set entity = 'sensor.tree' %}
-                    {% if states(entity) != "unknown" %}
+                    {% if states(entity) not in ['unknown', 'unavailable'] %}
                       {% set category = state_attr(entity, 'category') %}
                       {% set color_map = {
                         'Very Low': 'green',
@@ -1749,10 +2511,12 @@ cards:
                         'Extremely High': 'red'
                       } %}
                       {{ color_map.get(category, 'grey') }}
+                    {% else %}
+                      grey
                     {% endif %}
                 - type: custom:mushroom-legacy-template-card
-                  primary: "{{ state_attr(entity, 'friendly_name') }}"
-                  secondary: "{{ state_attr(entity, 'category') | default('Unknown', true) }}"
+                  primary: Weed
+                  secondary: "{{ state_attr(entity, 'category') | default('Out of Season', true) }}"
                   icon: mdi:flower-pollen-outline
                   entity: sensor.weed
                   layout: vertical
@@ -1765,7 +2529,7 @@ cards:
                     action: none
                   icon_color: |-
                     {% set entity = 'sensor.weed' %}
-                    {% if states(entity) != "unknown" %}
+                    {% if states(entity) not in ['unknown', 'unavailable'] %}
                       {% set category = state_attr(entity, 'category') %}
                       {% set color_map = {
                         'Very Low': 'green',
@@ -1776,7 +2540,69 @@ cards:
                         'Extremely High': 'red'
                       } %}
                       {{ color_map.get(category, 'grey') }}
+                    {% else %}
+                      grey
                     {% endif %}
+            - type: horizontal-stack
+              title: null
+              cards:
+                - type: custom:mushroom-legacy-template-card
+                  primary: Overall Risk
+                  secondary: "{{ state_attr(entity, 'category') | default(states(entity), true) }}"
+                  icon: mdi:flower-pollen
+                  entity: sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today
+                  layout: vertical
+                  fill_container: true
+                  tap_action:
+                    action: more-info
+                  hold_action:
+                    action: none
+                  double_tap_action:
+                    action: none
+                  icon_color: |-
+                    {% set category = state_attr('sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today', 'category') %}
+                    {% set color_map = {
+                      'Very Low': 'green',
+                      'Low': 'lightgreen',
+                      'Moderate': 'yellow',
+                      'High': 'orange',
+                      'Very High': '#FF6C71',
+                      'Extremely High': 'red'
+                    } %}
+                    {{ color_map.get(category, 'grey') }}
+                - type: custom:mushroom-legacy-template-card
+                  primary: Top Allergens
+                  secondary: "{{ states(entity) | default('None', true) }}"
+                  icon: mdi:alert-circle-check-outline
+                  entity: sensor.pollen_levels_pollen_types_30_418239_90_175324_top_pollen_types_today
+                  layout: vertical
+                  fill_container: true
+                  tap_action:
+                    action: more-info
+                  hold_action:
+                    action: none
+                  double_tap_action:
+                    action: none
+                  icon_color: lightgreen
+                - type: custom:mushroom-legacy-template-card
+                  primary: US AQI (EPA)
+                  secondary: "{{ states(entity) }} • {{ states('sensor.home_aqi_us_category') | replace('_', ' ') | title }}"
+                  icon: mdi:air-filter
+                  entity: sensor.home_aqi_us_aqi
+                  layout: vertical
+                  fill_container: true
+                  tap_action:
+                    action: more-info
+                  hold_action:
+                    action: none
+                  double_tap_action:
+                    action: none
+                  icon_color: |-
+                    {% set aqi = states('sensor.home_aqi_us_aqi') | int(0) %}
+                    {% if aqi <= 50 %}green
+                    {% elif aqi <= 100 %}yellow
+                    {% elif aqi <= 150 %}orange
+                    {% else %}red{% endif %}
             - type: custom:aqi-dashboard
               entity: sensor.google_aqi_sensor
             - type: custom:button-card
@@ -1798,8 +2624,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -1859,8 +2685,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -1911,19 +2737,19 @@ cards:
                 center_calm_percentage: true
 
               wind_direction_entity:
-                entity: sensor.home_wind_direction_cardinal
+                entity: sensor.msn_weather_wind_direction
                 use_statistics: false
                 direction_compensation: 0
 
               windspeed_entities:
-                - entity: sensor.home_wind_speed
+                - entity: sensor.msn_weather_wind_speed
                   name: Speed
                   speed_unit: auto
                   use_statistics: false
                   windspeed_bar_full: true
                   output_speed_unit: mps
                   speed_range_beaufort: true
-                - entity: sensor.home_wind_gust
+                - entity: sensor.home_wind_gust_safe
                   name: Gust
                   speed_unit: auto
                   use_statistics: false
@@ -1951,13 +2777,13 @@ cards:
               compass_direction:
                 auto_rotate: true
                 as_heading: false
-                entity: sensor.home_wind_direction_cardinal
+                entity: sensor.msn_weather_wind_direction
 
               corner_info:
                 top_left:
                   label: Current gust
                   unit: " mph"
-                  entity: sensor.home_wind_gust
+                  entity: sensor.home_wind_gust_safe
                   label_text_size: 50
                   value_text_size: 50
                   input_unit: mph
@@ -1967,13 +2793,13 @@ cards:
                   label: Wind direction
                   unit: °
                   color: rgb(3, 169, 244)
-                  entity: sensor.home_wind_direction_degrees
+                  entity: sensor.msn_weather_wind_bearing
                   input_unit: degrees
                   output_unit: letters
                 bottom_right:
                   label: Degrees
                   unit: °
-                  entity: sensor.home_wind_direction_degrees
+                  entity: sensor.msn_weather_wind_bearing
                   label_text_size: 40
 
               direction_labels:
@@ -2018,8 +2844,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -2195,8 +3021,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -2281,17 +3107,66 @@ cards:
                 grid_rows: 2
               features_position: bottom
               uix:
-                style: |
+                style:
                   ha-tile-info$: |
                     .secondary:after {
                       visibility: visible;
                       content: " ⸱ {{ states('sensor.side_door_lock_battery') }}%";
                     }
+                  .: |
+                    ha-card {
+                      border-radius: 20px;
+                    }
             - type: custom:button-card
               color_type: blank-card
               styles:
                 card:
-                  - height: 540px
+                  - height: 180px
+
+            - features:
+                - type: custom:service-call
+                  entries:
+                    - type: toggle
+                      entity_id: lock.front_door
+                      value_attribute: state
+                      styles: |-
+                        :host {
+                          --color: var(--feature-color);
+                        }
+                      tap_action:
+                        action: toggle
+                        target:
+                          entity_id: lock.front_door
+                        data: {}
+                      checked_values:
+                        - locked
+                      checked_icon: mdi:lock
+                      unchecked_icon: mdi:lock-open-outline
+                      icon: mdi:door
+              type: tile
+              entity: lock.front_door
+              show_entity_picture: false
+              vertical: false
+              layout_options:
+                grid_columns: 4
+                grid_rows: 2
+              features_position: bottom
+              uix:
+                style:
+                  ha-tile-info$: |
+                    .secondary:after {
+                      visibility: visible;
+                      content: " ⸱ {{ states('sensor.front_door_lock_battery') }}%";
+                    }
+                  .: |
+                    ha-card {
+                      border-radius: 20px;
+                    }
+            - type: custom:button-card
+              color_type: blank-card
+              styles:
+                card:
+                  - height: 180px
             - features:
                 - type: custom:service-call
                   entries:
@@ -2321,14 +3196,15 @@ cards:
                 grid_rows: 2
               features_position: bottom
               uix:
-                style: |
-                  ha-card {
-                    border-radius: 20px;
-                  }
+                style:
                   ha-tile-info$: |
                     .secondary:after {
                       visibility: visible;
                       content: " ⸱ {{ states('sensor.back_door_lock_battery') }}%";
+                    }
+                  .: |
+                    ha-card {
+                      border-radius: 20px;
                     }
 
             - type: custom:button-card
@@ -2350,8 +3226,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -2424,7 +3300,7 @@ cards:
                   icon: mdi:flask
                 - entity: sensor.home_sulphur_dioxide
                   name: Sulphur Dioxide
-                  icon: mdi:molecule-so2
+                  icon: mdi:molecule-co2
             - type: custom:button-card
               color_type: blank-card
               styles:
@@ -2443,8 +3319,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -2553,8 +3429,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -2623,8 +3499,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -2640,7 +3516,7 @@ cards:
                 --state-icon-color: var(--accent-color);
                 backdrop-filter: blur(19.6px) brightness(0.3) !important;
                 -webkit-backdrop-filter: blur(19.6px) brightness(0.3) !important;
-                height: 78vh;
+                height: 85vh;
               }
               :host {
                 --state-icon-color: var(--accent-color);
@@ -2668,7 +3544,7 @@ cards:
             - type: custom:mushroom-chips-card
               chips:
                 - type: light
-                  entity: light.nightstand_lamps
+                  entity: light.nightstand_lights_zb_group
                   name: Daylight
                   icon: mdi:lightbulb
                   content_info: name
@@ -2681,7 +3557,7 @@ cards:
                       brightness: 255
                       transition: 2
                     target:
-                      entity_id: light.nightstand_lamps
+                      entity_id: light.nightstand_lights_zb_group
                   uix:
                     style: |
                       ha-card {
@@ -2689,7 +3565,7 @@ cards:
                         --text-color: black;
                       }
                 - type: light
-                  entity: light.nightstand_lamps
+                  entity: light.nightstand_lights_zb_group
                   name: Cool White
                   tap_action:
                     action: call-service
@@ -2699,7 +3575,7 @@ cards:
                       brightness: 200
                       transition: 2
                     target:
-                      entity_id: light.nightstand_lamps
+                      entity_id: light.nightstand_lights_zb_group
                   content_info: name
                   use_light_color: false
                   icon: mdi:lightbulb
@@ -2710,7 +3586,7 @@ cards:
                         --text-color: black;
                       }
                 - type: light
-                  entity: light.nightstand_lamps
+                  entity: light.nightstand_lights_zb_group
                   icon: mdi:lightbulb
                   name: Cozy
                   use_light_color: false
@@ -2723,7 +3599,7 @@ cards:
                       brightness: 5
                       color_temp_kelvin: 2000
                     target:
-                      entity_id: light.nightstand_lamps
+                      entity_id: light.nightstand_lights_zb_group
                   uix:
                     style: |
                       ha-card {
@@ -2732,7 +3608,7 @@ cards:
                       }
               alignment: center
             - type: custom:mushroom-light-card
-              entity: light.nightstand_lamps
+              entity: light.nightstand_lights_zb_group
               show_brightness_control: true
               show_color_control: false
               name: Brightness
@@ -2749,7 +3625,7 @@ cards:
                     box-shadow: 0px;
                   }
             - type: custom:rgb-light-card
-              entity: light.nightstand_lamps
+              entity: light.nightstand_lights_zb_group
               justify: around
               size: 32px
               colors:
@@ -2797,6 +3673,52 @@ cards:
               mode: vertical
               cards:
                 - type: custom:mushroom-light-card
+                  entity: light.wiz_rgbww_tunable_82d732
+                  show_brightness_control: true
+                  show_color_control: true
+                  name: Color Strip
+                  layout: horizontal
+                  fill_container: false
+                  use_light_color: true
+                  secondary_info: none
+                  icon: mdi:brightness-7
+                  uix:
+                    style: |
+                      ha-card {
+                        --ha-card-border-width: 0px;
+                        background: rgba(0, 0, 0, 0);
+                        box-shadow: 0px;
+                      }
+                - type: custom:rgb-light-card
+                  entity: light.wiz_rgbww_tunable_82d732
+                  justify: around
+                  size: 32px
+                  colors:
+                    - rgb_color:
+                        - 255
+                        - 127
+                        - 255
+                      brightness: 255
+                      transition: 10
+                    - rgb_color:
+                        - 0
+                        - 127
+                        - 255
+                      brightness: 255
+                      transition: 5
+                    - rgb_color:
+                        - 255
+                        - 0
+                        - 0
+                      brightness: 255
+                      transition: 5
+                    - rgb_color:
+                        - 0
+                        - 255
+                        - 0
+                      brightness: 255
+                      transition: 5
+                - type: custom:mushroom-light-card
                   entity: light.mood_lights
                   show_brightness_control: true
                   show_color_control: false
@@ -2830,6 +3752,7 @@ cards:
                         background: rgba(0, 0, 0, 0);
                         box-shadow: 0px;
                       }
+
             - type: custom:text-divider-row
               text: Ceiling Fan
             - type: entities
@@ -2845,7 +3768,7 @@ cards:
                   isOnModeTwoColor: var(--accent-color)
                   isOnModeThreeColor: var(--accent-color)
                   width: 35px
-              state_color: false
+              color: false
             - type: custom:button-card
               color_type: blank-card
               styles:
@@ -2926,8 +3849,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -2964,7 +3887,7 @@ cards:
             - type: custom:mushroom-chips-card
               chips:
                 - type: light
-                  entity: light.office_floor_lights
+                  entity: light.office_floor_lights_zb_group
                   name: Daylight
                   icon: mdi:lightbulb
                   content_info: name
@@ -2977,7 +3900,7 @@ cards:
                       brightness_pct: 100
                       transition: 2
                     target:
-                      entity_id: light.office_floor_lights
+                      entity_id: light.office_floor_lights_zb_group
                   uix:
                     style: |
                       ha-card {
@@ -2985,7 +3908,7 @@ cards:
                         --text-color: black;
                       }
                 - type: light
-                  entity: light.office_floor_lights
+                  entity: light.office_floor_lights_zb_group
                   name: Cool White
                   tap_action:
                     action: call-service
@@ -2995,7 +3918,7 @@ cards:
                       brightness_pct: 50
                       transition: 2
                     target:
-                      entity_id: light.office_floor_lights
+                      entity_id: light.office_floor_lights_zb_group
                   content_info: name
                   use_light_color: false
                   icon: mdi:lightbulb
@@ -3006,7 +3929,7 @@ cards:
                         --text-color: black;
                       }
                 - type: light
-                  entity: light.office_floor_lights
+                  entity: light.office_floor_lights_zb_group
                   icon: mdi:lightbulb
                   name: Cozy
                   use_light_color: false
@@ -3019,7 +3942,7 @@ cards:
                       brightness_pct: 5
                       color_temp_kelvin: 2000
                     target:
-                      entity_id: light.office_floor_lights
+                      entity_id: light.office_floor_lights_zb_group
                   uix:
                     style: |
                       ha-card {
@@ -3038,14 +3961,14 @@ cards:
                           text: >-
                             Are you sure you want to turn the light
                             {{ 'on' if
-                            is_state('light.office_floor_lights',
+                            is_state('light.office_floor_lights_zb_group',
                             'off') else 'off' }}?
                           exemptions: []
                         target:
-                          entity_id: light.office_floor_lights
+                          entity_id: light.office_floor_lights_zb_group
                       icon: >-
                         {{
-                        iif(is_state("light.office_floor_lights",
+                        iif(is_state("light.office_floor_lights_zb_group",
                         "on"), "mdi:ceiling-light",
                         "mdi:ceiling-light-outline") }}
                       label: >-
@@ -3054,13 +3977,13 @@ cards:
                       value_attribute: brightness
                       unit_of_measurement: "%"
                       autofill_entity_id: true
-                      entity_id: light.office_floor_lights
+                      entity_id: light.office_floor_lights_zb_group
                       styles: |-
                         :host {
                           flex-basis: 200%;
                           --icon-color: var(--accent-color);
-                          {% if is_state("light.office_floor_lights", "on") %}
-                          --color: rgb({{ state_attr("light.office_floor_lights", "rgb_color") }});
+                          {% if is_state("light.office_floor_lights_zb_group", "on") %}
+                          --color: rgb({{ state_attr("light.office_floor_lights_zb_group", "rgb_color") }});
                           {% endif %}
                           ;
                         }
@@ -3110,7 +4033,7 @@ cards:
                 - type: custom:service-call
                   entries:
                     - type: selector
-                      entity_id: light.office_floor_lights
+                      entity_id: light.office_floor_lights_zb_group
                       value_attribute: rgb_color
                       options:
                         - tap_action:
@@ -3119,18 +4042,18 @@ cards:
                             data:
                               color_name: red
                             target:
-                              entity_id: light.office_floor_lights
+                              entity_id: light.office_floor_lights_zb_group
                           option: 255,0,0
                           label: Red
                           icon: mdi:alpha-r
-                          entity_id: light.office_floor_lights
+                          entity_id: light.office_floor_lights_zb_group
                           type: button
                           value_attribute: state
                           styles: |
                             :host {
                               --label-color: red;
                               --color: red;
-                              {% if (state_attr("light.office_floor_lights", "rgb_color") or []).join(',') == '255,0,0' %}
+                              {% if (state_attr("light.office_floor_lights_zb_group", "rgb_color") or []).join(',') == '255,0,0' %}
                               --label-filter: invert(1);
                               {% endif %}
                             }
@@ -3140,18 +4063,18 @@ cards:
                             data:
                               color_name: green
                             target:
-                              entity_id: light.office_floor_lights
+                              entity_id: light.office_floor_lights_zb_group
                           option: 0,128,0
                           label: Green
                           icon: mdi:alpha-g
-                          entity_id: light.office_floor_lights
+                          entity_id: light.office_floor_lights_zb_group
                           type: button
                           value_attribute: state
                           styles: |-
                             :host {
                               --label-color: green;
                               --color: green;
-                              {% if (state_attr("light.office_floor_lights", "rgb_color") or []).join(',') == '0,128,0' %}
+                              {% if (state_attr("light.office_floor_lights_zb_group", "rgb_color") or []).join(',') == '0,128,0' %}
                               --label-filter: invert(1);
                               {% endif %}
                             }
@@ -3161,18 +4084,18 @@ cards:
                             data:
                               color_name: blue
                             target:
-                              entity_id: light.office_floor_lights
+                              entity_id: light.office_floor_lights_zb_group
                           option: 0,0,255
                           label: Blue
                           icon: mdi:alpha-b
-                          entity_id: light.office_floor_lights
+                          entity_id: light.office_floor_lights_zb_group
                           type: button
                           value_attribute: state
                           styles: |-
                             :host {
                               --label-color: blue;
                               --color: blue;
-                              {% if (state_attr("light.office_floor_lights", "rgb_color") or []).join(',') == '0,0,255' %}
+                              {% if (state_attr("light.office_floor_lights_zb_group", "rgb_color") or []).join(',') == '0,0,255' %}
                               --label-filter: invert(1);
                               {% endif %}
                             }
@@ -3180,20 +4103,20 @@ cards:
                             action: perform-action
                             perform_action: light.turn_on
                             target:
-                              entity_id: light.office_floor_lights
+                              entity_id: light.office_floor_lights_zb_group
                             data:
                               color_name: purple
                           option: 128,0,128
                           label: Purple
                           icon: mdi:alpha-p
-                          entity_id: light.office_floor_lights
+                          entity_id: light.office_floor_lights_zb_group
                           type: button
                           value_attribute: state
                           styles: |-
                             :host {
                               --label-color: purple;
                               --color: purple;
-                              {% if (state_attr("light.office_floor_lights", "rgb_color") or []).join(',') == '128,0,128' %}
+                              {% if (state_attr("light.office_floor_lights_zb_group", "rgb_color") or []).join(',') == '128,0,128' %}
                               --label-filter: invert(1);
                               {% endif %}
                             }
@@ -3203,11 +4126,11 @@ cards:
                             data:
                               color_temp_kelvin: 2000 # migrated from 500 mireds
                             target:
-                              entity_id: light.office_floor_lights
+                              entity_id: light.office_floor_lights_zb_group
                           option: 255,166,87
                           label: White
                           icon: mdi:alpha-w
-                          entity_id: light.office_floor_lights
+                          entity_id: light.office_floor_lights_zb_group
                           type: button
                           value_attribute: state
                           styles: |-
@@ -3215,15 +4138,15 @@ cards:
                               flex-basis: 200%;
                               --label-color: white;
                               --color: white;
-                              {% if (state_attr("light.office_floor_lights", "rgb_color") or []).join(',') == '255,166,87' %}
+                              {% if (state_attr("light.office_floor_lights_zb_group", "rgb_color") or []).join(',') == '255,166,87' %}
                               --label-filter: invert(1);
                               --icon-filter: invert(1);
                               {% endif %}
                             }
                       styles: |-
                         .background {
-                          {% if is_state("light.office_floor_lights", "on") %}
-                          --background: rgb({{ state_attr("light.office_floor_lights", "rgb_color") }});
+                          {% if is_state("light.office_floor_lights_zb_group", "on") %}
+                          --background: rgb({{ state_attr("light.office_floor_lights_zb_group", "rgb_color") }});
                           {% endif %}
                         }
                 - type: custom:service-call
@@ -3239,8 +4162,8 @@ cards:
                         data:
                           brightness_pct: "{{ value }}"
                         target:
-                          entity_id: light.office_floor_lights
-                      entity_id: light.office_floor_lights
+                          entity_id: light.office_floor_lights_zb_group
+                      entity_id: light.office_floor_lights_zb_group
                       styles: |
                         :host {
                           flex-basis: 200%;
@@ -3256,7 +4179,7 @@ cards:
                         action: perform-action
                         perform_action: light.turn_on
                         target:
-                          entity_id: light.office_floor_lights
+                          entity_id: light.office_floor_lights_zb_group
                         data:
                           color_temp_kelvin: "{{ value }}"
                       label: "{{ value }}{{ unit }}"
@@ -3265,14 +4188,14 @@ cards:
                       range:
                         - >-
                           {{
-                          state_attr("light.office_floor_lights",
+                          state_attr("light.office_floor_lights_zb_group",
                           "min_color_temp_kelvin") }}
                         - >-
                           {{
-                          state_attr("light.office_floor_lights",
+                          state_attr("light.office_floor_lights_zb_group",
                           "max_color_temp_kelvin") }}
                       step: 1
-                      entity_id: light.office_floor_lights
+                      entity_id: light.office_floor_lights_zb_group
                       styles: |-
                         :host {
                           --label-color: var(--disabled-color);
@@ -3299,13 +4222,13 @@ cards:
                         data:
                           brightness_pct: "{{ value | float }}"
                         target:
-                          entity_id: light.office_floor_lights
+                          entity_id: light.office_floor_lights_zb_group
                       decrement:
                         icon: mdi:brightness-3
                         label: down
                         hold_action:
                           action: repeat
-                        entity_id: light.office_floor_lights
+                        entity_id: light.office_floor_lights_zb_group
                         type: button
                         value_attribute: state
                         styles: |-
@@ -3320,7 +4243,7 @@ cards:
                         label: up
                         hold_action:
                           action: repeat
-                        entity_id: light.office_floor_lights
+                        entity_id: light.office_floor_lights_zb_group
                         type: button
                         value_attribute: state
                         styles: |-
@@ -3332,17 +4255,17 @@ cards:
                           }
                       hold_action:
                         action: repeat
-                      entity_id: light.office_floor_lights
+                      entity_id: light.office_floor_lights_zb_group
                       styles: |-
                         :host {
-                          --light-color: rgb({{ state_attr("light.office_floor_lights", "rgb_color") }});
-                          --on-color: {{ "var(--light-color)" if is_state("light.office_floor_lights", "on") else "initial" }};
+                          --light-color: rgb({{ state_attr("light.office_floor_lights_zb_group", "rgb_color") }});
+                          --on-color: {{ "var(--light-color)" if is_state("light.office_floor_lights_zb_group", "on") else "initial" }};
                           --background: var(--on-color);
                           --icon-color: var(--on-color);
                           --label-color: var(--on-color);
                         }
               type: tile
-              entity: light.office_floor_lights
+              entity: light.office_floor_lights_zb_group
               layout_options:
                 grid_columns: 4
                 grid_rows: 3
@@ -3392,7 +4315,7 @@ cards:
                   isOnModeTwoColor: var(--accent-color)
                   isOnModeThreeColor: var(--accent-color)
                   width: 35px
-              state_color: false
+              color: false
             - type: custom:mushroom-chips-card
               chips:
                 - type: template
@@ -3520,8 +4443,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -3594,8 +4517,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -3658,6 +4581,63 @@ cards:
                 card:
                   - height: 10px
 
+  - popup_card_id: rainviewer_popup
+    popup_card_all_views: true
+    type: custom:popup-card
+    hide_header: true
+    title: " "
+    size: fullscreen
+    right_button: CLOSE
+    right_button_close: true
+    right_button_variant: neutral
+    right_button_appearance: accent
+    dismissable: false
+    content:
+      type: vertical-stack
+      cards:
+        - type: custom:weather-radar-card
+          show_range: true
+          show_recenter: true
+          zoom_level: 7
+          markers:
+            - entity: person.darren
+              icon: entity_picture
+              track: entity
+          data_source: RainViewer
+          center_latitude: 30.7749
+          center_longitude: -89.7693
+          grid_options:
+            columns: full
+            rows: 14
+
+  - popup_card_id: plex_popup
+    popup_card_all_views: true
+    type: custom:popup-card
+    hide_header: true
+    title: " "
+    size: fullscreen
+    right_button: CLOSE
+    right_button_close: true
+    right_button_variant: neutral
+    right_button_appearance: accent
+    dismissable: false
+    content:
+      type: vertical-stack
+      cards:
+        - type: custom:recently-added-media-card
+          server_type: plex
+          plex_url: !secret plex_url
+          plex_token: !secret plex_token
+          movies_count: 5
+          shows_count: 5
+          cycle_interval: 8
+          title: Recently Added
+          theme: auto
+          fill_height: false
+          card_height: 500
+          mobile_mode: "on"
+          tmdb_api_key: !secret tmdb_api_key
+
   - popup_card_id: weather_detail_popup
     popup_card_all_views: true
     type: custom:popup-card
@@ -3669,20 +4649,7 @@ cards:
     right_button_variant: neutral
     right_button_appearance: accent
     dismissable: false
-    uix:
-      style:
-        $$ha-dialog-header: |
-          :host {
-            display: none !important;
-          }
     content:
-    uix:
-      style:
-        "ha-dialog $ wa-dialog":
-          .: |
-            ha-dialog-header {
-              display: none !important;
-            }
       type: vertical-stack
       cards:
         - type: custom:stack-in-card
@@ -3714,24 +4681,39 @@ cards:
                     overflow: hidden;
                     height: 148px !important;
                   }
-              entity: weather.bayou_gman_s
+              entity: weather.msn_weather
               sun_entity: sun.sun
-              time_format: 12
-              forecast_rows: 0
-              temperature_sensor: sensor.outside_recent_temperature
-              humidity_sensor: sensor.outside_humidity_at_home
-              show_humidity: true
-            - show_current: false
-              show_forecast: true
-              type: weather-forecast
-              entity: weather.bayou_gman_s
-              forecast_type: daily
-              name: New Life Weather
-            - show_current: false
-              show_forecast: true
-              type: weather-forecast
-              entity: weather.bayou_gman_s
-              forecast_type: hourly
+              sections:
+                forecast_strip:
+                  hide: true
+                forecast_list:
+                  hide: true
+                header:
+                  rows:
+                    - segments:
+                        - type: icon
+                          icon: mdi:thermometer
+                        - type: entity
+                          entity_id: sensor.outside_recent_temperature
+                        - type: icon
+                          icon: mdi:water-percent
+                        - type: entity
+                          entity_id: sensor.outside_humidity_at_home
+                        - type: spacer
+                        - type: weather
+                    - font_size: 4rem
+                      alignment: center
+                      segments:
+                        - type: time
+                          time_pattern: "h:mm a"
+                    - alignment: center
+                      segments:
+                        - type: icon
+                          icon: mdi:calendar
+                        - type: date
+            - type: custom:msn-weather-hourly-card
+              entity: weather.msn_weather
+              title: " "
             - type: picture
               uix:
                 style: |
@@ -3748,6 +4730,12 @@ cards:
                 action: none
               hold_action:
                 action: more-info
+            - type: custom:msn-weather-map-card
+              entity: image.msn_weather_map_temperature
+              zoom: 11
+              show_legend: true
+              show_zoom: true
+              fit: contain
 
   - popup_card_id: misc_popup
     popup_card_all_views: true
@@ -3762,8 +4750,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -3779,7 +4767,7 @@ cards:
                 --state-icon-color: var(--accent-color);
                 backdrop-filter: blur(9.6px) brightness(0.3) !important;
                 -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
-                height: 78vh;
+                height: 94vh;
               }
           mode: vertical
           cards:
@@ -3921,6 +4909,25 @@ cards:
                 - type: tile
                   features_position: inline
                   vertical: false
+                  entity: input_boolean.door_announcements
+                  tap_action:
+                    action: toggle
+                  name: Door Alerts
+                - type: tile
+                  features_position: inline
+                  vertical: false
+                  entity: input_boolean.extreme_heat_active
+                  tap_action:
+                    action: toggle
+                  hold_action:
+                    action: fire-dom-event
+                    uix:
+                      action: clear_cache
+            - type: horizontal-stack
+              cards:
+                - type: tile
+                  features_position: inline
+                  vertical: false
                   entity: input_boolean.front_alerts_snapshot
                   tap_action:
                     action: toggle
@@ -3963,11 +4970,25 @@ cards:
               cards:
                 - type: tile
                   features_position: inline
-                  vertical: false
+                  vertical: true
                   entity: input_boolean.guest_mode_active
                   tap_action:
                     action: toggle
                   name: Guest Mode
+                - type: tile
+                  features_position: inline
+                  vertical: true
+                  entity: input_boolean.termite_swarm
+                  tap_action:
+                    action: toggle
+                  name: Termite Swarm
+                - type: tile
+                  features_position: inline
+                  vertical: true
+                  entity: input_boolean.silent_mode_darren
+                  tap_action:
+                    action: toggle
+                  name: Dead Silent
             - type: custom:button-card
               color_type: blank-card
               styles:
@@ -3980,8 +5001,6 @@ cards:
                   name: Location
                 - entity: switch.fmd_pixel8pro_high_frequency_mode
                   name: High Frequency Mode
-                - entity: sensor.pixel_8_pro_speed
-                  icon: mdi:speedometer
                 - entity: sensor.pixel_8_pro_altitude
                   icon: mdi:elevation-rise
                 - entity: sensor.pixel_8_pro_gps_accuracy
@@ -4003,8 +5022,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -4016,7 +5035,7 @@ cards:
         shadowScale: 0.94
         slideShadows: true
         pagination:
-          type: progressbar
+          type: bullets
         navigation: null
         keyboard:
           enabled: true
@@ -4041,15 +5060,38 @@ cards:
                 - type: vertical-stack
                   cards:
                     - type: custom:clock-weather-card
-                      entity: weather.bayou_gman_s
+                      entity: weather.msn_weather
                       sun_entity: sun.sun
-                      time_format: 12
-                      temperature_sensor: sensor.outside_recent_temperature
-                      humidity_sensor: sensor.outside_humidity_at_home
-                      forecast_rows: 8
-                      show_humidity: true
                       tap_action:
                         action: none
+                      sections:
+                        forecast_strip:
+                          hide: true
+                        forecast_list:
+                          count: 8
+                        header:
+                          rows:
+                            - segments:
+                                - type: icon
+                                  icon: mdi:thermometer
+                                - type: entity
+                                  entity_id: sensor.outside_recent_temperature
+                                - type: icon
+                                  icon: mdi:water-percent
+                                - type: entity
+                                  entity_id: sensor.outside_humidity_at_home
+                                - type: spacer
+                                - type: weather
+                            - font_size: 4rem
+                              alignment: center
+                              segments:
+                                - type: time
+                                  time_pattern: "h:mm a"
+                            - alignment: center
+                              segments:
+                                - type: icon
+                                  icon: mdi:calendar
+                                - type: date
                     - type: custom:button-card
                       color_type: blank-card
                       styles:
@@ -4058,7 +5100,7 @@ cards:
                     - show_current: true
                       show_forecast: true
                       type: weather-forecast
-                      entity: weather.bayou_gman_s
+                      entity: weather.msn_weather
                       forecast_type: hourly
                       forecast_slots: 6
                     - type: custom:button-card
@@ -4069,7 +5111,7 @@ cards:
                     - show_current: false
                       show_forecast: true
                       type: weather-forecast
-                      entity: weather.bayou_gman_s
+                      entity: weather.msn_weather
                       forecast_type: daily
                       forecast_slots: 5
                       name: 5 Day Forecast
@@ -4119,7 +5161,7 @@ cards:
                           card:
                             - height: 330px
                       - type: custom:bignumber-card
-                        entity: sensor.home_precipitation_last_24_hours
+                        entity: sensor.home_precipitation_last_24_hours_safe
                   entity: sensor.office_humidity_2
                   fill_entity: input_boolean.auto_tablet
                   level_color:
@@ -4193,8 +5235,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -4935,8 +5977,8 @@ cards:
     dismissable: false
     uix:
       style:
-        $$ha-dialog-header: |
-          :host {
+        ha-dialog $: |
+          ha-dialog-header {
             display: none !important;
           }
     content:
@@ -5000,7 +6042,7 @@ cards:
               icon_size: 15px
               font_size: 13px
               color: var(--primary-text-color)
-            entity: weather.bayou_gman_s
+            entity: weather.msn_weather
           type: custom:calendar-card-pro
           tap_action:
             action: expand
@@ -5269,25 +6311,25 @@ cards:
         - type: conditional
           conditions:
             - condition: state
-              entity: light.den_night_lights_zb
+              entity: light.den_night_lights_zb_group
               state: "on"
           card:
             type: custom:mushroom-light-card
             show_brightness_control: true
             show_color_control: true
             show_color_temp_control: true
-            entity: light.den_night_lights_zb
+            entity: light.den_night_lights_zb_group
         - type: conditional
           conditions:
             - condition: state
-              entity: light.office_floor_lights
+              entity: light.office_floor_lights_zb_group
               state: "on"
           card:
             type: custom:mushroom-light-card
             show_brightness_control: true
             show_color_control: true
             show_color_temp_control: true
-            entity: light.office_floor_lights
+            entity: light.office_floor_lights_zb_group
         - type: conditional
           conditions:
             - condition: state
@@ -5395,11 +6437,10 @@ cards:
               - entity_id: light.foyer_accent_lights
               - entity_id: light.night_light_2
               - entity_id: light.night_light_3
-              - entity_id: light.night_light_4
+              - entity_id: light.den_night_light_4
               - entity_id: light.night_light_5
               - entity_id: light.ha2_office_1
               - entity_id: light.ha2_office_2
-              - entity_id: light.ha2_office_3
               - entity_id: light.ha2_office_4
               - entity_id: light.ha2_guest_dimmer
           show_empty: true
@@ -5410,3 +6451,156 @@ cards:
             type: grid
             columns: 1
             square: false
+
+  - popup_card_id: weatherstar_popup
+    popup_card_all_views: true
+    type: custom:popup-card
+    hide_header: true
+    title: " "
+    size: fullscreen
+    right_button: CLOSE
+    right_button_close: true
+    right_button_variant: neutral
+    right_button_appearance: accent
+    dismissable: false
+    content:
+      type: iframe
+      url: >-
+        https://preview.weatherstar.netbymatt.com/?hazards=true&current-weather=true&latest-observations=true&hourly=true&hourly-graph=true&travel=false&regional-forecast=true&local-forecast=true&extended-forecast=true&almanac=true&spc-outlook=true&radar=true&kiosk=true&stickyKiosk=false&customTextEnable=false&speed=1.00&viewMode=portrait-enhanced&units=us&wide=false&scanLines=false&latLonQuery=70447%2C+Madisonville%2C+LA%2C+USA&latLon=%7B%22lat%22%3A30.4316%2C%22lon%22%3A-90.1799%7D
+      hide_background: false
+      aspect_ratio: 198%
+      uix:
+        style: |
+          ha-card {
+            height: 68vh;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0px 0px 6px 1px var(--accent-color-lighter);
+            background: #000000;
+          }
+
+  - popup_card_id: ting_sensor_popup
+    popup_card_all_views: true
+    type: custom:popup-card
+    hide_header: true
+    title: " "
+    size: fullscreen
+    right_button: CLOSE
+    right_button_close: true
+    right_button_variant: neutral
+    right_button_appearance: accent
+    dismissable: false
+    uix:
+      style:
+        ha-dialog $: |
+          ha-dialog-header {
+            display: none !important;
+          }
+    content:
+      type: custom:vertical-stack-in-card
+      uix:
+        style: |
+          ha-card {
+            padding: 0 15px 15px 15px;
+            box-shadow: 0px 0px 8px 2px rgba(255, 152, 0, 0.5), 0px 0px 2px 1px var(--accent-color);
+            border-radius: 20px;
+            backdrop-filter: blur(9.6px) brightness(0.3) !important;
+            -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+            --ha-card-border-width: 0px;
+          }
+      cards:
+        # ── Header ──
+        #        - type: custom:mushroom-title-card
+        #          title: "⚡ Ting – Wilson Residence"
+        #          alignment: center
+        #          title_tap_action:
+        #            action: none
+        #          subtitle_tap_action:
+        #            action: none
+
+        # ── Voltage Section ──
+        - type: entities
+          uix:
+            style: |
+              ha-card {
+                background: transparent !important;
+                box-shadow: none !important;
+                border: none !important;
+                --ha-card-border-width: 0px;
+              }
+          entities:
+            - type: custom:text-divider-row
+              text: "Voltage"
+              align: left
+            - entity: sensor.wilson_residence_current_voltage
+              name: Current Voltage
+              icon: mdi:sine-wave
+            - entity: sensor.wilson_residence_voltage_high
+              name: Voltage High
+              icon: mdi:trending-up
+            - entity: sensor.wilson_residence_voltage_low
+              name: Voltage Low
+              icon: mdi:trending-down
+
+        # ── Fire Hazard Section ──
+        - type: entities
+          uix:
+            style: |
+              ha-card {
+                background: transparent !important;
+                box-shadow: none !important;
+                border: none !important;
+                --ha-card-border-width: 0px;
+              }
+          entities:
+            - type: custom:text-divider-row
+              text: "Fire Hazard"
+              align: left
+            - entity: binary_sensor.wilson_residence_fire_hazard
+              name: Fire Hazard
+              icon: mdi:fire
+            - entity: binary_sensor.wilson_residence_electrical_fire_hazard
+              name: Electrical Fire Hazard
+              icon: mdi:fire-alert
+            - entity: sensor.wilson_residence_electrical_fire_hazard_level
+              name: Electrical Fire Hazard Level
+              icon: mdi:gauge
+            - entity: sensor.wilson_residence_electrical_fire_hazard_status
+              name: Electrical Fire Hazard Status
+              icon: mdi:shield-alert
+            - entity: sensor.wilson_residence_electrical_fire_hazard_message
+              name: Electrical Fire Hazard Message
+              icon: mdi:message-alert
+            - entity: binary_sensor.wilson_residence_unverified_fire_hazard
+              name: Unverified Fire Hazard
+              icon: mdi:shield-search
+            - entity: sensor.wilson_residence_unverified_fire_hazard_status
+              name: Unverified Fire Hazard Status
+              icon: mdi:clipboard-search-outline
+            - entity: sensor.wilson_residence_unverified_fire_hazard_message
+              name: Unverified Fire Hazard Message
+              icon: mdi:message-question
+
+        # ── General Hazard & Status Section ──
+        - type: entities
+          uix:
+            style: |
+              ha-card {
+                background: transparent !important;
+                box-shadow: none !important;
+                border: none !important;
+                --ha-card-border-width: 0px;
+              }
+          entities:
+            - type: custom:text-divider-row
+              text: "General Hazard & Status"
+              align: left
+            - entity: sensor.wilson_residence_hazard_status
+              name: Hazard Status
+              icon: mdi:shield-alert-outline
+            - entity: sensor.wilson_residence_hazard_message
+              name: Hazard Message
+              icon: mdi:message-alert-outline
+            - entity: binary_sensor.wilson_residence_frozen_pipe_risk
+              name: Frozen Pipe Risk
+              icon: mdi:snowflake-alert

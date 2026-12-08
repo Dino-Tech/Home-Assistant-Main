@@ -1,4 +1,4 @@
-﻿- id: '1767464025010'
+- id: '1767464025010'
   alias: 'Watchdog: Stale Sensor Check'
   description: Checks if battery sensors have stopped reporting data
   triggers:
@@ -8,12 +8,20 @@
     at: '20:00:00'
   actions:
   - variables:
-      stale_sensors: "{% set ns = namespace(stale=[]) %} {% for entity in sensors_to_check
-        %}\n  {% if states(entity) not in ['unavailable', 'unknown'] %}\n     {% set
-        last_updated = as_timestamp(states[entity].last_updated) %}\n     {% if (as_timestamp(now())
-        - last_updated) > stale_seconds %}\n       {% set ns.stale = ns.stale + [state_attr(entity,
-        'friendly_name') or entity] %}\n     {% endif %}\n  {% endif %}\n{% endfor
-        %} {{ ns.stale }}\n"
+      stale_sensors: >-
+        {% set ns = namespace(stale=[]) %}
+        {% for entity in sensors_to_check %}
+          {% if states(entity) not in ['unavailable', 'unknown'] %}
+            {% set last_updated = as_timestamp(states[entity].last_updated) %}
+            {% if (as_timestamp(now()) - last_updated) > stale_seconds %}
+              {% set dev = device_name(entity) %}
+              {% set ent = entity_name(entity) %}
+              {% set full_name = (dev ~ ' ' ~ ent) if (dev and ent and dev not in ent) else (ent or dev or entity) %}
+              {% set ns.stale = ns.stale + [full_name] %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.stale }}
   - if:
     - condition: template
       value_template: '{{ stale_sensors | length > 0 }}'
@@ -56,11 +64,10 @@
     - sensor.xtra_motion_sensor_temperature
     - sensor.kitchen_fridge_temperature
     - sensor.garage_fridge_voltage_3
-    - sensor.work_bench_energy_voltage
-    - sensor.dryer_energy_voltage
+    - sensor.dryer_zb_voltage
     - sensor.washer_plug_zb_voltage
     - sensor.office_work_bench_zb_voltage
-    - sensor.keurig_coffee_electric_consumption_v
+    - sensor.cabinet_right_side_electric_consumption_v
     - sensor.air_cleaner_electric_consumption_v
     - sensor.ensuite_fan_voltage
     - sensor.hallway_fan_voltage

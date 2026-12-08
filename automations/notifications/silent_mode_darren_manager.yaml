@@ -1,0 +1,106 @@
+- id: silent_mode_darren_manager_and_catchup
+  alias: "[Notify] Silent Mode Darren - 3-Hour Auto-Reset & Resume Catch-Up"
+  description: >-
+    Automatically resets input_boolean.silent_mode_darren after 3 hours if left on,
+    and performs a live-state catch-up check when silent mode turns off so Darren
+    doesn't miss any active critical conditions.
+  mode: restart
+  triggers:
+    - trigger: state
+      entity_id: input_boolean.silent_mode_darren
+      to: "on"
+      for:
+        hours: 3
+      id: auto_timeout
+    - trigger: state
+      entity_id: input_boolean.silent_mode_darren
+      from: "on"
+      to: "off"
+      id: silent_mode_resumed
+  conditions: []
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: auto_timeout
+          sequence:
+            - action: input_boolean.turn_off
+              continue_on_error: true
+              target:
+                entity_id: input_boolean.silent_mode_darren
+            - action: notify.mobile_app_pixel_8_pro
+              continue_on_error: true
+              data:
+                title: "🔔 Silent Mode Auto-Reset"
+                message: "Silent Mode (Darren) was automatically turned OFF after 3 hours."
+                data:
+                  tag: silent_mode_darren_status
+                  notification_icon: mdi:bell-Check
+        - conditions:
+            - condition: trigger
+              id: silent_mode_resumed
+          sequence:
+            - variables:
+                active_issues: >-
+                  {% set issues = [] %}
+                  {% if is_state('binary_sensor.water_heater_leak_sensor', 'on') %}
+                    {% set issues = issues + ['Water heater leak sensor is active'] %}
+                  {% endif %}
+                  {% if is_state('binary_sensor.washer_leak_sensor', 'on') %}
+                    {% set issues = issues + ['Washer leak sensor is active'] %}
+                  {% endif %}
+                  {% if is_state('binary_sensor.hvac_leak_sensor', 'on') %}
+                    {% set issues = issues + ['HVAC leak sensor is active'] %}
+                  {% endif %}
+                  {% if is_state('binary_sensor.bathroom_leak_sensor', 'on') %}
+                    {% set issues = issues + ['Bathroom leak sensor is active'] %}
+                  {% endif %}
+                  {% if is_state('binary_sensor.donnas_vanity_leak_sensor', 'on') %}
+                    {% set issues = issues + ["Donna's vanity leak sensor is active"] %}
+                  {% endif %}
+                  {% if is_state('binary_sensor.darrens_vanity_leak_sensor', 'on') %}
+                    {% set issues = issues + ["Darren's vanity leak sensor is active"] %}
+                  {% endif %}
+                  {% if is_state('binary_sensor.kitchen_sink_leak_sensor', 'on') %}
+                    {% set issues = issues + ['Kitchen sink leak sensor is active'] %}
+                  {% endif %}
+                  {% if is_state('binary_sensor.dishwasher_leak_sensor', 'on') %}
+                    {% set issues = issues + ['Dishwasher leak sensor is active'] %}
+                  {% endif %}
+                  {% if is_state('binary_sensor.ensuite_toilet_leak_sensor', 'on') %}
+                    {% set issues = issues + ['Ensuite toilet leak sensor is active'] %}
+                  {% endif %}
+                  {% if is_state('binary_sensor.wilson_residence_fire_hazard', 'on') or is_state('binary_sensor.wilson_residence_electrical_fire_hazard', 'on') %}
+                    {% set issues = issues + ['Ting fire hazard is active'] %}
+                  {% endif %}
+                  {% if is_state('cover.garage_door', 'open') and is_state('group.person_group', 'not_home') %}
+                    {% set issues = issues + ['Garage door is open while no one is home'] %}
+                  {% endif %}
+                  {% if (states('sensor.nws_alerts_alerts') | int(0)) > 0 %}
+                    {% set issues = issues + [states('sensor.nws_alerts_alerts') ~ ' active NWS weather alert(s)'] %}
+                  {% endif %}
+                  {{ issues }}
+            - if:
+                - condition: template
+                  value_template: "{{ active_issues | count > 0 }}"
+              then:
+                - action: notify.mobile_app_pixel_8_pro
+                  continue_on_error: true
+                  data:
+                    title: "⚠️ Active Alerts Catch-Up"
+                    message: "Active now: {{ active_issues | join(', ') }}."
+                    data:
+                      tag: silent_mode_catchup
+                      color: red
+                      sticky: true
+                      notification_icon: mdi:bell-alert
+                - action: notify.mobile_app_pixel_8_pro
+                  continue_on_error: true
+                  data:
+                    message: TTS
+                    data:
+                      ttl: 0
+                      priority: high
+                      media_stream: alarm_stream_max
+                      tts_text: "Silent mode is off. Attention: {{ active_issues | join(', and ') }}."
+

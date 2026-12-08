@@ -1,0 +1,366 @@
+---
+switch:
+  - unique_id: garage_door_wall_switch
+    name: "Garage Door Wall Switch"
+    command_topic: "cmnd/garageWallSw2/power2"
+    state_topic: "stat/garageWallSw2/POWER2"
+    availability_topic: "tele/garageWallSw2/LWT"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    payload_on: "ON"
+    payload_off: "OFF"
+    optimistic: false
+    qos: 1
+    retain: false
+
+light:
+  - unique_id: garage_light_switch_2
+    name: "Garage Light Switch 2"
+    command_topic: "cmnd/garageWallSw2/power1"
+    state_topic: "stat/garageWallSw2/POWER1"
+    availability_topic: "tele/garageWallSw2/LWT"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    payload_on: "ON"
+    payload_off: "OFF"
+    optimistic: false
+    qos: 1
+    retain: false
+
+  - unique_id: office_ceiling_dimmer_light
+    name: "Office Ceiling Dimmer"
+    schema: template
+    command_topic: "shellypluswdus-cc7b5c0e237c/rpc"
+    state_topic: "shellypluswdus-cc7b5c0e237c/events/rpc"
+    state_template: >
+      {% if 'light:0' in value_json.params %}
+        {% if value_json.params['light:0'].output %}
+          on
+        {% else %}
+          off
+        {% endif %}
+      {% else %}
+        {% if this.state == 'unknown' %}
+          off
+        {% else %}
+          {{- this.state -}}
+        {% endif %}
+      {% endif %}
+    brightness_template: >
+      {% if 'light:0' in value_json.params and value_json.params['light:0'].brightness is not none %}
+        {{ (value_json.params['light:0'].brightness * 2.55) | round(0) }}
+      {% else %}
+        {{ this.attributes.brightness | int(0) }}
+      {% endif %}
+    command_on_template: >
+      {"id": 1, "src": "homeassistant", "method": "Light.Set", "params": {"id": 0, "on": true{%- if brightness is defined -%}, "brightness": {{ (brightness / 2.55) | round(0) }}{%- endif -%}}}
+    command_off_template: >
+      {"id": 1, "src": "homeassistant", "method": "Light.Set", "params": {"id": 0, "on": false}}
+
+  - unique_id: entryway_ceiling_dimmer
+    name: "Entryway Ceiling Dimmer"
+    schema: template
+    command_topic: "shellypluswdus-b0b21c11d00c/rpc"
+    state_topic: "shellypluswdus-b0b21c11d00c/events/rpc"
+    state_template: >
+      {% if 'light:0' in value_json.params %}
+        {% if value_json.params['light:0'].output %}
+          on
+        {% else %}
+          off
+        {% endif %}
+      {% else %}
+        {% if this.state == 'unknown' %}
+          off
+        {% else %}
+          {{- this.state -}}
+        {% endif %}
+      {% endif %}
+    brightness_template: >
+      {% if 'light:0' in value_json.params and value_json.params['light:0'].brightness is not none %}
+        {{ (value_json.params['light:0'].brightness * 2.55) | round(0) }}
+      {% else %}
+        {{ this.attributes.brightness | int(0) }}
+      {% endif %}
+    command_on_template: >
+      {"id": 1, "src": "homeassistant", "method": "Light.Set", "params": {"id": 0, "on": true{%- if brightness is defined -%}, "brightness": {{ (brightness / 2.55) | round(0) }}{%- endif -%}}}
+    command_off_template: >
+      {"id": 1, "src": "homeassistant", "method": "Light.Set", "params": {"id": 0, "on": false}}
+
+  - unique_id: garage_ceiling_lights_dimmer
+    name: "Garage Ceiling Dimmer"
+    schema: template
+    command_topic: "shellypluswdus-b0b21c121274/rpc"
+    state_topic: "shellypluswdus-b0b21c121274/events/rpc"
+    state_template: >
+      {% if 'light:0' in value_json.params %}
+        {% if value_json.params['light:0'].output %}
+          on
+        {% else %}
+          off
+        {% endif %}
+      {% else %}
+        {% if this.state == 'unknown' %}
+          off
+        {% else %}
+          {{- this.state -}}
+        {% endif %}
+      {% endif %}
+    brightness_template: >
+      {% if 'light:0' in value_json.params and value_json.params['light:0'].brightness is not none %}
+        {{ (value_json.params['light:0'].brightness * 2.55) | round(0) }}
+      {% else %}
+        {{ this.attributes.brightness | int(0) }}
+      {% endif %}
+    command_on_template: >
+      {"id": 1, "src": "homeassistant", "method": "Light.Set", "params": {"id": 0, "on": true{%- if brightness is defined -%}, "brightness": {{ (brightness / 2.55) | round(0) }}{%- endif -%}}}
+    command_off_template: >
+      {"id": 1, "src": "homeassistant", "method": "Light.Set", "params": {"id": 0, "on": false}}
+
+  - unique_id: Laundry_room_dimmer
+    name: "Laundry Room Dimmer"
+    schema: template
+    command_topic: "shellypluswdus-441793ccb450/rpc"
+    state_topic: "shellypluswdus-441793ccb450/events/rpc"
+    state_template: >
+      {% if 'light:0' in value_json.params %}
+        {% if value_json.params['light:0'].output %}
+          on
+        {% else %}
+          off
+        {% endif %}
+      {% else %}
+        {% if this.state == 'unknown' %}
+          off
+        {% else %}
+          {{- this.state -}}
+        {% endif %}
+      {% endif %}
+    brightness_template: >
+      {% if 'light:0' in value_json.params and value_json.params['light:0'].brightness is not none %}
+        {{ (value_json.params['light:0'].brightness * 2.55) | round(0) }}
+      {% else %}
+        {{ this.attributes.brightness | int(0) }}
+      {% endif %}
+    command_on_template: >
+      {"id": 1, "src": "homeassistant", "method": "Light.Set", "params": {"id": 0, "on": true{%- if brightness is defined -%}, "brightness": {{ (brightness / 2.55) | round(0) }}{%- endif -%}}}
+    command_off_template: >
+      {"id": 1, "src": "homeassistant", "method": "Light.Set", "params": {"id": 0, "on": false}}
+
+  - unique_id: cabinet_right
+    name: "Cabinet Right"
+    command_topic: "cmnd/sonoff10/power"
+    state_topic: "stat/sonoff10/POWER"
+    availability_topic: "tele/sonoff10/LWT"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    payload_on: "ON"
+    payload_off: "OFF"
+    optimistic: false
+    qos: 1
+    retain: false
+  - unique_id: cabinet_left
+    name: "Cabinet Left"
+    command_topic: "cmnd/tasmota453/power"
+    state_topic: "stat/tasmota453/POWER"
+    availability_topic: "tele/tasmota453/LWT"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    payload_on: "ON"
+    payload_off: "OFF"
+    optimistic: false
+    qos: 1
+    retain: false
+
+binary_sensor:
+  - unique_id: dishwasher_leak_sensor
+    name: "Dishwasher Leak Sensor"
+    state_topic: "RFBridge/water1"
+    availability_topic: "tele/RF_Bridge/LWT"
+    qos: 1
+    payload_on: "ON"
+    payload_off: "OFF"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: moisture
+  - unique_id: ensuite_toilet_leak_sensor
+    name: "Ensuite Toilet Leak Sensor"
+    state_topic: "RFBridge/water2"
+    availability_topic: "tele/RF_Bridge/LWT"
+    qos: 1
+    payload_on: "ON"
+    payload_off: "OFF"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: moisture
+  # - name: "Garage Door"
+  #   state_topic: "RFBridge/sensor1"
+  #   availability_topic: "tele/RF_Bridge/LWT"
+  #   qos: 1
+  #   payload_on: "Open"
+  #   payload_off: "Closed"
+  #   payload_available: "Online"
+  #   payload_not_available: "Offline"
+  #   device_class: garage_door
+  - unique_id: front_motion
+    name: "Front Motion"
+    state_topic: "RFBridge/motion3"
+    availability_topic: "tele/RF_Bridge/LWT"
+    qos: 1
+    payload_on: "ON"
+    payload_off: "OFF"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+  - unique_id: hallway_motion_rf
+    name: "Hallway RF Motion"
+    state_topic: "RFBridge/motion2"
+    availability_topic: "tele/RF_Bridge/LWT"
+    qos: 1
+    payload_on: "ON"
+    payload_off: "OFF"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+  # - name: "Entry Hall Motion"
+  #   state_topic: "RFBridge/motion3"
+  #   availability_topic: "tele/RF_Bridge/LWT"
+  #   qos: 1
+  #   payload_on: "ON"
+  #   payload_off: "OFF"
+  #   payload_available: "Online"
+  #   payload_not_available: "Offline"
+  #   device_class: motion
+  - unique_id: back_motion
+    name: "Back Motion"
+    state_topic: "RFBridge/motion4"
+    availability_topic: "tele/RF_Bridge/LWT"
+    qos: 1
+    payload_on: "ON"
+    payload_off: "OFF"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+  - unique_id: garage_motion
+    name: "Garage Motion"
+    state_topic: "RFBridge/motion5"
+    availability_topic: "tele/RF_Bridge/LWT"
+    qos: 1
+    payload_on: "ON"
+    payload_off: "OFF"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+  - unique_id: side_motion_rf
+    name: "Driveway Motion"
+    state_topic: "RFBridge/motion6"
+    availability_topic: "tele/RF_Bridge/LWT"
+    qos: 1
+    payload_on: "ON"
+    payload_off: "OFF"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+  - unique_id: entryway_pir_motion
+    name: "Entryway PIR Motion"
+    state_topic: "Bedroom/PIR/state"
+    availability_topic: "tele/sonoffKLD-034/LWT"
+    qos: 1
+    payload_on: "1"
+    payload_off: "0"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+  - unique_id: hallway_motion
+    name: "Hallway Motion"
+    state_topic: "Hallway/PIR/state"
+    availability_topic: "tele/sonoff39/LWT"
+    qos: 1
+    payload_on: "1"
+    payload_off: "0"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+
+  - unique_id: night_6_motion
+    name: "Night 6 Motion"
+    state_topic: "night6/PIR/state"
+    availability_topic: "tele/sonoff40/LWT"
+    qos: 1
+    payload_on: "1"
+    payload_off: "0"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+
+  - unique_id: hall_motion
+    name: "Guest PIR Motion"
+    state_topic: "Hall/PIR/state"
+    availability_topic: "tele/sonoff3945676/LWT"
+    qos: 1
+    payload_on: "1"
+    payload_off: "0"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+
+  - unique_id: bathroom_pir_motion
+    name: "Bathroom PIR Motion"
+    state_topic: "Den/PIR/state"
+    availability_topic: "tele/sonoff3933/LWT"
+    qos: 1
+    payload_on: "1"
+    payload_off: "0"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+    device_class: motion
+
+sensor:
+  - name: "Washer State"
+    state_topic: "hass/state/washer"
+    icon: mdi:washing-machine
+
+  - name: "Dryer State"
+    state_topic: "hass/state/dryer"
+    icon: mdi:tumble-dryer
+
+  - unique_id: night_6_temp
+    name: "Night 6 Temp"
+    device_class: temperature
+    state_topic: "tele/sonoff40/SENSOR"
+    value_template: "{{value_json['AM2301'].Temperature }}"
+    qos: 1
+    unit_of_measurement: "°F"
+    availability_topic: "tele/sonoff40/LWT"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+  - unique_id: night_6_humidity
+    name: "Night 6 Humidity"
+    state_topic: "tele/sonoff40/SENSOR"
+    value_template: "{{value_json['AM2301'].Humidity }}"
+    qos: 1
+    unit_of_measurement: "%"
+    device_class: humidity
+    availability_topic: "tele/sonoff40/LWT"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+  - unique_id: entryway_temperature
+    name: "Entryway Temperature"
+    device_class: temperature
+    state_topic: "tele/sonoffKLD-034/SENSOR"
+    value_template: "{{value_json['AM2301'].Temperature }}"
+    qos: 1
+    unit_of_measurement: "°F"
+    availability_topic: "tele/sonoffKLD-034/LWT"
+    payload_available: "Online"
+    payload_not_available: "Offline"
+  - unique_id: entryway_humidity
+    name: "Entryway Humidity"
+    state_topic: "tele/sonoffKLD-034/SENSOR"
+    value_template: "{{value_json['AM2301'].Humidity }}"
+    qos: 1
+    unit_of_measurement: "%"
+    device_class: humidity
+    availability_topic: "tele/sonoffKLD-034/LWT"
+    payload_available: "Online"
+    payload_not_available: "Offline"

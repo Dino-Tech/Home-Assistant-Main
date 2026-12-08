@@ -1,0 +1,42 @@
+- id: '531847293041756820193'
+  alias: '[Alert] Termites Are Swarming'
+  description: >-
+    When termite_swarm is activated, kills all general lighting and sets
+    designated alert lights to solid red simultaneously.
+  mode: single
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.termite_swarm
+    to: 'on'
+  actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.guest_mode_active
+  - action: homeassistant.turn_off
+    continue_on_error: true
+    target:
+      entity_id:
+      - light.every_light
+      - light.ensuite_kiosk_screen
+      - light.main_kiosk
+      - light.patio_led_lights
+  - action: light.turn_on
+    target:
+      entity_id:
+      - light.bed_light
+      - light.corner_light
+      - light.darrens_nightstand_light
+      - light.den_night_lights_zb_group
+      - light.desk_light
+      - light.donnas_light
+      - light.jacuzzi_downlight
+      - light.mmwave_occupancy
+      - light.reading_lamp_zb
+    data:
+      rgb_color: [255, 0, 0]
+      brightness_pct: 100
+  - action: homeassistant.turn_on
+    target:
+      entity_id:
+      - fan.ensuite_vent_2
+      - switch.bathroom_vent

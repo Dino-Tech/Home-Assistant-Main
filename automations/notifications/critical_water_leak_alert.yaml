@@ -1,97 +1,94 @@
-﻿- id: '1762303469591'
-  alias: '[Notify] Critical Water Leak Alert'
-  description: Handles all critical water leak alerts, closes valves/plugs, and sends
+- id: "1762303469591"
+  alias: "[Notify] Critical Water Leak Alert"
+  description:
+    Handles all critical water leak alerts, closes valves/plugs, and sends
     alerts.
   triggers:
-  - trigger: state
-    entity_id: binary_sensor.water_heater_leak_sensor
-    to: 'on'
-    id: water_heater
-  - trigger: state
-    entity_id: binary_sensor.washer_leak_sensor
-    to: 'on'
-    id: washer
+    - trigger: state
+      entity_id: binary_sensor.water_heater_leak_sensor
+      to: "on"
+      id: water_heater
+    - trigger: state
+      entity_id: binary_sensor.washer_leak_sensor
+      to: "on"
+      id: washer
   actions:
-  - variables:
-      tts_message: "{% if trigger.id == 'water_heater' %}\n  Water heater is Leaking!\n{%
-        else %}\n  Washing machine is Leaking!\n{% endif %}\n"
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: water_heater
-      sequence:
-      - action: valve.close_valve
-        continue_on_error: true
-        target:
-          entity_id: valve.main_water_valve
-    - conditions:
-      - condition: trigger
-        id: washer
-      sequence:
-      - action: homeassistant.turn_off
-        continue_on_error: true
-        target:
-          entity_id: switch.washer_plug_zb
-      - action: valve.close_valve
-        continue_on_error: true
-        target:
-          entity_id: valve.main_water_valve
-  - action: notify.mobile_app_pixel_8_pro
-    continue_on_error: true
-    data:
-      message: TTS
+    - variables:
+        tts_message:
+          "{% if trigger.id == 'water_heater' %}\n  Water heater is Leaking!\n{%
+          else %}\n  Washing machine is Leaking!\n{% endif %}\n"
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: water_heater
+          sequence:
+            - action: valve.close_valve
+              continue_on_error: true
+              target:
+                entity_id: valve.main_water_valve
+        - conditions:
+            - condition: trigger
+              id: washer
+          sequence:
+            - action: homeassistant.turn_off
+              continue_on_error: true
+              target:
+                entity_id: switch.washer_plug_zb
+            - action: valve.close_valve
+              continue_on_error: true
+              target:
+                entity_id: valve.main_water_valve
+    - if:
+        - condition: state
+          entity_id: input_boolean.silent_mode_darren
+          state: "off"
+      then:
+        - action: notify.mobile_app_pixel_8_pro
+          continue_on_error: true
+          data:
+            message: TTS
+            data:
+              tts_text: "{{ tts_message }}"
+              media_stream: alarm_stream_max
+    - action: notify.mobile_app_pixel_10a
+      continue_on_error: true
       data:
-        tts_text: '{{ tts_message }}'
-        media_stream: alarm_stream_max
-  - action: notify.mobile_app_pixel_5
-    continue_on_error: true
-    data:
-      message: TTS
+        message: TTS
+        data:
+          tts_text: "{{ tts_message }}"
+          media_stream: alarm_stream_max
+    - action: notify.notify_all
+      continue_on_error: true
       data:
-        tts_text: '{{ tts_message }}'
-        media_stream: alarm_stream_max
-  - action: notify.notify_all
-    continue_on_error: true
-    data:
-      message: '{{ tts_message }} at {{ states(''sensor.time_12_hour_am_pm'') }}'
+        message: "{{ tts_message }} at {{ states('sensor.time_12_hour_am_pm') }}"
+        data:
+          notification_icon: mdi:water
+          visibility: public
+    - action: notify.send_message
+      continue_on_error: true
+      target:
+        entity_id: notify.darren_wilson
       data:
-        notification_icon: mdi:water
-        visibility: public
-  - action: media_player.turn_on
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere
-  - action: media_player.volume_set
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere
-    data:
-      volume_level: 0.8
-  - delay:
-      seconds: 2
-  - action: tts.speak
-    continue_on_error: true
-    target:
-      entity_id: tts.home_assistant_cloud
-    data:
-      media_player_entity_id: media_player.everywhere
-      message: '{{ tts_message }}'
-  - delay:
-      seconds: 10
-  - action: tts.speak
-    continue_on_error: true
-    target:
-      entity_id: tts.home_assistant_cloud
-    data:
-      media_player_entity_id: media_player.everywhere
-      message: '{{ tts_message }}'
-  - delay:
-      seconds: 10
-  - action: media_player.volume_set
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere
-    data:
-      volume_level: 0.3
+        message: "<b>🚨 CRITICAL WATER LEAK</b>\n{{ tts_message | trim }} ({{ states('sensor.time_12_hour_am_pm') }})\nMain water valve closing."
+    - action: music_assistant.play_announcement
+      continue_on_error: true
+      target:
+        entity_id: media_player.everywhere_music_assistant
+      data:
+        tts_entity_id: tts.home_assistant_cloud
+        message: "{{ tts_message }}"
+        announce_volume: 80
+        use_pre_announce: false
+    - delay:
+        seconds: 10
+    - action: music_assistant.play_announcement
+      continue_on_error: true
+      target:
+        entity_id: media_player.everywhere_music_assistant
+      data:
+        tts_entity_id: tts.home_assistant_cloud
+        message: "{{ tts_message }}"
+        announce_volume: 80
+        use_pre_announce: false
   initial_state: true
   mode: queued

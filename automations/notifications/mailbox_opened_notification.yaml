@@ -1,4 +1,4 @@
-﻿- id: '1762015911681'
+- id: '1762015911681'
   alias: Mailbox Opened Notification
   description: ''
   triggers:
@@ -6,32 +6,18 @@
     entity_id: binary_sensor.mailbox_door
     to: 'on'
   actions:
-  - data:
-      volume_level: 0
+  - action: music_assistant.play_announcement
+    continue_on_error: true
     target:
-      entity_id: media_player.den_mini
-    action: media_player.volume_set
-  - target:
-      entity_id: media_player.den_mini
-    action: media_player.turn_on
-  - delay:
-      seconds: 1
-  - data:
-      volume_level: 0.7
-    target:
-      entity_id: media_player.den_mini
-    action: media_player.volume_set
-  - delay:
-      seconds: 1
-  - target:
-      entity_id: media_player.den_mini
+      entity_id: media_player.den_mini_2_music_assistant
     data:
-      media:
-        media_content_id: media-source://media_source/local/youve-got-mail-sound.mp3
-        media_content_type: audio/mpeg
-        metadata: {}
-    action: media_player.play_media
+      url: "http://192.168.1.134:8123/local/audio/notifications/youve-got-mail-sound.mp3"
+      announce_volume: 70
+      use_pre_announce: true
   - if:
+    - condition: state
+      entity_id: input_boolean.silent_mode_darren
+      state: 'off'
     - condition: state
       entity_id: sensor.pixel_8_pro_ringer_mode
       state: normal
@@ -45,17 +31,12 @@
           tts_text: You've got mail!!!
           media_stream: alarm_stream_max
       action: notify.mobile_app_pixel_8_pro
+      continue_on_error: true
   - data:
       message: Mailbox opened at {{ states('sensor.time_12_hour_am_pm') }}
       data:
         notification_icon: mdi:mailbox
         visibility: public
     action: notify.mobile_app_pixel_8_pro
-  - delay:
-      seconds: 4
-  - data:
-      volume_level: 0.4
-    target:
-      entity_id: media_player.den_mini
-    action: media_player.volume_set
+    continue_on_error: true
   mode: queued

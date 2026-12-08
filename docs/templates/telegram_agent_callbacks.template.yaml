@@ -1,0 +1,159 @@
+# Sanitized Starter Template — Home Assistant 2026.12+
+# Prerequisites:
+#   1. Telegram Bot integration configured in `polling` mode with `parse_mode: html`
+#   2. Create two Input Text helpers (max length: 255):
+#      - input_text.ha_brief_approval_status
+#      - input_text.ha_brief_pending_action
+#   3. Replace YOUR_TELEGRAM_CONFIG_ENTRY_ID and notify.your_telegram_user below.
+
+- id: telegram_agent_callbacks_and_status
+  alias: "[System] Telegram Agent Callbacks & /status"
+  description: Handles inline button callbacks (/brief_ack, /brief_proceed, /brief_hold) for scheduled AI briefs and on-demand /status queries.
+  mode: queued
+  max: 10
+  triggers:
+    - trigger: event
+      event_type: telegram_callback
+      event_data:
+        data: /brief_ack
+      id: brief_ack
+    - trigger: event
+      event_type: telegram_callback
+      event_data:
+        data: /brief_proceed
+      id: brief_proceed
+    - trigger: event
+      event_type: telegram_callback
+      event_data:
+        data: /brief_hold
+      id: brief_hold
+    - trigger: event
+      event_type: telegram_command
+      event_data:
+        command: /status
+      id: cmd_status
+  conditions: []
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: brief_ack
+          sequence:
+            - action: telegram_bot.answer_callback_query
+              continue_on_error: true
+              data:
+                config_entry_id: "YOUR_TELEGRAM_CONFIG_ENTRY_ID"
+                callback_query_id: "{{ trigger.event.data.id }}"
+                message: "Acknowledged ✅"
+                show_alert: false
+            - action: telegram_bot.edit_replymarkup
+              continue_on_error: true
+              data:
+                entity_id: notify.your_telegram_user
+                message_id: "{{ trigger.event.data.message.message_id }}"
+                inline_keyboard: []
+            - action: input_text.set_value
+              continue_on_error: true
+              target:
+                entity_id: input_text.ha_brief_approval_status
+              data:
+                value: "acknowledged {{ now().strftime('%m/%d %I:%M %p') }}"
+            - action: input_text.set_value
+              continue_on_error: true
+              target:
+                entity_id: input_text.ha_brief_pending_action
+              data:
+                value: "none"
+            - action: notify.send_message
+              continue_on_error: true
+              target:
+                entity_id: notify.your_telegram_user
+              data:
+                message: "✅ <b>Acknowledged.</b> Current brief cleared."
+
+        - conditions:
+            - condition: trigger
+              id: brief_proceed
+          sequence:
+            - action: telegram_bot.answer_callback_query
+              continue_on_error: true
+              data:
+                config_entry_id: "YOUR_TELEGRAM_CONFIG_ENTRY_ID"
+                callback_query_id: "{{ trigger.event.data.id }}"
+                message: "Approved — queued for next scheduled run 🚀"
+                show_alert: false
+            - action: telegram_bot.edit_replymarkup
+              continue_on_error: true
+              data:
+                entity_id: notify.your_telegram_user
+                message_id: "{{ trigger.event.data.message.message_id }}"
+                inline_keyboard: []
+            - variables:
+                queued: "{{ states('input_text.ha_brief_pending_action') | default('none', true) }}"
+            - action: input_text.set_value
+              continue_on_error: true
+              target:
+                entity_id: input_text.ha_brief_approval_status
+              data:
+                value: "{{ ('approved ' ~ now().strftime('%m/%d %I:%M %p') ~ ' | ' ~ queued)[:250] }}"
+            - action: notify.send_message
+              continue_on_error: true
+              target:
+                entity_id: notify.your_telegram_user
+              data:
+                message: "🚀 <b>Approved &amp; Queued:</b> <code>{{ queued }}</code>\nWill execute on the next scheduled cycle."
+
+        - conditions:
+            - condition: trigger
+              id: brief_hold
+          sequence:
+            - action: telegram_bot.answer_callback_query
+              continue_on_error: true
+              data:
+                config_entry_id: "YOUR_TELEGRAM_CONFIG_ENTRY_ID"
+                callback_query_id: "{{ trigger.event.data.id }}"
+                message: "Held — no changes made ⏸️"
+                show_alert: false
+            - action: telegram_bot.edit_replymarkup
+              continue_on_error: true
+              data:
+                entity_id: notify.your_telegram_user
+                message_id: "{{ trigger.event.data.message.message_id }}"
+                inline_keyboard: []
+            - action: input_text.set_value
+              continue_on_error: true
+              target:
+                entity_id: input_text.ha_brief_approval_status
+              data:
+                value: "held {{ now().strftime('%m/%d %I:%M %p') }}"
+            - action: notify.send_message
+              continue_on_error: true
+              target:
+                entity_id: notify.your_telegram_user
+              data:
+                message: "⏸️ <b>Held.</b> No changes made; will revisit later."
+
+        - conditions:
+            - condition: trigger
+              id: cmd_status
+          sequence:
+            - variables:
+                active_leaks: >-
+                  {{ expand(
+                    'binary_sensor.water_heater_leak',
+                    'binary_sensor.washer_leak',
+                    'binary_sensor.kitchen_sink_leak'
+                  ) | selectattr('state', 'eq', 'on') | list | count }}
+                pending_updates: "{{ states.update | selectattr('state', 'eq', 'on') | list | count }}"
+            - action: notify.send_message
+              continue_on_error: true
+              target:
+                entity_id: notify.your_telegram_user
+              data:
+                message: >-
+                  <b>🏠 Home Status</b>
+                  • <b>Alarm:</b> <code>{{ states('alarm_control_panel.alarmo') }}</code>
+                  • <b>Locks:</b> Front <code>{{ states('lock.front_door') }}</code> | Back <code>{{ states('lock.back_door') }}</code>
+                  • <b>Garage:</b> <code>{{ states('cover.garage_door') }}</code> | <b>Main Valve:</b> <code>{{ states('valve.main_water_valve') }}</code>
+                  • <b>Active Leaks:</b> <code>{{ active_leaks }}</code> | <b>Pending Updates:</b> <code>{{ pending_updates }}</code>
+                  • <b>Brief Queue:</b> <code>{{ states('input_text.ha_brief_approval_status') }}</code>

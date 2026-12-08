@@ -4,10 +4,12 @@ homeassistant:
     - type: homeassistant
   media_dirs:
     local: /config/media
-    media: /media
+    shared: /media
+    motion_clips: /config/media/motion_clips
   allowlist_external_dirs:
-    - "/config/www/tmp/"
     - "/config/media/"
+    - "/config/media/motion_clips/"
+    - "/media/"
   name: !secret home_name
   latitude: !secret home_latitude
   longitude: !secret home_longitude
@@ -17,7 +19,6 @@ homeassistant:
   time_zone: "America/Chicago"
   country: US
 
-  packages: !include_dir_named packages
   customize: !include customize.yaml
 
 config:
@@ -26,13 +27,13 @@ default_config:
 
 frontend:
   themes: !include includes/themes.yaml
-  extra_module_url:
-    - /hacsfiles/lovelace-card-mod/card-mod.js
+#  extra_module_url:
+#    - /local/community/lovelace-card-mod/card-mod.js
 
 recorder:
-  db_url: !secret db_url
+  #  db_url: !secret db_url
   auto_purge: true
-  purge_keep_days: 3
+  purge_keep_days: 10
   exclude:
     domains:
       - automation
@@ -71,10 +72,33 @@ lovelace:
       title: Overview
       icon: mdi:monitor-cellphone-star
       show_in_sidebar: true
+    dashboard-test:
+      mode: yaml
+      filename: lovelace/dashboards/test/dashboard.yaml
+      title: Test
+      icon: m3s:experiment
+      show_in_sidebar: true
+      require_admin: false
+    dashboard-cast:
+      mode: yaml
+      filename: lovelace/dashboards/cast/dashboard.yaml
+      title: Cast
+      icon: mdi:cast
+      show_in_sidebar: false
+      require_admin: false
+    dashboard-mass:
+      mode: yaml
+      filename: lovelace/dashboards/mass/dashboard.yaml
+      title: MASS
+      icon: m3o:mobile-speaker
+      show_in_sidebar: false
+      require_admin: false
   resources: !include lovelace/resources/resources.yaml
 
 shell_command:
-  delete_old_snapshots: "find /config/www/tmp/ /media/fmd/pixel8pro/ -type f -mtime +2 -delete"
+  delete_old_snapshots: "find /media/fmd/pixel8pro/ -type f -mtime +2 -delete"
+  copy_clip_to_legacy: "cp -f /config/media/motion_clips/{{ camera }}/{{ timestamp }}.mp4 /config/media/last_video_{{ camera }}.mp4"
+  purge_old_motion_clips: "find /config/media/motion_clips/ -type f -mmin +1440 -delete"
 
 logger:
   default: warning
@@ -82,26 +106,69 @@ logger:
     homeassistant.components.camera: error
     homeassistant.components.device_tracker: error
     homeassistant.components.mobile_app.notify: info
+    homeassistant.components.stream: fatal
+    homeassistant.components.go2rtc: error
+    frontend.js: fatal
     aiohttp: error
+#    custom_components.etekcity_fitness_scale_ble: debug
+#    homeassistant.components.bluetooth: debug
 
 media_player:
   - platform: universal
     unique_id: now_playing
     name: Now Playing
     children:
-      - media_player.bedroom_stereo
-      - media_player.bedroom_stereo_2
+      - media_player.everywhere_music_assistant
       - media_player.front_group
-      - media_player.front_group_3
-      - media_player.office_display
+      - media_player.kitchen_displays_music_assistant
+      - media_player.garage_speakers_5
+      - media_player.bedroom_stereo
+      - media_player.den_ceiling_speakers
+      - media_player.office_display_music_assistant
+      - media_player.office_speaker
+      - media_player.den_mini_2_music_assistant
+      - media_player.tv_speakers_2_music_assistant
+      - media_player.sink_display
+      - media_player.kitchen_table_display_2
+      - media_player.bathroom_speaker_2_music_assistant
+      - media_player.ensuite_speaker_music_assistant
+      - media_player.guest_clock_2
+      - media_player.patio_speaker_4
+      - media_player.garage_mini_2_music_assistant
+      - media_player.garage_ceiling_speakers_music_assistant
+      - media_player.pixel_tablet_2_music_assistant
+      - media_player.den_assist_media_player_music_assistant
+      - media_player.office_assist_media_player_music_assistant
+      - media_player.den_tv_3_music_assistant
+      - media_player.bedroom_tv2_2_music_assistant
+      - media_player.ensuite_tv_3_music_assistant
     state_template: >
       {# Define the list of players to monitor #}
       {% set players = [
-        'media_player.bedroom_stereo',
-        'media_player.bedroom_stereo_2',
+        'media_player.everywhere_music_assistant',
         'media_player.front_group',
-        'media_player.front_group_3',
-        'media_player.office_display'
+        'media_player.kitchen_displays_music_assistant',
+        'media_player.garage_speakers_5',
+        'media_player.bedroom_stereo',
+        'media_player.den_ceiling_speakers',
+        'media_player.office_display_music_assistant',
+        'media_player.office_speaker',
+        'media_player.den_mini_2_music_assistant',
+        'media_player.tv_speakers_2_music_assistant',
+        'media_player.sink_display',
+        'media_player.kitchen_table_display_2',
+        'media_player.bathroom_speaker_2_music_assistant',
+        'media_player.ensuite_speaker_music_assistant',
+        'media_player.guest_clock_2',
+        'media_player.patio_speaker_4',
+        'media_player.garage_mini_2_music_assistant',
+        'media_player.garage_ceiling_speakers_music_assistant',
+        'media_player.pixel_tablet_2_music_assistant',
+        'media_player.den_assist_media_player_music_assistant',
+        'media_player.office_assist_media_player_music_assistant',
+        'media_player.den_tv_3_music_assistant',
+        'media_player.bedroom_tv2_2_music_assistant',
+        'media_player.ensuite_tv_3_music_assistant'
       ] %}
 
       {# Check statuses #}
@@ -150,6 +217,7 @@ alert: !include includes/alert.yaml
 automation: !include_dir_merge_list automations/
 binary_sensor: !include includes/binary_sensor.yaml
 camera: !include includes/camera.yaml
+command_line: !include includes/command_line.yaml
 cloud: !include includes/cloud.yaml
 device_tracker: !include includes/device_tracker.yaml
 group: !include groups.yaml
@@ -158,7 +226,7 @@ input_datetime: !include includes/input_datetime.yaml
 input_number: !include includes/input_number.yaml
 input_select: !include includes/input_select.yaml
 input_text: !include includes/input_text.yaml
-konnected: !include includes/konnected.yaml
+# konnected: !include includes/konnected.yaml
 light: !include includes/light.yaml
 logbook: !include includes/logbook.yaml
 mqtt: !include includes/mqtt.yaml
@@ -169,3 +237,4 @@ script: !include scripts.yaml
 sensor: !include includes/sensor.yaml
 switch: !include includes/switch.yaml
 template: !include includes/template.yaml
+utility_meter: !include includes/utility_meter.yaml

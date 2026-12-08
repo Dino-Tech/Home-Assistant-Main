@@ -1,0 +1,96 @@
+- id: '1762900000001'
+  alias: '[Remote] Office Remote Control 1'
+  description: Handles button presses for the new office remote.
+  triggers:
+  - device_id: cd37917fdb44b7a3cdaadc3939794e20
+    domain: bthome
+    type: button_1
+    subtype: press
+    id: office_btn_1_press
+    trigger: device
+  - device_id: cd37917fdb44b7a3cdaadc3939794e20
+    domain: bthome
+    type: button_1
+    subtype: long_press
+    id: office_btn_1_long
+    trigger: device
+  - device_id: cd37917fdb44b7a3cdaadc3939794e20
+    domain: bthome
+    type: button_1
+    subtype: double_press
+    id: office_btn_1_double
+    trigger: device
+  - device_id: cd37917fdb44b7a3cdaadc3939794e20
+    domain: bthome
+    type: button_2
+    subtype: press
+    id: office_btn_2_press
+    trigger: device
+  - device_id: cd37917fdb44b7a3cdaadc3939794e20
+    domain: bthome
+    type: button_4
+    subtype: press
+    id: office_btn_4_press
+    trigger: device
+  - device_id: cd37917fdb44b7a3cdaadc3939794e20
+    domain: bthome
+    type: button_4
+    subtype: long_press
+    id: office_btn_4_long
+    trigger: device
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: office_btn_1_press
+      sequence:
+      - target:
+          entity_id: light.office_floor_lights_zb_group
+        action: light.toggle
+    - conditions:
+      - condition: trigger
+        id: office_btn_1_long
+      sequence:
+      - target:
+          entity_id: light.office_floor_lights_zb_group
+        data:
+          brightness_pct: 100
+          rgb_color: [255, 0, 0]
+        action: light.turn_on
+    - conditions:
+      - condition: trigger
+        id: office_btn_1_double
+      sequence:
+      - target:
+          entity_id: light.office_floor_lights_zb_group
+        data:
+          brightness_pct: 5
+          color_temp_kelvin: 6500
+        action: light.turn_on
+    - conditions:
+      - condition: trigger
+        id: office_btn_2_press
+      sequence:
+      - target:
+          entity_id: light.office_ceiling_dimmer
+        action: light.toggle
+    - conditions:
+      - condition: trigger
+        id: office_btn_4_press
+      sequence:
+      - target:
+          entity_id: light.office_lights
+        action: light.toggle
+    - conditions:
+      - condition: trigger
+        id: office_btn_4_long
+      sequence:
+      - target:
+          entity_id:
+          - light.office_lights
+          - light.reading_lamp_zb
+          - switch.air_cleaner
+          - switch.ha2_office_monitor
+        action: homeassistant.turn_off
+    default: []
+  mode: single

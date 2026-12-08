@@ -1,0 +1,132 @@
+- id: system_power_outage_light_recovery
+  alias: "[System] Power Outage Light Recovery"
+  description: >
+    Snapshots lights that were OFF when the Main UPS switches to battery (via real-time
+    nut.ups_event ONBATT or input voltage fallback) and automatically turns off any of
+    those lights that power back ON after mains power restores (catching WiZ, WLED, and
+    any default-on bulbs across staggered reconnect windows).
+  mode: single
+  max_exceeded: silent
+  triggers:
+    - trigger: event
+      event_type: nut.ups_event
+      event_data:
+        notify_type: ONBATT
+      id: on_battery
+    - trigger: numeric_state
+      entity_id: sensor.mainups_input_voltage
+      below: 10
+      id: voltage_drop
+  actions:
+    - variables:
+        monitored_lights: >-
+          {{ expand(
+               'light.every_light',
+               'light.den_night_light_1',
+               'light.den_night_light_2',
+               'light.den_night_light_3',
+               'light.den_night_light_4',
+               'light.den_night_light_5',
+               'light.den_tv_wleds',
+               'light.wiz_rgbww_tunable_82d732',
+               'light.ha2_office_3',
+               'light.night_light_6'
+             )
+             | map(attribute='entity_id')
+             | unique
+             | reject('eq', 'light.ha2_camera_reboot_back')
+             | list }}
+        is_sleep_or_night: >-
+          {{ is_state('input_select.house_mode', 'sleep')
+             or now().hour >= 23
+             or now().hour < 5 }}
+        lights_to_keep_off: >-
+          {% set ns = namespace(off_list=[]) %}
+          {% for ent in monitored_lights %}
+            {% set st = states(ent) %}
+            {% if st == 'off' %}
+              {% set ns.off_list = ns.off_list + [ent] %}
+            {% elif trigger.id == 'voltage_drop' and is_sleep_or_night and st == 'unavailable' and ent != 'light.wiz_rgbww_tunable_82d732' %}
+              {% set ns.off_list = ns.off_list + [ent] %}
+            {% endif %}
+          {% endfor %}
+          {% if is_sleep_or_night and is_state('remote.den_tv', 'off') and 'light.den_tv_wleds' not in ns.off_list %}
+            {% set ns.off_list = ns.off_list + ['light.den_tv_wleds'] %}
+          {% endif %}
+          {{ ns.off_list | unique | list }}
+    - wait_for_trigger:
+        - trigger: event
+          event_type: nut.ups_event
+          event_data:
+            notify_type: ONLINE
+        - trigger: numeric_state
+          entity_id: sensor.mainups_input_voltage
+          above: 100
+      timeout:
+        hours: 4
+      continue_on_timeout: false
+    # Sweep 1 (+2s): catches fast WiZ/WLED/Zigbee power-on defaults immediately
+    - delay:
+        seconds: 2
+    - variables:
+        caught_1: "{{ lights_to_keep_off | select('is_state', 'on') | list }}"
+    - if:
+        - condition: template
+          value_template: "{{ caught_1 | length > 0 }}"
+      then:
+        - action: light.turn_off
+          continue_on_error: true
+          target:
+            entity_id: "{{ caught_1 }}"
+    # Sweep 2 (+8s total)
+    - delay:
+        seconds: 6
+    - variables:
+        caught_2: "{{ lights_to_keep_off | select('is_state', 'on') | list }}"
+    - if:
+        - condition: template
+          value_template: "{{ caught_2 | length > 0 }}"
+      then:
+        - action: light.turn_off
+          continue_on_error: true
+          target:
+            entity_id: "{{ caught_2 }}"
+    # Sweep 3 (+20s total)
+    - delay:
+        seconds: 12
+    - variables:
+        caught_3: "{{ lights_to_keep_off | select('is_state', 'on') | list }}"
+    - if:
+        - condition: template
+          value_template: "{{ caught_3 | length > 0 }}"
+      then:
+        - action: light.turn_off
+          continue_on_error: true
+          target:
+            entity_id: "{{ caught_3 }}"
+    # Sweep 4 (+45s total): catches slower-reconnecting Zigbee/Wi-Fi devices
+    - delay:
+        seconds: 25
+    - variables:
+        caught_4: "{{ lights_to_keep_off | select('is_state', 'on') | list }}"
+    - if:
+        - condition: template
+          value_template: "{{ caught_4 | length > 0 }}"
+      then:
+        - action: light.turn_off
+          continue_on_error: true
+          target:
+            entity_id: "{{ caught_4 }}"
+    - variables:
+        all_caught: "{{ (caught_1 + caught_2 + caught_3 + caught_4) | unique | list }}"
+    - if:
+        - condition: template
+          value_template: "{{ all_caught | length > 0 }}"
+      then:
+        - action: notify.mobile_app_pixel_8_pro
+          continue_on_error: true
+          data:
+            title: "Power Restored — Lights Auto-Off"
+            message: >-
+              Automatically turned off {{ all_caught | length }} light(s) that powered on after the outage:
+              {{ all_caught | map('state_attr', 'friendly_name') | join(', ') }}

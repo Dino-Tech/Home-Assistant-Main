@@ -1,0 +1,89 @@
+- id: "1723340000000001"
+  alias: "[Climate] Kitchen Mini Split - Follow Den Cooling"
+  description: >
+    Sets the kitchen mini split above the den thermostat whenever the den
+    cooling setpoint changes, or when den switches into cooling mode.
+    Sun–Thu 9:00 PM – 5:00 AM the offset is +1.5°F (warmer for sleep).
+    All other times the offset is +1.0°F. Includes a 30-second delay and
+    recheck to guard against accidental adjustments. Day-of-week logic
+    splits across midnight to avoid rollover bugs. Fails gracefully if
+    temperature is unavailable or kitchen entity is offline.
+  initial_state: true
+  mode: restart
+  triggers:
+    # Fire when den cooling setpoint changes
+    - trigger: state
+      entity_id: climate.den
+      attribute: temperature
+    # Fire when den transitions into cool mode
+    - trigger: state
+      entity_id: climate.den
+      to: "cool"
+  conditions:
+    # EXPERIMENTAL — testing if presence condition is needed (remove if not)
+    - condition: state
+      entity_id: group.person_group
+      state: "home"
+    - condition: state
+      entity_id: climate.den
+      state: "cool"
+    # Bail out if den temperature attribute is missing or unavailable
+    - condition: template
+      value_template: >
+        {{ state_attr('climate.den', 'temperature') is not none }}
+    # Bail out if kitchen mini split is unavailable or unknown
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: climate.kitchen_minisplit
+          state:
+            - "unavailable"
+            - "unknown"
+  actions:
+    # 30-second delay — mode: restart ensures rapid changes reset the timer
+    - delay:
+        seconds: 30
+    # Re-verify den is still in cooling mode after the delay
+    - condition: state
+      entity_id: climate.den
+      state: "cool"
+    # Re-verify den temperature is still populated after the delay
+    - condition: template
+      value_template: >
+        {{ state_attr('climate.den', 'temperature') is not none }}
+    # Re-verify kitchen mini split is still reachable
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: climate.kitchen_minisplit
+          state:
+            - "unavailable"
+            - "unknown"
+    # Ensure kitchen mini split is on and set to cool
+    - action: climate.set_hvac_mode
+      target:
+        entity_id: climate.kitchen_minisplit
+      data:
+        hvac_mode: cool
+    # Set kitchen temp to den + offset
+    # Sun–Thu 9:00 PM – 5:00 AM → +1.5°F | all other times → +1.0°F
+    # Evening half (≥21:00) checks current dow; morning half (<05:00) checks
+    # previous day's dow to correctly handle midnight rollover.
+    - action: climate.set_temperature
+      target:
+        entity_id: climate.kitchen_minisplit
+      data:
+        temperature: >
+          {% set h = now().hour %}
+          {% set m = now().minute %}
+          {% set dow = now().isoweekday() %}
+          {% set evening = h >= 21 %}
+          {% set morning = h < 5 %}
+          {% set weeknight = (evening and dow in [7,1,2,3,4])
+                          or (morning and dow in [1,2,3,4,5]) %}
+          {% set den_temp = state_attr('climate.den', 'temperature') | float(0) %}
+          {% if weeknight %}
+            {{ den_temp + 1.5 }}
+          {% else %}
+            {{ den_temp + 1.0 }}
+          {% endif %}

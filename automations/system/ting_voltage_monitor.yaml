@@ -1,0 +1,35 @@
+- id: ting_voltage_anomaly_alert
+  alias: "System: Ting Voltage Anomaly Alert"
+  initial_state: false
+  mode: single
+  triggers:
+    # Brownout / Sag
+    - trigger: numeric_state
+      entity_id: sensor.wilson_residence_current_voltage
+      below: 105
+      for:
+        seconds: 30
+      id: "low_voltage"
+    # Swell / Spike
+    - trigger: numeric_state
+      entity_id: sensor.wilson_residence_current_voltage
+      above: 130
+      for:
+        seconds: 30
+      id: "high_voltage"
+  conditions: []
+  actions:
+    - action: notify.mobile_app_pixel_8_pro
+      continue_on_error: true
+      data:
+        title: "System Alert: Voltage Anomaly"
+        message: >
+          Ting detected a sustained voltage anomaly. 
+          Current voltage is {{ trigger.to_state.state }}V. 
+          Trigger type: {{ trigger.id | replace('_', ' ') | title }}
+    - action: notify.send_message
+      continue_on_error: true
+      target:
+        entity_id: notify.darren_wilson
+      data:
+        message: "<b>⚡ Ting Voltage Anomaly</b>\nCurrent voltage: {{ trigger.to_state.state }}V ({{ trigger.id | replace('_', ' ') | title }})"
