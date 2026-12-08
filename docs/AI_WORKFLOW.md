@@ -27,16 +27,9 @@ AI coding assistants work best against live Home Assistant configurations when t
 - **WAF Safety Shield:** Household-critical automations (alarm arming/disarming, morning/bedtime routines, bathroom motion lighting) are explicitly flagged so they cannot be altered without homeowner sign-off.
 - **Live Validation & Zero Blind Restarts:** Edits go through Home Assistant APIs (`ha-mcp`) — never direct `.storage/*` file edits — followed by `ha_get_system_health(include="config_check,repairs")` and targeted domain reloads (`automation`, `script`, `template`). Restarts require explicit homeowner approval.
 
-```mermaid
-flowchart LR
-    H["Homeowner<br/>(Decision Authority)"] -->|"Approves Restarts &amp;<br/>WAF/Risk Changes"| A["AI Agent<br/>Loads GEMINI.md + Rules"]
-    A -->|"9-Point Pre-Flight<br/>+ WAF Entity Check"| G{"Conflict or<br/>Risk Flag?"}
-    G -->|"Yes"| S["STOP &amp; Flag<br/>Await Approval"]
-    G -->|"Clean Pass"| M["Apply via Live ha-mcp<br/>(Plural YAML, No .storage/*)"]
-    M --> V["Run config_check + repairs<br/>&amp; Reload Affected Domain"]
-    V -->|"Valid &amp; Clean"| D["Verified Live"]
-    V -->|"Error"| S
-```
+<p align="center">
+  <img src="../screenshots_tablet/workflow_lane1_engineering.svg" alt="Lane 01 — Safe AI Engineering Loop &amp; Live ha-mcp Validation" width="100%">
+</p>
 
 <hr>
 
@@ -51,27 +44,9 @@ Instead of sitting at a desk clicking prompts for routine maintenance, two sched
   - **`Hold / Ask Later` (`/brief_hold`)** — Leaves everything untouched.
   - **`/status` Command** — On-demand live snapshot of Alarmo, locks, garage, main water valve, active leak sensors, pending updates, and queue state.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Sched as Scheduled AI Brief<br/>(8:30 AM &amp; 8:30 PM)
-    participant HA as Home Assistant<br/>(Helpers &amp; ha-mcp)
-    participant TG as Telegram Bot<br/>(Polling + HTML)
-    participant Owner as Homeowner<br/>(Away from Keyboard)
-
-    Sched->>HA: Read config_check, logs, updates &amp; approval queue
-    alt Prior cycle status == approved
-        Sched->>HA: Execute approved safe updates &amp; verify health
-        Sched->>HA: Reset ha_brief_approval_status
-    end
-    Sched->>HA: Write candidate action to input_text.ha_brief_pending_action
-    Sched->>TG: Send HTML brief + inline buttons (/brief_ack, /brief_proceed, /brief_hold)
-    TG-->>Owner: Push brief to mobile
-    Owner->>TG: Tap "Approve Safe Updates" (or /status anytime)
-    TG->>HA: Fire telegram_callback -> telegram_agent_callbacks.yaml
-    HA->>HA: Clear inline buttons + set status = approved
-    HA->>TG: Reply confirmation with queued action summary
-```
+<p align="center">
+  <img src="../screenshots_tablet/workflow_lane2_telegram.svg" alt="Lane 02 — Away-From-Keyboard Scheduled Ops &amp; Telegram Approval Sequence" width="100%">
+</p>
 
 <hr>
 
@@ -83,15 +58,9 @@ Security notifications and daily voice/TTS briefings should **never fail silentl
 - **Voice Search &amp; Daily/Bedtime TTS Briefings:** `GPT-6 Luna` (`reasoning_effort: none`) &harr; `Gemini 2.5 Flash` &rarr; offline Jinja/plain-text fallback.
 - **Dual-Channel Critical Safety Redundancy:** Water leaks, HVAC pan leaks, smoke/CO/heat alarms, utility voltage/grid-hazard events, and triggered Alarmo alerts dispatch non-blocking notifications (`continue_on_error: true`) simultaneously to **Companion App mobile push** and **Telegram**.
 
-```mermaid
-flowchart TD
-    E["Motion / Voice / TTS Trigger"] --> T1["Tier 1: Primary AI<br/>(Gemini 2.5 Flash or GPT-6 Luna)"]
-    T1 -->|"Valid Response (~1–2s)"| ACT["Deliver Enriched Alert / Briefing"]
-    T1 -->|"Timeout / Empty / 503"| T2["Tier 2: Cross-Provider Fallback<br/>(GPT-6 Luna &lt;-&gt; Gemini 2.5 Flash)"]
-    T2 -->|"Valid Response"| ACT
-    T2 -->|"Unavailable"| T3["Tier 3: Fail-Open / Offline Jinja<br/>Deliver Raw Snapshot or Offline Text"]
-    T3 --> CRIT["Critical Safety Events:<br/>Simultaneous App + Telegram Alerts"]
-```
+<p align="center">
+  <img src="../screenshots_tablet/workflow_lane3_failopen.svg" alt="Lane 03 — 3-Tier Fail-Open AI Pipelines &amp; Dual-Channel Safety Alerts" width="100%">
+</p>
 
 <hr>
 
