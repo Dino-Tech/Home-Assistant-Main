@@ -68,7 +68,7 @@
 
   <a href="https://www.buymeacoffee.com/9lTxIVgZ3" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/black_img.png" alt="Buy Me A Coffee" style="height: auto !important;width: auto !important;"></a>
 
-  <h2>Currently operating <a href="https://home-assistant.io">Home Assistant</a> version 2026.12.0<br>
+  <h2>Currently operating <a href="https://home-assistant.io">Home Assistant</a> version 2026.12.1<br>
   Running on a <a href="https://amzn.to/3F3oci0">Beelink Mini PC (N100, 16GB RAM)</a></h2>
 </div>
 
@@ -81,7 +81,7 @@
 
 | Entities | Lights | Binary Sensors | Switches | Automations | Scripts | Sensors | Areas | Fans | Media Players |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 3,267 | 111 | 349 | 221 | 130 | 78 | 1,160 | 29 | 10 | 78 |
+| 3,270 | 111 | 350 | 221 | 130 | 78 | 1,158 | 29 | 10 | 80 |
 
 <details>
 <summary><strong>View Automation code and sensors for tracking</strong></summary>
@@ -106,12 +106,12 @@
 </p>
 
 - **Safe AI Engineering Loop:** Persistent operations rules (`GEMINI.md` + `AGENT_INSTRUCTIONS.md`) enforce a 9-point Pre-Flight audit, protect WAF-critical routines, prevent `.storage/*` edits or blind restarts, and validate every YAML change live through `ha-mcp` (`config_check` + domain reloads).
-- **Away-From-Keyboard Telegram Ops Loop:** Scheduled daily health watchdogs and twice-daily log/update briefs send HTML summaries with one-tap Telegram inline buttons (`Acknowledge`, `Approve Safe Updates`, `Hold`, `/status`) backed by Home Assistant input helpers for unattended execution on the next cycle.
+- **Away-From-Keyboard Telegram Ops Loop:** Scheduled daily health watchdogs and twice-daily log/update briefs send HTML summaries with one-tap Telegram inline buttons (`Acknowledge`, `Approve Safe Updates`, `Hold`, `/status`), paired with a **60-second zero-LLM Instant Local Approval Watcher** that polls over local LAN (zero open inbound ports), claims an atomic lock, executes approved safe updates immediately, and replies with a Telegram completion receipt.
 - **3-Tier Fail-Open AI & Dual-Channel Safety:** Camera vision, voice search, and TTS briefings fail over cleanly between `Gemini 2.5 Flash`, `GPT-6 Luna`, and offline Jinja/fail-open fallbacks, while fire, leak, power-quality, and Alarmo alerts deliver simultaneously to the Companion App and Telegram.
 
 <p align="center">
   <a href="docs/AI_WORKFLOW.md">
-    <img src="https://img.shields.io/badge/EXPLORE_FULL_AI_WORKFLOW_%26_SETUP_GUIDE_%E2%86%92-0a0d24?style=for-the-badge&color=00f0ff&labelColor=0a0d24" alt="Explore Full AI Workflow &amp; Setup Guide"/>
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_ai_workflow.svg" alt="Explore Full AI Workflow &amp; Setup Guide" width="520"/>
   </a>
 </p>
 
@@ -208,7 +208,7 @@ The home network is built around an enterprise **Ubiquiti UniFi** core with dedi
 <br>
 <ul>
 <li><strong>Power & UPS Monitoring:</strong> <code>UPS Status Notifications</code> (instant alerts on utility power loss, battery runtime, and restoration via NUT)</li>
-<li><strong>System & Integration Health:</strong> <code>Integration Watchdog</code>, <code>Watchdog: Stale Sensor Check</code>, <code>Unavailable Entities 4-Hour Check</code>, <code>Watchdog: Automatic Backup Size Alert</code>, <code>Report state on start-up</code>, <code>[System] Telegram Agent Callbacks &amp; /status</code> (paired with scheduled daily AI Health Watchdog &amp; twice-daily Logs/Updates Briefs)</li>
+<li><strong>System & Integration Health:</strong> <code>Integration Watchdog</code>, <code>Watchdog: Stale Sensor Check</code>, <code>Unavailable Entities 4-Hour Check</code>, <code>Watchdog: Automatic Backup Size Alert</code>, <code>Report state on start-up</code>, <code>[System] Telegram Agent Callbacks &amp; /status</code> (paired with the daily AI Health Watchdog, twice-daily Logs/Updates Briefs, and 60s <code>HA Telegram Instant Approval Watcher</code>)</li>
 </ul>
 </details>
 

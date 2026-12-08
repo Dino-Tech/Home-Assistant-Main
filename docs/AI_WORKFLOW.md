@@ -1,6 +1,6 @@
 <div align="center">
   <p>
-    <a href="../README.md"><img src="https://img.shields.io/badge/%E2%AC%85_BACK_TO_README-0a0d24?style=for-the-badge&color=00f0ff&labelColor=0a0d24" alt="Back to README"/></a>
+    <a href="../README.md"><img src="../screenshots_tablet/btn_back_to_readme.svg" alt="Back to README" height="34"/></a>
     <a href="#lane-1"><img src="https://img.shields.io/badge/01_SAFE_AI_LOOP-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00f0ff" alt="Safe AI Engineering Loop"/></a>
     <a href="#lane-2"><img src="https://img.shields.io/badge/02_TELEGRAM_OPS-0a0d24?style=for-the-badge&color=0a0d24&labelColor=d946ef" alt="Telegram Ops Loop"/></a>
     <a href="#lane-3"><img src="https://img.shields.io/badge/03_FAIL_OPEN_AI-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00ffaa" alt="Fail-Open AI"/></a>
@@ -35,14 +35,15 @@ AI coding assistants work best against live Home Assistant configurations when t
 
 <h2 id="lane-2">2. Away-From-Keyboard Ops &amp; Telegram Approval Loop</h2>
 
-Instead of sitting at a desk clicking prompts for routine maintenance, two scheduled AI automations run on a predictable cadence and communicate through **Telegram Bot (`polling` mode + HTML formatting + inline buttons)** backed by Home Assistant helpers:
+Instead of sitting at a desk clicking prompts for routine maintenance, a **3-part ops suite** runs automatically on the local host and communicates through **Telegram Bot (`polling` mode + HTML formatting + inline buttons)** backed by Home Assistant helpers:
 
 - **7:00 AM Daily — HA Health &amp; Log Watchdog:** Checks `config_check`, Repairs, error logs, offline devices, and entity anomalies; alerts immediately on Telegram only if action or attention is needed.
 - **8:30 AM &amp; 8:30 PM Twice Daily — Critical Logs &amp; Updates Brief:** Audits recent warnings/errors plus pending HA Core, App/Add-on, and HACS updates **for breaking changes first**, categorizes safe updates vs. pinned/risky ones, queues any safe action in `input_text.ha_brief_pending_action`, and sends a concise Telegram brief with one-tap inline buttons:
   - **`Acknowledge` (`/brief_ack`)** — Clears the brief cleanly.
-  - **`Approve Safe Updates` (`/brief_proceed`)** — Marks safe pending actions `approved` in Home Assistant for the next scheduled cycle.
+  - **`Approve Safe Updates` (`/brief_proceed`)** — Marks safe pending actions `approved` in Home Assistant for immediate pickup.
   - **`Hold / Ask Later` (`/brief_hold`)** — Leaves everything untouched.
   - **`/status` Command** — On-demand live snapshot of Alarmo, locks, garage, main water valve, active leak sensors, pending updates, and queue state.
+- **Every 60 Seconds (Zero LLM When Idle) — Instant Telegram Approval Watcher:** Polls `input_text.ha_brief_approval_status` over local LAN (`zero` open inbound firewall ports, `zero` LLM tokens when nothing is approved). As soon as you tap **Approve Safe Updates**, it writes an atomic `running ...` lock + local dedup entry, launches a scoped non-destructive run (limited to 7 read/update/notify `ha-mcp` tools), verifies `config_check` &amp; repairs, resets the helpers, and sends your Telegram completion receipt *(with automatic fallback to the 8:30 AM/PM brief)*.
 
 <p align="center">
   <img src="../screenshots_tablet/workflow_lane2_telegram.svg" alt="Lane 02 — Away-From-Keyboard Scheduled Ops &amp; Telegram Approval Sequence" width="100%">
@@ -73,6 +74,7 @@ Everything required to adapt this pattern for your own smart home is included as
 3. **Add Telegram Bot (`polling`) + Callback Automation:** Set up the official HA Telegram Bot integration in **polling** mode with `parse_mode: html`, create two `input_text` helpers (`ha_brief_approval_status` and `ha_brief_pending_action`, max length `255`), and import [`telegram_agent_callbacks.template.yaml`](templates/telegram_agent_callbacks.template.yaml).
 4. **Add 3-Tier Fail-Open AI pipelines:** Configure both Google AI and OpenAI `ai_task` entities in Home Assistant and adapt [`camera_alert_3tier_failopen.template.yaml`](templates/camera_alert_3tier_failopen.template.yaml) so security notifications degrade gracefully instead of dropping on API hiccups.
 5. **Schedule your unattended health &amp; update briefs:** Schedule your AI agent to run a morning health check and twice-daily log/update audit that posts HTML summaries with `/brief_ack`, `/brief_proceed`, and `/brief_hold` inline buttons.
+6. **Add the 60-second zero-LLM instant approval watcher *(optional)*:** Adapt [`telegram_approval_watcher.template.ps1`](templates/telegram_approval_watcher.template.ps1) on a 1-minute local cron (`-DryRun` included for safe verification) so Telegram approvals execute in ~60 seconds without exposing any inbound ports.
 
 ### Included Sanitized Templates
 
@@ -80,4 +82,5 @@ Everything required to adapt this pattern for your own smart home is included as
 | --- | --- |
 | [`docs/templates/GEMINI.template.md`](templates/GEMINI.template.md) | Persistent AI agent operations registry &amp; safety guardrails template |
 | [`docs/templates/telegram_agent_callbacks.template.yaml`](templates/telegram_agent_callbacks.template.yaml) | HA `2026.12+` automation handling `/brief_ack`, `/brief_proceed`, `/brief_hold`, and `/status` |
+| [`docs/templates/telegram_approval_watcher.template.ps1`](templates/telegram_approval_watcher.template.ps1) | Zero-LLM 60s LAN polling watcher with atomic lock &amp; `-DryRun` verification |
 | [`docs/templates/camera_alert_3tier_failopen.template.yaml`](templates/camera_alert_3tier_failopen.template.yaml) | HA `2026.12+` motion alert pattern using Primary AI &rarr; Fallback AI &rarr; Fail-Open alert |
