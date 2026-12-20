@@ -1,0 +1,3248 @@
+# ==============================================================================
+# Popups: office_popup, bedroom_popup
+# Loaded automatically by lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+# ==============================================================================
+
+- popup_card_id: office_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 15px 13px 14px 13px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 14% 6%, rgba(0, 229, 255, 0.16), transparent 46%),
+            radial-gradient(circle at 88% 88%, rgba(168, 85, 247, 0.16), rgba(5, 8, 19, 0.98) 66%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.50) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.22), inset 0 0 32px rgba(168, 85, 247, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. OFFICE & SLEEP COMMAND HEADER + LIVE TELEMETRY ──
+      - type: custom:button-card
+        entity: sensor.office_temperature_2
+        triggers_update:
+          - sensor.office_temperature_2
+          - sensor.office_humidity_2
+          - binary_sensor.bed_occupancy_sensor
+          - binary_sensor.office_mmotion_occupancy
+          - binary_sensor.office_bt_door
+          - input_boolean.naptime
+          - input_boolean.bed_auto_nap_active
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 12px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const inBed = states['binary_sensor.bed_occupancy_sensor']?.state === 'on';
+              const autoNap = states['input_boolean.bed_auto_nap_active']?.state === 'on';
+              const napOn = states['input_boolean.naptime']?.state === 'on';
+              const occ = states['binary_sensor.office_mmotion_occupancy']?.state === 'on';
+              const doorOpen = states['binary_sensor.office_bt_door']?.state === 'on';
+              const temp = parseFloat(states['sensor.office_temperature_2']?.state);
+              const hum = parseFloat(states['sensor.office_humidity_2']?.state);
+              const sleepMode = inBed || napOn || autoNap;
+              const hdrIcon = sleepMode ? 'mdi:bed-king-outline' : 'mdi:desktop-classic';
+              const hdrCol = sleepMode ? '#c084fc' : '#00e5ff';
+
+              const climTxt = Number.isFinite(temp)
+                ? `${temp.toFixed(1)}°F${Number.isFinite(hum) ? ` · ${Math.round(hum)}%` : ''}`
+                : '--°F';
+
+              let presCol = '#64748b', presTxt = 'CLEAR';
+              if (autoNap)    { presCol = '#e879f9'; presTxt = 'AUTO NAP'; }
+              else if (inBed) { presCol = '#c084fc'; presTxt = 'IN BED'; }
+              else if (napOn) { presCol = '#c084fc'; presTxt = 'NAP MODE'; }
+              else if (occ)   { presCol = '#39ff14'; presTxt = 'OCCUPIED'; }
+
+              const doorCol = doorOpen ? '#ff9f1c' : '#00e5ff';
+              const doorTxt = doorOpen ? 'DOOR OPEN' : 'DOOR SHUT';
+
+              const pill = (col, txt) => `
+                <div style="display:flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; background:${col}1a; border:1.5px solid ${col}6e; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:${col}; white-space:nowrap; box-shadow:0 0 9px ${col}1f;">
+                  <span style="width:6px; height:6px; border-radius:50%; background:${col}; box-shadow:0 0 7px ${col};"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="${hdrIcon}" style="--mdc-icon-size:22px; color:${hdrCol}; filter:drop-shadow(0 0 8px ${hdrCol});"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15px; font-weight:800; letter-spacing:1.7px; color:#e0f2fe; text-shadow:0 0 12px ${hdrCol}aa;">
+                      OFFICE &amp; SLEEP &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:7px; flex-wrap:wrap; width:100%;">
+                    ${pill('#38bdf8', climTxt)}
+                    ${pill(presCol, presTxt)}
+                    ${pill(doorCol, doorTxt)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2A. MASTER OFFICE LIGHTS HERO BAR ──
+      - type: custom:button-card
+        entity: light.office_lights
+        triggers_update:
+          - light.office_lights
+          - light.office_floor_lights_zb_group
+          - light.office_ceiling_dimmer
+          - light.desk_light
+          - light.bed_light
+          - light.corner_light
+          - light.reading_lamp_zb
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hero"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hero:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          hero: |
+            [[[
+              const lamps = [
+                'light.desk_light',
+                'light.bed_light',
+                'light.corner_light',
+                'light.office_ceiling_dimmer',
+                'light.reading_lamp_zb'
+              ];
+              const onCount = lamps.filter(id => states[id]?.state === 'on').length;
+              const fl = states['light.office_floor_lights_zb_group'];
+              const flOn = fl?.state === 'on';
+              const anyOn = onCount > 0 || entity?.state === 'on';
+              const rgb = flOn && Array.isArray(fl?.attributes?.rgb_color) ? fl.attributes.rgb_color : null;
+              const liveCol = rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : (anyOn ? '#ffd60a' : '#64748b');
+              const pct = flOn
+                ? Math.min(100, Math.max(1, Math.round(((fl?.attributes?.brightness ?? 255) / 255) * 100)))
+                : (entity?.state === 'on' ? Math.min(100, Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))) : 0);
+              const kelvin = flOn && fl?.attributes?.color_mode === 'color_temp' && fl?.attributes?.color_temp_kelvin
+                ? ` &bull; ${Math.round(fl.attributes.color_temp_kelvin)}K` : '';
+              const sub = anyOn ? `${onCount}/5 ON${kelvin} &bull; HOLD: INFO` : 'ALL DARK &bull; TAP TO LIGHT';
+              const bg = anyOn
+                ? 'linear-gradient(135deg, rgba(16,28,46,0.92), rgba(10,14,28,0.96))'
+                : 'rgba(10,16,30,0.88)';
+              const bdr = anyOn ? (rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.65)` : 'rgba(255,214,10,0.58)') : 'rgba(148,163,184,0.28)';
+              const shd = anyOn
+                ? (rgb ? `0 0 16px rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.22), inset 0 0 14px rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.08)` : '0 0 14px rgba(255,214,10,0.18)')
+                : 'none';
+              return `
+                <div style="box-sizing:border-box; width:100%; border-radius:16px; padding:11px 14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                      <div style="width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.05); border:1.5px solid ${liveCol}; box-shadow:0 0 10px ${liveCol}55;">
+                        <ha-icon icon="${anyOn ? 'mdi:lightbulb-group' : 'mdi:lightbulb-group-outline'}" style="color:${liveCol}; --mdc-icon-size:20px; width:auto; flex-shrink:0;"></ha-icon>
+                      </div>
+                      <div style="min-width:0;">
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; letter-spacing:1.1px; color:#f8fafc;">OFFICE LIGHTS</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.5px; color:${anyOn ? liveCol : '#94a3b8'}; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sub}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                      <span style="width:12px; height:12px; border-radius:50%; background:${liveCol}; box-shadow:0 0 10px ${liveCol}; border:1px solid rgba(255,255,255,0.35);"></span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:16.5px; font-weight:800; color:${anyOn ? '#ffffff' : '#64748b'};">${pct}%</span>
+                    </div>
+                  </div>
+                  <div style="height:6px; width:100%; border-radius:999px; background:rgba(255,255,255,0.09); overflow:hidden;">
+                    <div style="height:100%; width:${pct}%; background:${liveCol}; box-shadow:0 0 8px ${liveCol}; border-radius:999px;"></div>
+                  </div>
+                </div>`;
+            ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 8px
+
+      # ── 2B. 4 INDIVIDUAL LAMP QUICK-TOGGLES (DESK / BED / CORNER / READ) ──
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.desk_light
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = on && Array.isArray(entity?.attributes?.rgb_color) ? entity.attributes.rgb_color : null;
+                  const col = on ? (rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : '#ffd60a') : '#64748b';
+                  const pct = on ? `${Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))}%` : 'OFF';
+                  const bg = on ? 'linear-gradient(155deg, rgba(18,30,48,0.94), rgba(8,14,26,0.96))' : 'rgba(10,16,30,0.86)';
+                  const bdr = on ? (rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.72)` : 'rgba(255,214,10,0.68)') : 'rgba(148,163,184,0.24)';
+                  const shd = on ? `0 0 12px ${col}33, inset 0 0 10px ${col}14` : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:13px; padding:9px 4px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <ha-icon icon="mdi:desk-lamp" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:${on ? `drop-shadow(0 0 6px ${col})` : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#f8fafc' : '#94a3b8'};">DESK</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; color:${col};">${pct}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.bed_light
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = on && Array.isArray(entity?.attributes?.rgb_color) ? entity.attributes.rgb_color : null;
+                  const col = on ? (rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : '#ffd60a') : '#64748b';
+                  const pct = on ? `${Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))}%` : 'OFF';
+                  const bg = on ? 'linear-gradient(155deg, rgba(18,30,48,0.94), rgba(8,14,26,0.96))' : 'rgba(10,16,30,0.86)';
+                  const bdr = on ? (rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.72)` : 'rgba(255,214,10,0.68)') : 'rgba(148,163,184,0.24)';
+                  const shd = on ? `0 0 12px ${col}33, inset 0 0 10px ${col}14` : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:13px; padding:9px 4px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <ha-icon icon="mdi:bed-outline" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:${on ? `drop-shadow(0 0 6px ${col})` : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#f8fafc' : '#94a3b8'};">BED</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; color:${col};">${pct}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.corner_light
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = on && Array.isArray(entity?.attributes?.rgb_color) ? entity.attributes.rgb_color : null;
+                  const col = on ? (rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : '#ffd60a') : '#64748b';
+                  const pct = on ? `${Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))}%` : 'OFF';
+                  const bg = on ? 'linear-gradient(155deg, rgba(18,30,48,0.94), rgba(8,14,26,0.96))' : 'rgba(10,16,30,0.86)';
+                  const bdr = on ? (rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.72)` : 'rgba(255,214,10,0.68)') : 'rgba(148,163,184,0.24)';
+                  const shd = on ? `0 0 12px ${col}33, inset 0 0 10px ${col}14` : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:13px; padding:9px 4px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <ha-icon icon="mdi:floor-lamp-torchiere" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:${on ? `drop-shadow(0 0 6px ${col})` : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#f8fafc' : '#94a3b8'};">CORNER</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; color:${col};">${pct}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.reading_lamp_zb
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = on && Array.isArray(entity?.attributes?.rgb_color) ? entity.attributes.rgb_color : null;
+                  const col = on ? (rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : '#ffd60a') : '#64748b';
+                  const pct = on ? `${Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))}%` : 'OFF';
+                  const bg = on ? 'linear-gradient(155deg, rgba(18,30,48,0.94), rgba(8,14,26,0.96))' : 'rgba(10,16,30,0.86)';
+                  const bdr = on ? (rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.72)` : 'rgba(255,214,10,0.68)') : 'rgba(148,163,184,0.24)';
+                  const shd = on ? `0 0 12px ${col}33, inset 0 0 10px ${col}14` : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:13px; padding:9px 4px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <ha-icon icon="mdi:book-open-variant" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:${on ? `drop-shadow(0 0 6px ${col})` : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#f8fafc' : '#94a3b8'};">READ</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; color:${col};">${pct}</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 8px
+
+      # ── 2C. CEILING DIMMER TACTILE STEPPER BAR (−20% | CEILING % | +20%) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.office_ceiling_dimmer
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_ceiling_dimmer
+              data:
+                brightness_step_pct: -20
+                transition: 0.5
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#7dd3fc' : '#475569';
+                  const bdr = on ? 'rgba(56,189,248,0.45)' : 'rgba(148,163,184,0.20)';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:45px; border-radius:12px; background:rgba(10,16,30,0.90); border:1.5px solid ${bdr}; display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <span style="font-size:20px; font-weight:800; line-height:1; color:${col};">&minus;</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; color:${col};">DIM</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_ceiling_dimmer
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const pct = on ? Math.min(100, Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))) : 0;
+                  const col = on ? '#ffd60a' : '#64748b';
+                  const bg = on ? 'linear-gradient(135deg, rgba(44,34,8,0.92), rgba(10,16,30,0.96))' : 'rgba(10,16,30,0.90)';
+                  const bdr = on ? 'rgba(255,214,10,0.68)' : 'rgba(148,163,184,0.26)';
+                  const shd = on ? '0 0 12px rgba(255,214,10,0.20)' : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:45px; border-radius:12px; padding:6px 8px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; justify-content:center; gap:5px;">
+                      <div style="display:flex; align-items:center; justify-content:center; gap:5px;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; flex:0 0 16px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:light-recessed" style="color:${col}; --mdc-icon-size:16px;"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; color:${on ? '#fef08a' : '#94a3b8'}; white-space:nowrap;">CEILING ${on ? pct + '%' : 'OFF'}</span>
+                      </div>
+                      <div style="height:4px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${col}; box-shadow:0 0 6px ${col}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_ceiling_dimmer
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_ceiling_dimmer
+              data:
+                brightness_step_pct: 20
+                transition: 0.5
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  const col = '#ffd60a';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:45px; border-radius:12px; background:rgba(10,16,30,0.90); border:1.5px solid rgba(255,214,10,0.42); display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; color:${col};">UP</span>
+                      <span style="font-size:20px; font-weight:800; line-height:1; color:${col};">+</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 8px
+
+      # ── 2D. STUDIO & SLEEP SCENE PRESETS (DAYLIGHT / FOCUS / COZY / ALL OFF) ──
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                color_temp_kelvin: 6500
+                brightness_pct: 100
+                transition: 2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"s"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                s:
+                  - width: 100%
+            custom_fields:
+              s: |
+                [[[
+                  const active = entity?.state === 'on' && entity?.attributes?.color_mode === 'color_temp' && (entity?.attributes?.color_temp_kelvin ?? 0) >= 5400;
+                  const bg = active ? 'rgba(186,230,253,0.22)' : 'rgba(10,16,30,0.88)';
+                  const bdr = active ? '#bae6fd' : 'rgba(186,230,253,0.34)';
+                  const shd = active ? '0 0 12px rgba(186,230,253,0.35)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.4px; color:#e0f2fe;">DAYLIGHT</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                color_temp_kelvin: 4000
+                brightness_pct: 50
+                transition: 2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"s"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                s:
+                  - width: 100%
+            custom_fields:
+              s: |
+                [[[
+                  const k = entity?.attributes?.color_temp_kelvin ?? 0;
+                  const active = entity?.state === 'on' && entity?.attributes?.color_mode === 'color_temp' && k >= 3200 && k < 5400;
+                  const bg = active ? 'rgba(253,230,138,0.20)' : 'rgba(10,16,30,0.88)';
+                  const bdr = active ? '#fde68a' : 'rgba(253,230,138,0.34)';
+                  const shd = active ? '0 0 12px rgba(253,230,138,0.30)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.4px; color:#fef3c7;">FOCUS</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                color_temp_kelvin: 2202
+                brightness_pct: 8
+                transition: 2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"s"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                s:
+                  - width: 100%
+            custom_fields:
+              s: |
+                [[[
+                  const k = entity?.attributes?.color_temp_kelvin ?? 9999;
+                  const p = Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100);
+                  const active = entity?.state === 'on' && entity?.attributes?.color_mode === 'color_temp' && k <= 2600 && p <= 20;
+                  const bg = active ? 'rgba(255,159,28,0.24)' : 'rgba(10,16,30,0.88)';
+                  const bdr = active ? '#ff9f1c' : 'rgba(255,159,28,0.38)';
+                  const shd = active ? '0 0 12px rgba(255,159,28,0.35)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.4px; color:#fdba74;">COZY</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_lights
+            triggers_update:
+              - light.office_lights
+              - light.reading_lamp_zb
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_off
+              target:
+                entity_id:
+                  - light.office_lights
+                  - light.reading_lamp_zb
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"s"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                s:
+                  - width: 100%
+            custom_fields:
+              s: |
+                [[[
+                  const allOff = entity?.state !== 'on' && states['light.reading_lamp_zb']?.state !== 'on';
+                  const bg = allOff ? 'rgba(255,59,92,0.20)' : 'rgba(28,10,20,0.88)';
+                  const bdr = allOff ? '#ff3b5c' : 'rgba(255,59,92,0.48)';
+                  const shd = allOff ? '0 0 10px rgba(255,59,92,0.28)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.4px; color:#fda4af;">ALL OFF</div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 7px
+
+      # ── 2E. FLOOR LIGHTS RGB + WARM MOOD SWATCHES ──
+      - type: grid
+        columns: 5
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                rgb_color: [255, 0, 0]
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const cm = entity?.attributes?.color_mode;
+                  const active = on && cm !== 'color_temp' && rgb[0] > 180 && rgb[1] < 95 && rgb[2] < 95;
+                  const col = '#ff3b5c';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:8px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(255,59,92,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? col : 'rgba(255,59,92,0.36)'}; box-shadow:${active ? '0 0 10px rgba(255,59,92,0.40)' : 'none'};"><span style="width:8px; height:8px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span><span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#ffffff' : '#fda4af'};">RED</span></div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                rgb_color: [0, 255, 40]
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const cm = entity?.attributes?.color_mode;
+                  const active = on && cm !== 'color_temp' && rgb[1] > 170 && rgb[0] < 115 && rgb[2] < 115;
+                  const col = '#39ff14';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:8px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(57,255,20,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? col : 'rgba(57,255,20,0.34)'}; box-shadow:${active ? '0 0 10px rgba(57,255,20,0.38)' : 'none'};"><span style="width:8px; height:8px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span><span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#ffffff' : '#86efac'};">GRN</span></div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                rgb_color: [0, 110, 255]
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const cm = entity?.attributes?.color_mode;
+                  const active = on && cm !== 'color_temp' && rgb[2] > 180 && rgb[0] < 110 && rgb[1] < 150;
+                  const col = '#38bdf8';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:8px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(56,189,248,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? col : 'rgba(56,189,248,0.36)'}; box-shadow:${active ? '0 0 10px rgba(56,189,248,0.40)' : 'none'};"><span style="width:8px; height:8px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span><span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#ffffff' : '#7dd3fc'};">BLU</span></div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                rgb_color: [168, 0, 255]
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const cm = entity?.attributes?.color_mode;
+                  const active = on && cm !== 'color_temp' && rgb[0] > 115 && rgb[2] > 150 && rgb[1] < 115;
+                  const col = '#c084fc';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:8px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(192,132,252,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? col : 'rgba(192,132,252,0.38)'}; box-shadow:${active ? '0 0 10px rgba(192,132,252,0.40)' : 'none'};"><span style="width:8px; height:8px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span><span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#ffffff' : '#e9d5ff'};">PRP</span></div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                color_temp_kelvin: 2202
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const k = entity?.attributes?.color_temp_kelvin ?? 9999;
+                  const active = on && entity?.attributes?.color_mode === 'color_temp' && k <= 2600;
+                  const col = '#ffb347';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:8px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(255,179,71,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? col : 'rgba(255,179,71,0.36)'}; box-shadow:${active ? '0 0 10px rgba(255,179,71,0.38)' : 'none'};"><span style="width:8px; height:8px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span><span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#ffffff' : '#fde68a'};">WRM</span></div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 7px
+
+      # ── 2F. FLOOR LAMPS 6-STEP PRECISION DIMMER BAR (5% – 100%) ──
+      - type: grid
+        columns: 6
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                brightness_pct: 5
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 1 && p <= 12;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:9px; padding:8px 1px; text-align:center; background:${active ? 'rgba(0,229,255,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#00e5ff' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 9px rgba(0,229,255,0.32)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:700; color:${active ? '#e0f2fe' : '#94a3b8'};">5%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                brightness_pct: 20
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 13 && p <= 30;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:9px; padding:8px 1px; text-align:center; background:${active ? 'rgba(0,229,255,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#00e5ff' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 9px rgba(0,229,255,0.32)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:700; color:${active ? '#e0f2fe' : '#94a3b8'};">20%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                brightness_pct: 40
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 31 && p <= 50;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:9px; padding:8px 1px; text-align:center; background:${active ? 'rgba(0,229,255,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#00e5ff' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 9px rgba(0,229,255,0.32)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:700; color:${active ? '#e0f2fe' : '#94a3b8'};">40%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                brightness_pct: 60
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 51 && p <= 70;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:9px; padding:8px 1px; text-align:center; background:${active ? 'rgba(0,229,255,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#00e5ff' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 9px rgba(0,229,255,0.32)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:700; color:${active ? '#e0f2fe' : '#94a3b8'};">60%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                brightness_pct: 80
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 71 && p <= 90;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:9px; padding:8px 1px; text-align:center; background:${active ? 'rgba(0,229,255,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#00e5ff' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 9px rgba(0,229,255,0.32)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:700; color:${active ? '#e0f2fe' : '#94a3b8'};">80%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.office_floor_lights_zb_group
+              data:
+                brightness_pct: 100
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 91;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:9px; padding:8px 1px; text-align:center; background:${active ? 'rgba(0,229,255,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#00e5ff' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 9px rgba(0,229,255,0.32)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:700; color:${active ? '#e0f2fe' : '#94a3b8'};">100%</div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 11px
+
+      # ── 3A. OFFICE FAN COMMAND HEADER (TAP: TOGGLE | HOLD: FANS & TIMERS HUD) ──
+      - type: custom:button-card
+        entity: fan.office_fan
+        triggers_update:
+          - fan.office_fan
+          - input_boolean.office_fan_cycles
+          - input_number.office_fan_cycle_on_time
+          - input_number.office_fan_cycle_off_time
+          - input_number.office_fan_duration
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.popup
+            data:
+              popup_card_id: fans_popup
+        extra_styles: |
+          @keyframes officeFanSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"f"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            f:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          f: |
+            [[[
+              const on = entity?.state === 'on';
+              const mode = String(entity?.attributes?.preset_mode || (on ? 'on' : 'off')).toLowerCase();
+              const cycOn = states['input_boolean.office_fan_cycles']?.state === 'on';
+              const cOn = Math.round(parseFloat(states['input_number.office_fan_cycle_on_time']?.state) || 0);
+              const cOff = Math.round(parseFloat(states['input_number.office_fan_cycle_off_time']?.state) || 0);
+              const col = on ? '#00e5ff' : (cycOn ? '#39ff14' : '#64748b');
+              const spinDur = mode === 'max' ? '0.45s' : (mode === 'high' ? '0.7s' : (mode === 'medium' ? '1.15s' : '1.8s'));
+              const spin = on ? `animation: officeFanSpin ${spinDur} linear infinite;` : '';
+              const bg = on
+                ? 'linear-gradient(135deg, rgba(8,32,46,0.92), rgba(10,16,30,0.96))'
+                : 'rgba(10,16,30,0.88)';
+              const bdr = on ? 'rgba(0,229,255,0.58)' : (cycOn ? 'rgba(57,255,20,0.48)' : 'rgba(148,163,184,0.26)');
+              const badgeCol = cycOn ? '#39ff14' : '#7dd3fc';
+              const badgeTxt = cycOn ? `CYCLE ${cOn}m/${cOff}m` : 'HOLD: TIMERS ›';
+              return `
+                <div style="box-sizing:border-box; width:100%; border-radius:14px; padding:10px 13px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${on ? '0 0 14px rgba(0,229,255,0.18)' : 'none'}; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                    <ha-icon icon="mdi:fan" style="color:${col}; --mdc-icon-size:22px; width:auto; flex-shrink:0; filter:${on ? `drop-shadow(0 0 7px ${col})` : 'none'}; ${spin}"></ha-icon>
+                    <div style="min-width:0;">
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:13px; font-weight:800; letter-spacing:1px; color:#f8fafc;">OFFICE FAN</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; color:${col}; margin-left:7px;">${on ? mode.toUpperCase() : 'OFF'}</span>
+                    </div>
+                  </div>
+                  <div style="padding:4px 9px; border-radius:999px; background:${badgeCol}18; border:1px solid ${badgeCol}66; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; letter-spacing:0.5px; color:${badgeCol}; white-space:nowrap;">${badgeTxt}</div>
+                </div>`;
+            ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 7px
+
+      # ── 3B. 5-SPEED NEON FAN SELECTOR (OFF / LOW / MED / HIGH / MAX) ──
+      - type: grid
+        columns: 5
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: fan.office_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.turn_off
+              target:
+                entity_id: fan.office_fan
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state !== 'on';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 2px; text-align:center; background:${active ? 'rgba(148,163,184,0.20)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#94a3b8' : 'rgba(148,163,184,0.24)'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#f8fafc' : '#94a3b8'};">OFF</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: fan.office_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.set_preset_mode
+              target:
+                entity_id: fan.office_fan
+              data:
+                preset_mode: low
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state === 'on' && String(entity?.attributes?.preset_mode || '').toLowerCase() === 'low';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 2px; text-align:center; background:${active ? 'rgba(0,229,255,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#00e5ff' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 11px rgba(0,229,255,0.34)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#e0f2fe' : '#94a3b8'};">LOW</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: fan.office_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.set_preset_mode
+              target:
+                entity_id: fan.office_fan
+              data:
+                preset_mode: medium
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state === 'on' && String(entity?.attributes?.preset_mode || '').toLowerCase() === 'medium';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 2px; text-align:center; background:${active ? 'rgba(0,229,255,0.22)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#00e5ff' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 11px rgba(0,229,255,0.34)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#e0f2fe' : '#94a3b8'};">MED</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: fan.office_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.set_preset_mode
+              target:
+                entity_id: fan.office_fan
+              data:
+                preset_mode: high
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state === 'on' && String(entity?.attributes?.preset_mode || '').toLowerCase() === 'high';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 2px; text-align:center; background:${active ? 'rgba(57,255,20,0.20)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#39ff14' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 11px rgba(57,255,20,0.34)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#dcfce7' : '#94a3b8'};">HIGH</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: fan.office_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.set_preset_mode
+              target:
+                entity_id: fan.office_fan
+              data:
+                preset_mode: max
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state === 'on' && String(entity?.attributes?.preset_mode || '').toLowerCase() === 'max';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 2px; text-align:center; background:${active ? 'rgba(192,132,252,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#c084fc' : 'rgba(148,163,184,0.24)'}; box-shadow:${active ? '0 0 11px rgba(192,132,252,0.38)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#f3e8ff' : '#94a3b8'};">MAX</div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 11px
+
+      # ── 4. SLEEP SANCTUARY & WORKSTATION COMMAND DECK (6 TILES) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          # 1. NAP MODE (WITH AUTO-NAP & BED SENSOR TELEMETRY)
+          - type: custom:button-card
+            entity: input_boolean.naptime
+            triggers_update:
+              - input_boolean.naptime
+              - input_boolean.bed_auto_nap_active
+              - binary_sensor.bed_occupancy_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const auto = states['input_boolean.bed_auto_nap_active']?.state === 'on';
+                  const inBed = states['binary_sensor.bed_occupancy_sensor']?.state === 'on';
+                  const col = (on || auto) ? '#c084fc' : '#64748b';
+                  const bg = (on || auto) ? 'linear-gradient(145deg, rgba(44,16,74,0.92), rgba(10,14,28,0.96))' : 'rgba(10,16,30,0.88)';
+                  const bdr = (on || auto) ? 'rgba(192,132,252,0.72)' : 'rgba(148,163,184,0.24)';
+                  const shd = (on || auto) ? '0 0 14px rgba(192,132,252,0.28)' : 'none';
+                  const sub = auto ? 'AUTO NAP' : (on ? 'ACTIVE' : (inBed ? 'IN BED' : 'OFF'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:66px; border-radius:14px; padding:9px 6px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+                      <ha-icon icon="mdi:sleep" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:${(on || auto) ? 'drop-shadow(0 0 6px #c084fc)' : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.5px; color:${(on || auto) ? '#f3e8ff' : '#cbd5e1'};">NAP MODE</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${inBed && !on ? '#e879f9' : col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          # 2. AIR CLEANER / WHITE NOISE (WITH LIVE WATTS)
+          - type: custom:button-card
+            entity: switch.air_cleaner
+            triggers_update:
+              - switch.air_cleaner
+              - sensor.air_cleaner_electric_consumption_w
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const w = parseFloat(states['sensor.air_cleaner_electric_consumption_w']?.state);
+                  const col = on ? '#00e5ff' : '#64748b';
+                  const bg = on ? 'linear-gradient(145deg, rgba(8,36,52,0.92), rgba(10,16,30,0.96))' : 'rgba(10,16,30,0.88)';
+                  const bdr = on ? 'rgba(0,229,255,0.68)' : 'rgba(148,163,184,0.24)';
+                  const shd = on ? '0 0 14px rgba(0,229,255,0.24)' : 'none';
+                  const sub = on ? (Number.isFinite(w) && w > 0.5 ? `ON · ${Math.round(w)}W` : 'ON') : 'OFF';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:66px; border-radius:14px; padding:9px 6px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+                      <ha-icon icon="mdi:air-purifier" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:${on ? 'drop-shadow(0 0 6px #00e5ff)' : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.5px; color:${on ? '#e0f2fe' : '#cbd5e1'};">AIR / NOISE</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          # 3. FAN CYCLE TOGGLE (HOLD: FANS HUD)
+          - type: custom:button-card
+            entity: input_boolean.office_fan_cycles
+            triggers_update:
+              - input_boolean.office_fan_cycles
+              - input_number.office_fan_cycle_on_time
+              - input_number.office_fan_cycle_off_time
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: fans_popup
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const cOn = Math.round(parseFloat(states['input_number.office_fan_cycle_on_time']?.state) || 0);
+                  const cOff = Math.round(parseFloat(states['input_number.office_fan_cycle_off_time']?.state) || 0);
+                  const col = on ? '#39ff14' : '#64748b';
+                  const bg = on ? 'linear-gradient(145deg, rgba(10,36,24,0.92), rgba(10,16,30,0.96))' : 'rgba(10,16,30,0.88)';
+                  const bdr = on ? 'rgba(57,255,20,0.68)' : 'rgba(148,163,184,0.24)';
+                  const shd = on ? '0 0 14px rgba(57,255,20,0.24)' : 'none';
+                  const sub = on ? `${cOn}m / ${cOff}m` : 'OFF';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:66px; border-radius:14px; padding:9px 6px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+                      <ha-icon icon="mdi:fan-auto" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:${on ? 'drop-shadow(0 0 6px #39ff14)' : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.5px; color:${on ? '#dcfce7' : '#cbd5e1'};">FAN CYCLE</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          # 4. OFFICE DESK MONITOR
+          - type: custom:button-card
+            entity: switch.ha2_office_monitor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#38bdf8' : '#64748b';
+                  const bg = on ? 'linear-gradient(145deg, rgba(10,32,54,0.92), rgba(10,16,30,0.96))' : 'rgba(10,16,30,0.88)';
+                  const bdr = on ? 'rgba(56,189,248,0.68)' : 'rgba(148,163,184,0.24)';
+                  const shd = on ? '0 0 14px rgba(56,189,248,0.24)' : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:66px; border-radius:14px; padding:9px 6px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+                      <ha-icon icon="mdi:monitor" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:${on ? 'drop-shadow(0 0 6px #38bdf8)' : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.5px; color:${on ? '#e0f2fe' : '#cbd5e1'};">MONITOR</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${col};">${on ? 'ACTIVE' : 'OFF'}</span>
+                    </div>`;
+                ]]]
+
+          # 5. WORK BENCH (WITH LIVE WATTS)
+          - type: custom:button-card
+            entity: switch.office_work_bench_zb
+            triggers_update:
+              - switch.office_work_bench_zb
+              - sensor.office_work_bench_zb_power
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const w = parseFloat(states['sensor.office_work_bench_zb_power']?.state);
+                  const col = on ? '#ff9f1c' : '#64748b';
+                  const bg = on ? 'linear-gradient(145deg, rgba(46,28,8,0.92), rgba(10,16,30,0.96))' : 'rgba(10,16,30,0.88)';
+                  const bdr = on ? 'rgba(255,159,28,0.68)' : 'rgba(148,163,184,0.24)';
+                  const shd = on ? '0 0 14px rgba(255,159,28,0.24)' : 'none';
+                  const sub = on ? (Number.isFinite(w) ? `${w >= 10 ? Math.round(w) : w.toFixed(1)} W` : 'ON') : 'OFF';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:66px; border-radius:14px; padding:9px 6px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+                      <ha-icon icon="mdi:tools" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:${on ? 'drop-shadow(0 0 6px #ff9f1c)' : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.5px; color:${on ? '#fef3c7' : '#cbd5e1'};">BENCH</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          # 6. OFFICE ASSIST (JARVIS) MIC MUTE
+          - type: custom:button-card
+            entity: switch.home_assistant_voice_095e78_mute
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const muted = entity?.state === 'on';
+                  const col = muted ? '#ff3b5c' : '#2dd4bf';
+                  const bg = muted ? 'linear-gradient(145deg, rgba(50,12,24,0.92), rgba(10,16,30,0.96))' : 'linear-gradient(145deg, rgba(8,32,36,0.88), rgba(10,16,30,0.96))';
+                  const bdr = muted ? 'rgba(255,59,92,0.72)' : 'rgba(45,212,191,0.42)';
+                  const shd = muted ? '0 0 14px rgba(255,59,92,0.26)' : '0 0 10px rgba(45,212,191,0.14)';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:66px; border-radius:14px; padding:9px 6px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+                      <ha-icon icon="${muted ? 'mdi:microphone-off' : 'mdi:microphone'}" style="color:${col}; --mdc-icon-size:22px; width:22px; height:22px; flex:0 0 22px; filter:drop-shadow(0 0 6px ${col}88);"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.5px; color:${muted ? '#fda4af' : '#ccfbf1'};">JARVIS MIC</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${col};">${muted ? 'MUTED' : 'LIVE'}</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 11px
+
+      # ── 5. NEON AUDIO DECK (OFFICE DISPLAY / MUSIC ASSISTANT) ──
+      - type: custom:mini-media-player
+        entity: media_player.office_display_music_assistant
+        name: OFFICE DISPLAY
+        icon: mdi:speaker-wireless
+        group: false
+        artwork: none
+        info: short
+        volume_stateless: false
+        hide:
+          power: true
+          source: true
+          progress: true
+          icon_state: false
+        uix:
+          style: |
+            :host {
+              --accent-color: #00e5ff !important;
+              --primary-color: #00e5ff !important;
+              --mdc-theme-primary: #00e5ff !important;
+              --mini-media-player-accent-color: #00e5ff !important;
+              --mini-media-player-base-color: #e0f2fe !important;
+              --mini-media-player-icon-color: #7dd3fc !important;
+            }
+            ha-card {
+              border-radius: 16px !important;
+              background: linear-gradient(135deg, rgba(10, 22, 42, 0.92), rgba(16, 10, 34, 0.96)) !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.42) !important;
+              box-shadow: 0 0 14px rgba(0, 229, 255, 0.14), inset 0 0 18px rgba(168, 85, 247, 0.08) !important;
+              --accent-color: #00e5ff !important;
+              --primary-color: #00e5ff !important;
+              --mini-media-player-accent-color: #00e5ff !important;
+              --mini-media-player-base-color: #e0f2fe !important;
+              --mini-media-player-icon-color: #7dd3fc !important;
+              --mini-media-player-overlay-color: rgba(5, 8, 19, 0.85) !important;
+              padding: 4px 8px !important;
+            }
+            .entity__info__name {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-size: 12.5px !important;
+              font-weight: 700 !important;
+              letter-spacing: 1px !important;
+              color: #e0f2fe !important;
+            }
+            .entity__info__media {
+              font-size: 12px !important;
+              color: #94a3b8 !important;
+            }
+
+- popup_card_id: bedroom_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 14px 16px 14px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 16% 6%, rgba(168, 85, 247, 0.24), transparent 48%),
+            radial-gradient(circle at 86% 88%, rgba(236, 72, 153, 0.17), rgba(9, 6, 20, 0.98) 66%) !important;
+          border: 1.5px solid rgba(192, 132, 252, 0.58) !important;
+          box-shadow: 0 0 26px rgba(168, 85, 247, 0.30), inset 0 0 32px rgba(236, 72, 153, 0.09) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. BEDROOM SANCTUARY HEADER + 3 LIVE PILLS ──
+      - type: custom:button-card
+        entity: sensor.bedroom_temperature_2
+        triggers_update:
+          - sensor.bedroom_temperature_2
+          - sensor.bedroom_humidity_2
+          - sensor.donnas_next_alarm
+          - binary_sensor.bedroom_door
+          - binary_sensor.master_windows
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 14px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const temp = parseFloat(states['sensor.bedroom_temperature_2']?.state);
+              const hum = parseFloat(states['sensor.bedroom_humidity_2']?.state);
+              const climTxt = Number.isFinite(temp)
+                ? `${temp.toFixed(1)}°F${Number.isFinite(hum) ? ` · ${Math.round(hum)}%` : ''}`
+                : '--°F';
+
+              const rawAlarm = String(states['sensor.donnas_next_alarm']?.state || '');
+              let midCol = '#f472b6', midTxt = 'WIN SHUT';
+              if (rawAlarm && !['unknown', 'unavailable', 'none', 'off'].includes(rawAlarm.toLowerCase())) {
+                const m = rawAlarm.match(/(\d{1,2}):(\d{2})/);
+                if (m) {
+                  let hr = parseInt(m[1], 10);
+                  const mn = m[2];
+                  const ap = hr >= 12 ? 'PM' : 'AM';
+                  hr = hr % 12 || 12;
+                  midTxt = `ALARM ${hr}:${mn} ${ap}`;
+                }
+              } else {
+                const winOpen = states['binary_sensor.master_windows']?.state === 'on';
+                midCol = winOpen ? '#ff9f1c' : '#c084fc';
+                midTxt = winOpen ? 'WIN OPEN' : 'WIN SHUT';
+              }
+
+              const doorOpen = states['binary_sensor.bedroom_door']?.state === 'on';
+              const doorCol = doorOpen ? '#ff9f1c' : '#c084fc';
+              const doorTxt = doorOpen ? 'DOOR OPEN' : 'DOOR SHUT';
+
+              const pill = (col, txt) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; background:${col}1c; border:1.5px solid ${col}72; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; letter-spacing:0.4px; color:${col}; white-space:nowrap; box-shadow:0 0 9px ${col}24;">
+                  <span style="width:6px; height:6px; border-radius:50%; background:${col}; box-shadow:0 0 7px ${col}; flex:0 0 6px;"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:9px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:23px; height:23px; flex:0 0 23px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:bed-king-outline" style="--mdc-icon-size:23px; color:#e879f9; filter:drop-shadow(0 0 8px #c084fc);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:16px; font-weight:800; letter-spacing:1.7px; color:#f3e8ff; text-shadow:0 0 12px rgba(192,132,252,0.8), 0 0 20px rgba(236,72,153,0.45); white-space:nowrap;">
+                      BEDROOM &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:5px; flex-wrap:nowrap; width:100%;">
+                    ${pill('#e9d5ff', climTxt)}
+                    ${pill(midCol, midTxt)}
+                    ${pill(doorCol, doorTxt)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2A. MASTER BEDROOM LIGHTS HERO BAR ──
+      - type: custom:button-card
+        entity: light.bedroom_lights
+        triggers_update:
+          - light.bedroom_lights
+          - light.nightstand_lights_zb_group
+          - light.donnas_light
+          - light.darrens_nightstand_light
+          - light.wiz_rgbww_tunable_82d732
+          - light.mood_lights
+          - light.bedroom_ceiling
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hero"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hero:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          hero: |
+            [[[
+              const lamps = [
+                'light.donnas_light',
+                'light.darrens_nightstand_light',
+                'light.mood_lights',
+                'light.bedroom_ceiling',
+                'light.wiz_rgbww_tunable_82d732'
+              ];
+              const onCount = lamps.filter(id => states[id]?.state === 'on').length;
+              const ns = states['light.nightstand_lights_zb_group'];
+              const strip = states['light.wiz_rgbww_tunable_82d732'];
+              const nsOn = ns?.state === 'on';
+              const stripOn = strip?.state === 'on';
+              const anyOn = onCount > 0 || entity?.state === 'on';
+              const src = nsOn ? ns : (stripOn ? strip : entity);
+              const rgb = anyOn && Array.isArray(src?.attributes?.rgb_color) ? src.attributes.rgb_color : null;
+              const liveCol = rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : (anyOn ? '#e879f9' : '#7c6f9c');
+              const pct = anyOn
+                ? Math.min(100, Math.max(1, Math.round(((src?.attributes?.brightness ?? 255) / 255) * 100)))
+                : 0;
+              const kelvin = nsOn && ns?.attributes?.color_mode === 'color_temp' && ns?.attributes?.color_temp_kelvin
+                ? ` &bull; ${Math.round(ns.attributes.color_temp_kelvin)}K` : '';
+              const sub = anyOn ? `${onCount}/5 ON${kelvin} &bull; HOLD: INFO` : 'ALL DARK &bull; TAP TO LIGHT';
+              const bg = anyOn
+                ? 'linear-gradient(135deg, rgba(36,14,62,0.92), rgba(16,9,32,0.96))'
+                : 'rgba(18,10,34,0.88)';
+              const bdr = anyOn ? (rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.68)` : 'rgba(232,121,249,0.62)') : 'rgba(192,132,252,0.28)';
+              const shd = anyOn
+                ? (rgb ? `0 0 16px rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.24), inset 0 0 14px rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.09)` : '0 0 16px rgba(192,132,252,0.24)')
+                : 'none';
+              return `
+                <div style="box-sizing:border-box; width:100%; border-radius:16px; padding:13px 15px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; gap:9px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
+                      <div style="width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.05); border:1.5px solid ${liveCol}; box-shadow:0 0 10px ${liveCol}55;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="${anyOn ? 'mdi:lightbulb-group' : 'mdi:lightbulb-group-outline'}" style="color:${liveCol}; --mdc-icon-size:22px;"></ha-icon>
+                        </span>
+                      </div>
+                      <div style="min-width:0;">
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15px; font-weight:800; letter-spacing:1.1px; color:#faf5ff;">BEDROOM LIGHTS</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:700; letter-spacing:0.5px; color:${anyOn ? liveCol : '#a78bfa'}; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sub}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                      <span style="width:13px; height:13px; border-radius:50%; background:${liveCol}; box-shadow:0 0 10px ${liveCol}; border:1px solid rgba(255,255,255,0.35);"></span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:17.5px; font-weight:800; color:${anyOn ? '#ffffff' : '#7c6f9c'};">${pct}%</span>
+                    </div>
+                  </div>
+                  <div style="height:7px; width:100%; border-radius:999px; background:rgba(255,255,255,0.09); overflow:hidden;">
+                    <div style="height:100%; width:${pct}%; background:${liveCol}; box-shadow:0 0 8px ${liveCol}; border-radius:999px;"></div>
+                  </div>
+                </div>`;
+            ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 12px
+
+      # ── 2B. 4 INDIVIDUAL LAMP & CEILING QUICK-TOGGLES (DONNA / DARREN / MOOD / TRAY) ──
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.donnas_light
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = on && Array.isArray(entity?.attributes?.rgb_color) ? entity.attributes.rgb_color : null;
+                  const col = on ? (rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : '#f472b6') : '#9d8ec0';
+                  const pct = on ? `${Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))}%` : 'OFF';
+                  const bg = on ? 'linear-gradient(155deg, rgba(48,14,68,0.94), rgba(16,9,32,0.96))' : 'rgba(18,10,34,0.88)';
+                  const bdr = on ? (rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.75)` : 'rgba(244,114,182,0.72)') : 'rgba(192,132,252,0.28)';
+                  const shd = on ? `0 0 13px ${col}38, inset 0 0 10px ${col}16` : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:14px; padding:12px 4px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:lamp" style="color:${col}; --mdc-icon-size:24px; filter:${on ? `drop-shadow(0 0 6px ${col})` : 'none'};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:${on ? '#fdf4ff' : '#d8b4fe'};">DONNA</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; color:${col};">${pct}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.darrens_nightstand_light
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = on && Array.isArray(entity?.attributes?.rgb_color) ? entity.attributes.rgb_color : null;
+                  const col = on ? (rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : '#c084fc') : '#9d8ec0';
+                  const pct = on ? `${Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))}%` : 'OFF';
+                  const bg = on ? 'linear-gradient(155deg, rgba(44,14,72,0.94), rgba(16,9,32,0.96))' : 'rgba(18,10,34,0.88)';
+                  const bdr = on ? (rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.75)` : 'rgba(192,132,252,0.72)') : 'rgba(192,132,252,0.28)';
+                  const shd = on ? `0 0 13px ${col}38, inset 0 0 10px ${col}16` : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:14px; padding:12px 4px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:lamp" style="color:${col}; --mdc-icon-size:24px; filter:${on ? `drop-shadow(0 0 6px ${col})` : 'none'};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:${on ? '#fdf4ff' : '#d8b4fe'};">DARREN</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; color:${col};">${pct}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.mood_lights
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#ff4fd8' : '#9d8ec0';
+                  const pct = on ? `${Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))}%` : 'OFF';
+                  const bg = on ? 'linear-gradient(155deg, rgba(54,14,62,0.94), rgba(16,9,32,0.96))' : 'rgba(18,10,34,0.88)';
+                  const bdr = on ? 'rgba(255,79,216,0.72)' : 'rgba(192,132,252,0.28)';
+                  const shd = on ? '0 0 13px rgba(255,79,216,0.32), inset 0 0 10px rgba(255,79,216,0.14)' : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:14px; padding:12px 4px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:candle" style="color:${col}; --mdc-icon-size:24px; filter:${on ? 'drop-shadow(0 0 6px #ff4fd8)' : 'none'};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:${on ? '#fdf4ff' : '#d8b4fe'};">MOOD</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; color:${col};">${pct}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.bedroom_ceiling
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#e879f9' : '#9d8ec0';
+                  const pct = on ? `${Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))}%` : 'OFF';
+                  const bg = on ? 'linear-gradient(155deg, rgba(46,14,72,0.94), rgba(16,9,32,0.96))' : 'rgba(18,10,34,0.88)';
+                  const bdr = on ? 'rgba(232,121,249,0.72)' : 'rgba(192,132,252,0.28)';
+                  const shd = on ? '0 0 13px rgba(232,121,249,0.32), inset 0 0 10px rgba(232,121,249,0.14)' : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:14px; padding:12px 4px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:light-recessed" style="color:${col}; --mdc-icon-size:24px; filter:${on ? 'drop-shadow(0 0 6px #e879f9)' : 'none'};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:${on ? '#fdf4ff' : '#d8b4fe'};">TRAY</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; color:${col};">${pct}</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 12px
+
+      # ── 2C. NIGHTSTAND SCENE PRESETS (DAYLIGHT / SOFT / COZY / ALL OFF) ──
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                color_temp_kelvin: 5500
+                brightness_pct: 100
+                transition: 2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"s"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                s:
+                  - width: 100%
+            custom_fields:
+              s: |
+                [[[
+                  const active = entity?.state === 'on' && entity?.attributes?.color_mode === 'color_temp' && (entity?.attributes?.color_temp_kelvin ?? 0) >= 4800;
+                  const bg = active ? 'rgba(233,213,255,0.24)' : 'rgba(18,10,34,0.88)';
+                  const bdr = active ? '#e9d5ff' : 'rgba(216,180,254,0.34)';
+                  const shd = active ? '0 0 12px rgba(216,180,254,0.38)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:12px; padding:12px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.4px; color:#f5f3ff;">DAYLIGHT</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                color_temp_kelvin: 3500
+                brightness_pct: 78
+                transition: 2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"s"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                s:
+                  - width: 100%
+            custom_fields:
+              s: |
+                [[[
+                  const k = entity?.attributes?.color_temp_kelvin ?? 0;
+                  const active = entity?.state === 'on' && entity?.attributes?.color_mode === 'color_temp' && k >= 2900 && k < 4800;
+                  const bg = active ? 'rgba(244,114,182,0.22)' : 'rgba(18,10,34,0.88)';
+                  const bdr = active ? '#f472b6' : 'rgba(244,114,182,0.36)';
+                  const shd = active ? '0 0 12px rgba(244,114,182,0.35)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:12px; padding:12px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.4px; color:#fce7f3;">SOFT</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                color_temp_kelvin: 2202
+                brightness_pct: 5
+                transition: 2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"s"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                s:
+                  - width: 100%
+            custom_fields:
+              s: |
+                [[[
+                  const k = entity?.attributes?.color_temp_kelvin ?? 9999;
+                  const p = Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100);
+                  const active = entity?.state === 'on' && entity?.attributes?.color_mode === 'color_temp' && k <= 2600 && p <= 20;
+                  const bg = active ? 'rgba(255,159,28,0.24)' : 'rgba(18,10,34,0.88)';
+                  const bdr = active ? '#ff9f1c' : 'rgba(255,159,28,0.38)';
+                  const shd = active ? '0 0 12px rgba(255,159,28,0.35)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:12px; padding:12px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.4px; color:#fdba74;">COZY</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.bedroom_lights
+            triggers_update:
+              - light.bedroom_lights
+              - light.wiz_rgbww_tunable_82d732
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_off
+              target:
+                entity_id:
+                  - light.bedroom_lights
+                  - light.wiz_rgbww_tunable_82d732
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"s"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                s:
+                  - width: 100%
+            custom_fields:
+              s: |
+                [[[
+                  const allOff = entity?.state !== 'on' && states['light.wiz_rgbww_tunable_82d732']?.state !== 'on';
+                  const bg = allOff ? 'rgba(255,45,107,0.22)' : 'rgba(34,10,26,0.90)';
+                  const bdr = allOff ? '#ff2d6b' : 'rgba(255,45,107,0.50)';
+                  const shd = allOff ? '0 0 10px rgba(255,45,107,0.30)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:12px; padding:12px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.4px; color:#fda4af;">ALL OFF</div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      # ── 2D. NIGHTSTAND RGB COLOR SWATCHES (PRP / PNK / BLU / RED / GRN) ──
+      - type: grid
+        columns: 5
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                rgb_color: [176, 38, 255]
+                transition: 3
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const cm = entity?.attributes?.color_mode;
+                  const active = on && cm !== 'color_temp' && rgb[0] > 110 && rgb[2] > 180 && rgb[1] < 105;
+                  const col = '#c084fc';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(192,132,252,0.26)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(192,132,252,0.38)'}; box-shadow:${active ? '0 0 11px rgba(192,132,252,0.45)' : 'none'};"><span style="width:9px; height:9px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 9px;"></span><span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#ffffff' : '#e9d5ff'};">PRP</span></div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                rgb_color: [255, 127, 255]
+                transition: 3
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const cm = entity?.attributes?.color_mode;
+                  const active = on && cm !== 'color_temp' && rgb[0] > 190 && rgb[2] > 170 && rgb[1] >= 100;
+                  const col = '#ff4fd8';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(255,79,216,0.26)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(255,79,216,0.38)'}; box-shadow:${active ? '0 0 11px rgba(255,79,216,0.45)' : 'none'};"><span style="width:9px; height:9px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 9px;"></span><span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#ffffff' : '#fbcfe8'};">PNK</span></div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                rgb_color: [0, 127, 255]
+                transition: 3
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const cm = entity?.attributes?.color_mode;
+                  const active = on && cm !== 'color_temp' && rgb[2] > 180 && rgb[0] < 110;
+                  const col = '#38bdf8';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(56,189,248,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(56,189,248,0.36)'}; box-shadow:${active ? '0 0 10px rgba(56,189,248,0.40)' : 'none'};"><span style="width:9px; height:9px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 9px;"></span><span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#ffffff' : '#7dd3fc'};">BLU</span></div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                rgb_color: [255, 0, 0]
+                transition: 3
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const cm = entity?.attributes?.color_mode;
+                  const active = on && cm !== 'color_temp' && rgb[0] > 180 && rgb[1] < 95 && rgb[2] < 95;
+                  const col = '#ff3b5c';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(255,59,92,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(255,59,92,0.36)'}; box-shadow:${active ? '0 0 10px rgba(255,59,92,0.40)' : 'none'};"><span style="width:9px; height:9px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 9px;"></span><span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#ffffff' : '#fda4af'};">RED</span></div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                rgb_color: [0, 255, 40]
+                transition: 3
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const cm = entity?.attributes?.color_mode;
+                  const active = on && cm !== 'color_temp' && rgb[1] > 170 && rgb[0] < 115 && rgb[2] < 115;
+                  const col = '#39ff14';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; display:flex; align-items:center; justify-content:center; gap:5px; background:${active ? 'rgba(57,255,20,0.22)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(57,255,20,0.34)'}; box-shadow:${active ? '0 0 10px rgba(57,255,20,0.38)' : 'none'};"><span style="width:9px; height:9px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 9px;"></span><span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#ffffff' : '#86efac'};">GRN</span></div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      # ── 2E. NIGHTSTAND 6-STEP PRECISION DIMMER BAR (5% – 100%) ──
+      - type: grid
+        columns: 6
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                brightness_pct: 5
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 1 && p <= 12;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 1px; text-align:center; background:${active ? 'rgba(232,121,249,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#e879f9' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 9px rgba(232,121,249,0.36)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; color:${active ? '#fdf4ff' : '#d8b4fe'};">5%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                brightness_pct: 20
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 13 && p <= 30;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 1px; text-align:center; background:${active ? 'rgba(232,121,249,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#e879f9' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 9px rgba(232,121,249,0.36)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; color:${active ? '#fdf4ff' : '#d8b4fe'};">20%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                brightness_pct: 40
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 31 && p <= 50;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 1px; text-align:center; background:${active ? 'rgba(232,121,249,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#e879f9' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 9px rgba(232,121,249,0.36)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; color:${active ? '#fdf4ff' : '#d8b4fe'};">40%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                brightness_pct: 60
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 51 && p <= 70;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 1px; text-align:center; background:${active ? 'rgba(232,121,249,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#e879f9' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 9px rgba(232,121,249,0.36)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; color:${active ? '#fdf4ff' : '#d8b4fe'};">60%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                brightness_pct: 80
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 71 && p <= 90;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 1px; text-align:center; background:${active ? 'rgba(232,121,249,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#e879f9' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 9px rgba(232,121,249,0.36)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; color:${active ? '#fdf4ff' : '#d8b4fe'};">80%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.nightstand_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.nightstand_lights_zb_group
+              data:
+                brightness_pct: 100
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 91;
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:10px; padding:10px 1px; text-align:center; background:${active ? 'rgba(232,121,249,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#e879f9' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 9px rgba(232,121,249,0.36)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; color:${active ? '#fdf4ff' : '#d8b4fe'};">100%</div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 3A. WIZ COLOR STRIP STEPPER (− DIM | COLOR STRIP % | UP +) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.wiz_rgbww_tunable_82d732
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.wiz_rgbww_tunable_82d732
+              data:
+                brightness_step_pct: -20
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#e9d5ff' : '#7c6f9c';
+                  const bdr = on ? 'rgba(192,132,252,0.52)' : 'rgba(192,132,252,0.22)';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:50px; border-radius:13px; background:rgba(18,10,34,0.90); border:1.5px solid ${bdr}; display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <span style="font-size:20px; font-weight:800; line-height:1; color:${col};">&minus;</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; color:${col};">DIM</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.wiz_rgbww_tunable_82d732
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const pct = on ? Math.min(100, Math.max(1, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))) : 0;
+                  const rgb = on && Array.isArray(entity?.attributes?.rgb_color) ? entity.attributes.rgb_color : null;
+                  const col = on ? (rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : '#ff4fd8') : '#9d8ec0';
+                  const bg = on ? 'linear-gradient(135deg, rgba(48,14,66,0.92), rgba(16,9,32,0.96))' : 'rgba(18,10,34,0.90)';
+                  const bdr = on ? (rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.75)` : 'rgba(255,79,216,0.72)') : 'rgba(192,132,252,0.28)';
+                  const shd = on ? `0 0 14px ${col}36` : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:50px; border-radius:13px; padding:7px 9px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; justify-content:center; gap:6px;">
+                      <div style="display:flex; align-items:center; justify-content:center; gap:5px;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; flex:0 0 16px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:led-strip-variant" style="color:${col}; --mdc-icon-size:16px;"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; color:${on ? '#fdf4ff' : '#d8b4fe'}; white-space:nowrap;">STRIP ${on ? pct + '%' : 'OFF'}</span>
+                      </div>
+                      <div style="height:5px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${col}; box-shadow:0 0 6px ${col}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.wiz_rgbww_tunable_82d732
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.wiz_rgbww_tunable_82d732
+              data:
+                brightness_step_pct: 20
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  const col = '#f472b6';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:50px; border-radius:13px; background:rgba(18,10,34,0.90); border:1.5px solid rgba(244,114,182,0.52); display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; color:${col};">UP</span>
+                      <span style="font-size:20px; font-weight:800; line-height:1; color:${col};">+</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      # ── 3B. COLOR STRIP MOODS & WIZ AMBIENT FX (PURPLE / PINK / ROMANCE / SUNSET / CANDLE) ──
+      - type: grid
+        columns: 5
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.wiz_rgbww_tunable_82d732
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.wiz_rgbww_tunable_82d732
+              data:
+                rgb_color: [176, 38, 255]
+                brightness_pct: 100
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const eff = entity?.attributes?.effect;
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const active = on && !eff && rgb[0] > 110 && rgb[2] > 180 && rgb[1] < 105;
+                  const col = '#c084fc';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:11px 1px; text-align:center; background:${active ? 'rgba(192,132,252,0.26)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(192,132,252,0.38)'}; box-shadow:${active ? '0 0 11px rgba(192,132,252,0.45)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#ffffff' : '#e9d5ff'};">PURPLE</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.wiz_rgbww_tunable_82d732
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.wiz_rgbww_tunable_82d732
+              data:
+                rgb_color: [255, 100, 235]
+                brightness_pct: 100
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const eff = entity?.attributes?.effect;
+                  const rgb = entity?.attributes?.rgb_color || [0,0,0];
+                  const active = on && !eff && rgb[0] > 190 && rgb[2] > 170;
+                  const col = '#ff4fd8';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:11px 1px; text-align:center; background:${active ? 'rgba(255,79,216,0.26)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(255,79,216,0.38)'}; box-shadow:${active ? '0 0 11px rgba(255,79,216,0.45)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#ffffff' : '#fbcfe8'};">PINK</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.wiz_rgbww_tunable_82d732
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.wiz_rgbww_tunable_82d732
+              data:
+                effect: Romance
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const active = entity?.state === 'on' && entity?.attributes?.effect === 'Romance';
+                  const col = '#f472b6';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:11px 1px; text-align:center; background:${active ? 'rgba(244,114,182,0.26)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(244,114,182,0.36)'}; box-shadow:${active ? '0 0 11px rgba(244,114,182,0.45)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:9px; font-weight:800; color:${active ? '#ffffff' : '#fbcfe8'};">ROMANCE</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.wiz_rgbww_tunable_82d732
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.wiz_rgbww_tunable_82d732
+              data:
+                effect: Sunset
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const active = entity?.state === 'on' && entity?.attributes?.effect === 'Sunset';
+                  const col = '#fb923c';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:11px 1px; text-align:center; background:${active ? 'rgba(251,146,60,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(251,146,60,0.36)'}; box-shadow:${active ? '0 0 11px rgba(251,146,60,0.42)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#ffffff' : '#fed7aa'};">SUNSET</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.wiz_rgbww_tunable_82d732
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.wiz_rgbww_tunable_82d732
+              data:
+                effect: Candlelight
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const active = entity?.state === 'on' && entity?.attributes?.effect === 'Candlelight';
+                  const col = '#fbbf24';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:11px 1px; text-align:center; background:${active ? 'rgba(251,191,36,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? col : 'rgba(251,191,36,0.36)'}; box-shadow:${active ? '0 0 11px rgba(251,191,36,0.42)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#ffffff' : '#fde68a'};">CANDLE</div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 4A. BEDROOM CEILING FAN HEADER (TAP: TOGGLE | HOLD: FANS HUD) ──
+      - type: custom:button-card
+        entity: fan.bedroom_fan
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.popup
+            data:
+              popup_card_id: fans_popup
+        extra_styles: |
+          @keyframes bedFanSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"f"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            f:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          f: |
+            [[[
+              const on = entity?.state === 'on';
+              const mode = String(entity?.attributes?.preset_mode || (on ? 'on' : 'off')).toLowerCase();
+              const col = on ? '#e879f9' : '#9d8ec0';
+              const spinDur = mode === 'max' ? '0.45s' : (mode === 'high' ? '0.7s' : (mode === 'medium' ? '1.15s' : '1.8s'));
+              const spin = on ? `animation: bedFanSpin ${spinDur} linear infinite;` : '';
+              const bg = on
+                ? 'linear-gradient(135deg, rgba(46,14,72,0.92), rgba(16,9,32,0.96))'
+                : 'rgba(18,10,34,0.88)';
+              const bdr = on ? 'rgba(232,121,249,0.65)' : 'rgba(192,132,252,0.30)';
+              return `
+                <div style="box-sizing:border-box; width:100%; border-radius:15px; padding:12px 14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${on ? '0 0 15px rgba(232,121,249,0.24)' : 'none'}; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:fan" style="color:${col}; --mdc-icon-size:24px; filter:${on ? `drop-shadow(0 0 7px ${col})` : 'none'}; ${spin}"></ha-icon>
+                    </span>
+                    <div style="min-width:0;">
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:13.5px; font-weight:800; letter-spacing:1px; color:#faf5ff;">BEDROOM FAN</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12px; font-weight:800; color:${col}; margin-left:7px;">${on ? mode.toUpperCase() : 'OFF'}</span>
+                    </div>
+                  </div>
+                  <div style="padding:5px 11px; border-radius:999px; background:rgba(244,114,182,0.16); border:1px solid rgba(244,114,182,0.58); font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.5px; color:#f9a8d4; white-space:nowrap;">HOLD: FANS &rsaquo;</div>
+                </div>`;
+            ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      # ── 4B. 5-SPEED NEON FAN SELECTOR (OFF / LOW / MED / HIGH / MAX) ──
+      - type: grid
+        columns: 5
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: fan.bedroom_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.turn_off
+              target:
+                entity_id: fan.bedroom_fan
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state !== 'on';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:12px 2px; text-align:center; background:${active ? 'rgba(196,181,253,0.20)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#c4b5fd' : 'rgba(192,132,252,0.26)'}; font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:${active ? '#faf5ff' : '#c4b5fd'};">OFF</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: fan.bedroom_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.set_preset_mode
+              target:
+                entity_id: fan.bedroom_fan
+              data:
+                preset_mode: low
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state === 'on' && String(entity?.attributes?.preset_mode || '').toLowerCase() === 'low';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:12px 2px; text-align:center; background:${active ? 'rgba(192,132,252,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#c084fc' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 11px rgba(192,132,252,0.38)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:${active ? '#faf5ff' : '#c4b5fd'};">LOW</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: fan.bedroom_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.set_preset_mode
+              target:
+                entity_id: fan.bedroom_fan
+              data:
+                preset_mode: medium
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state === 'on' && String(entity?.attributes?.preset_mode || '').toLowerCase() === 'medium';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:12px 2px; text-align:center; background:${active ? 'rgba(232,121,249,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#e879f9' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 11px rgba(232,121,249,0.40)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:${active ? '#fdf4ff' : '#c4b5fd'};">MED</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: fan.bedroom_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.set_preset_mode
+              target:
+                entity_id: fan.bedroom_fan
+              data:
+                preset_mode: high
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state === 'on' && String(entity?.attributes?.preset_mode || '').toLowerCase() === 'high';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:12px 2px; text-align:center; background:${active ? 'rgba(244,114,182,0.24)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#f472b6' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 11px rgba(244,114,182,0.42)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:${active ? '#fdf2f8' : '#c4b5fd'};">HIGH</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: fan.bedroom_fan
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: fan.set_preset_mode
+              target:
+                entity_id: fan.bedroom_fan
+              data:
+                preset_mode: max
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state === 'on' && String(entity?.attributes?.preset_mode || '').toLowerCase() === 'max';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:12px 2px; text-align:center; background:${active ? 'rgba(255,79,216,0.26)' : 'rgba(18,10,34,0.88)'}; border:1.5px solid ${active ? '#ff4fd8' : 'rgba(192,132,252,0.26)'}; box-shadow:${active ? '0 0 12px rgba(255,79,216,0.46)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:${active ? '#ffffff' : '#c4b5fd'};">MAX</div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 5. NEON AUDIO DECK (BEDROOM SPEAKERS — POWER, VOLUME & PLAYBACK) ──
+      - type: custom:mini-media-player
+        entity: media_player.bedroom_stereo
+        name: BEDROOM SPEAKERS
+        icon: mdi:speaker-multiple
+        group: false
+        artwork: none
+        info: short
+        volume_stateless: false
+        toggle_power: true
+        hide:
+          power: false
+          source: true
+          progress: true
+          icon_state: false
+        uix:
+          style: |
+            :host {
+              --accent-color: #e879f9 !important;
+              --primary-color: #e879f9 !important;
+              --mdc-theme-primary: #e879f9 !important;
+              --mini-media-player-accent-color: #e879f9 !important;
+              --mini-media-player-base-color: #f3e8ff !important;
+              --mini-media-player-icon-color: #f0abfc !important;
+            }
+            ha-card {
+              border-radius: 16px !important;
+              background: linear-gradient(135deg, rgba(36, 12, 58, 0.92), rgba(16, 9, 32, 0.96)) !important;
+              border: 1.5px solid rgba(192, 132, 252, 0.50) !important;
+              box-shadow: 0 0 16px rgba(168, 85, 247, 0.20), inset 0 0 18px rgba(236, 72, 153, 0.09) !important;
+              --accent-color: #e879f9 !important;
+              --primary-color: #e879f9 !important;
+              --mini-media-player-accent-color: #e879f9 !important;
+              --mini-media-player-base-color: #f3e8ff !important;
+              --mini-media-player-icon-color: #f0abfc !important;
+              --mini-media-player-overlay-color: rgba(9, 6, 20, 0.85) !important;
+              padding: 6px 10px !important;
+            }
+            .entity__info__name {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-size: 13px !important;
+              font-weight: 700 !important;
+              letter-spacing: 1px !important;
+              color: #f3e8ff !important;
+            }
+            .entity__info__media {
+              font-size: 12px !important;
+              color: #c4b5fd !important;
+            }

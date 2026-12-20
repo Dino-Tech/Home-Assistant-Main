@@ -1,0 +1,1065 @@
+# ==============================================================================
+# Popups: calendar_popup, den_remote, lunch_timer, rss_feeds_popup, northshore_rss_popup, plex_popup, quantum_web_popup, test_popup
+# Loaded automatically by lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+# ==============================================================================
+
+- popup_card_id: calendar_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 16px 12px 14px 12px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 18% 5%, rgba(0, 229, 255, 0.16), transparent 44%),
+            radial-gradient(circle at 84% 8%, rgba(244, 114, 182, 0.15), transparent 46%),
+            radial-gradient(circle at 50% 90%, rgba(192, 132, 252, 0.08), rgba(5, 9, 19, 0.98) 72%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.48) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.22), inset 0 0 28px rgba(0, 229, 255, 0.05) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. NEON SCHEDULE HEADER & NEXT-UP SPOTLIGHT ──
+      - type: custom:button-card
+        entity: calendar.personal_gmail
+        triggers_update:
+          - calendar.personal_gmail
+          - calendar.family
+          - calendar.birthdays
+          - calendar.work_calendar
+          - calendar.phases_of_the_moon
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - padding: 0
+            - margin-bottom: 11px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const now = new Date();
+              const dayNames = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+              const monNames = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+              const todayTxt = `${dayNames[now.getDay()]}, ${monNames[now.getMonth()]} ${now.getDate()}`;
+
+              const cals = [
+                { id: 'calendar.personal_gmail', name: 'DARREN',    col: '#00e5ff', ico: 'mdi:account-circle' },
+                { id: 'calendar.family',                       name: 'FAMILY',    col: '#39ff14', ico: 'mdi:home-heart' },
+                { id: 'calendar.birthdays',                    name: 'BIRTHDAY',  col: '#f472b6', ico: 'mdi:party-popper' },
+                { id: 'calendar.work_calendar',  name: 'CHURCH',    col: '#ffd60a', ico: 'mdi:church' },
+                { id: 'calendar.phases_of_the_moon',           name: 'LUNAR',     col: '#c084fc', ico: 'mdi:moon-waning-crescent' }
+              ];
+
+              let liveEv = null;
+              let nextEv = null;
+              const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+              for (const c of cals) {
+                const st = states[c.id];
+                if (!st) continue;
+                const a = st.attributes || {};
+                const msg = a.message;
+                if (!msg) continue;
+                const rawStart = a.start_time ? String(a.start_time).replace(' ', 'T') : null;
+                const dt = rawStart ? new Date(rawStart) : null;
+                const ts = dt && !isNaN(dt.getTime()) ? dt.getTime() : null;
+                const item = { ...c, msg, dt, ts, allDay: !!a.all_day, loc: a.location || '' };
+
+                if (st.state === 'on') {
+                  if (!liveEv || (ts && (!liveEv.ts || ts < liveEv.ts))) liveEv = item;
+                } else if (ts && ts >= startOfToday) {
+                  if (!nextEv || ts < nextEv.ts) nextEv = item;
+                }
+              }
+
+              const feat = liveEv || nextEv;
+              let statusPill = 'CLEAR TODAY', sCol = '#39ff14', sBg = 'rgba(57,255,20,0.14)', sBdr = 'rgba(57,255,20,0.52)';
+              let whenTxt = 'NO UPCOMING EVENTS';
+
+              if (liveEv) {
+                statusPill = 'LIVE NOW';
+                sCol = '#39ff14'; sBg = 'rgba(57,255,20,0.18)'; sBdr = 'rgba(57,255,20,0.65)';
+                whenTxt = liveEv.allDay ? 'TODAY · ALL DAY' : 'HAPPENING NOW';
+              } else if (nextEv && nextEv.dt) {
+                const diffMs = nextEv.ts - now.getTime();
+                const dayDiff = Math.round((new Date(nextEv.dt.getFullYear(), nextEv.dt.getMonth(), nextEv.dt.getDate()) - startOfToday) / 86400000);
+                const tStr = nextEv.allDay ? 'ALL DAY' : nextEv.dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                if (dayDiff <= 0) {
+                  const hrs = Math.max(1, Math.round(diffMs / 3600000));
+                  statusPill = diffMs < 3600000 ? `IN ${Math.max(1, Math.round(diffMs / 60000))}M` : `IN ${hrs}H`;
+                  sCol = '#ffd60a'; sBg = 'rgba(255,214,10,0.16)'; sBdr = 'rgba(255,214,10,0.58)';
+                  whenTxt = `TODAY · ${tStr}`;
+                } else if (dayDiff === 1) {
+                  statusPill = 'TOMORROW';
+                  sCol = '#ffd60a'; sBg = 'rgba(255,214,10,0.14)'; sBdr = 'rgba(255,214,10,0.52)';
+                  whenTxt = `TOMORROW · ${tStr}`;
+                } else {
+                  statusPill = `IN ${dayDiff}D`;
+                  sCol = '#c084fc'; sBg = 'rgba(192,132,252,0.14)'; sBdr = 'rgba(192,132,252,0.52)';
+                  whenTxt = `${monNames[nextEv.dt.getMonth()]} ${nextEv.dt.getDate()} · ${tStr}`;
+                }
+              }
+
+              const fCol = feat ? feat.col : '#00e5ff';
+              const fIco = feat ? feat.ico : 'mdi:calendar-check';
+              const fTag = liveEv ? 'NOW' : (feat ? feat.name : 'SCHEDULE');
+              const fTitle = feat ? feat.msg : 'All clear on upcoming calendars';
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:9px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <ha-icon icon="mdi:calendar-month-outline" style="--mdc-icon-size:21px; width:auto; flex-shrink:0; color:#f472b6; filter:drop-shadow(0 0 7px rgba(244,114,182,0.85));"></ha-icon>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:14.5px; font-weight:800; letter-spacing:1.4px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.65);">SCHEDULE · NEON HUD</span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; width:100%;">
+                    <span style="padding:5px 11px; border-radius:999px; background:rgba(0,229,255,0.14); border:1.5px solid rgba(0,229,255,0.52); font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#00e5ff; white-space:nowrap;">• ${todayTxt}</span>
+                    <span style="padding:5px 11px; border-radius:999px; background:${sBg}; border:1.5px solid ${sBdr}; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.4px; color:${sCol}; white-space:nowrap;">${statusPill}</span>
+                    <span style="padding:5px 11px; border-radius:999px; background:rgba(244,114,182,0.14); border:1.5px solid rgba(244,114,182,0.50); font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.4px; color:#f9a8d4; white-space:nowrap;">5 CALENDARS</span>
+                  </div>
+                  <div style="box-sizing:border-box; width:100%; padding:9px 11px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(5,10,22,0.96)); border:1.5px solid ${fCol}80; box-shadow:inset 0 0 16px ${fCol}18; display:flex; align-items:center; gap:10px; text-align:left;">
+                    <div style="width:34px; height:34px; border-radius:10px; background:${fCol}1c; border:1px solid ${fCol}88; box-shadow:0 0 10px ${fCol}33; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                      <ha-icon icon="${fIco}" style="--mdc-icon-size:19px; color:${fCol}; filter:drop-shadow(0 0 5px ${fCol});"></ha-icon>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:2px; min-width:0; flex:1;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:800; letter-spacing:0.9px; color:${fCol};">NEXT UP · ${fTag}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#bae6fd; white-space:nowrap;">${whenTxt}</span>
+                      </div>
+                      <div style="font-size:13px; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${fTitle}</div>
+                    </div>
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. NEON CALENDAR CARD PRO (v7.0.0 INTERACTIVE AGENDA & MONTH) ──
+      - type: custom:calendar-card-pro
+        entities:
+          - entity: calendar.personal_gmail
+            name: Darren
+            accent_color: "#00e5ff"
+            label: mdi:account-circle
+            label_icon_color: "#00e5ff"
+          - entity: calendar.family
+            name: Family
+            accent_color: "#39ff14"
+            label: mdi:home-heart
+            label_icon_color: "#39ff14"
+          - entity: calendar.birthdays
+            name: Birthdays
+            accent_color: "#f472b6"
+            label: mdi:party-popper
+            label_icon_color: "#f472b6"
+            show_time: false
+            show_location: true
+          - entity: calendar.work_calendar
+            name: Church
+            accent_color: "#ffd60a"
+            label: mdi:church
+            label_icon_color: "#ffd60a"
+            show_time: true
+            show_location: true
+          - entity: calendar.phases_of_the_moon
+            name: Moon
+            accent_color: "#c084fc"
+            label: mdi:moon-waning-crescent
+            label_icon_color: "#c084fc"
+            show_time: false
+        view: list
+        days_to_show: 7
+        card_height: 60dvh
+        show_empty_days: true
+        filter_duplicates: true
+        show_past_events: true
+        today_indicator: pulse
+        today_indicator_size: 8px
+        today_indicator_color: "#39ff14"
+        show_countdown: true
+        show_progress_bar: true
+        show_now_indicator: true
+        now_color: "#39ff14"
+        progress_bar_color: "#39ff14"
+        background_color: transparent
+        accent_color: "#00e5ff"
+        vertical_line_width: 3px
+        event_background_opacity: 16
+        event_gap: 5px
+        event_spacing: 6px
+        day_spacing: 11px
+        day_separator_width: 1px
+        day_separator_color: "rgba(0, 229, 255, 0.22)"
+        weekday_font_size: 12px
+        weekday_color: "#7dd3fc"
+        day_font_size: 25px
+        day_color: "#f8fafc"
+        month_font_size: 11px
+        month_color: "#94a3b8"
+        today_weekday_color: "#39ff14"
+        today_day_color: "#00e5ff"
+        today_month_color: "#39ff14"
+        today_date_font_weight: bold
+        weekend_weekday_color: "#c084fc"
+        weekend_day_color: "#e9d5ff"
+        weekend_month_color: "#a855f7"
+        event_font_size: 14.5px
+        event_color: "#f8fafc"
+        time_font_size: 12.5px
+        time_color: "#7dd3fc"
+        location_font_size: 12px
+        location_color: "#94a3b8"
+        empty_day_color: "rgba(148, 163, 184, 0.48)"
+        weather_entity: weather.msn_weather
+        list:
+          weather:
+            position: both
+            date:
+              show_conditions: true
+              show_high_temp: true
+              show_low_temp: true
+              icon_size: 15px
+              font_size: 12px
+              color: "#7dd3fc"
+            event:
+              show_conditions: true
+              show_temp: true
+              icon_size: 15px
+              font_size: 12.5px
+              color: "#e0f2fe"
+        month:
+          weather:
+            position: event
+            event:
+              show_conditions: true
+              show_temp: true
+              icon_size: 14px
+              font_size: 11.5px
+              color: "#7dd3fc"
+        toolbar:
+          show: true
+          navigation: true
+          add_event: true
+          view_switcher: true
+          view_switcher_layouts:
+            - list
+            - month
+          search: true
+          legend: menu
+          refresh: false
+          reset: false
+          overlay: false
+        tap_action:
+          action: none
+        event_tap_action:
+          action: details
+        uix:
+          style: |
+            :host {
+              --primary-color: #00e5ff !important;
+              --accent-color: #00e5ff !important;
+              --divider-color: rgba(0, 229, 255, 0.24) !important;
+              --calendar-card-toolbar-fill: rgba(12, 24, 46, 0.90) !important;
+              --calendar-card-toolbar-selected: rgba(0, 229, 255, 0.24) !important;
+            }
+            ha-card {
+              border-radius: 18px !important;
+              background: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.09), rgba(5, 11, 24, 0.95) 55%) !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.42) !important;
+              box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.08), 0 0 14px rgba(0, 229, 255, 0.12) !important;
+              padding: 12px 10px 10px 10px !important;
+              overflow: hidden !important;
+            }
+            .content-container {
+              scrollbar-width: none !important;
+            }
+            .content-container::-webkit-scrollbar {
+              display: none !important;
+              width: 0 !important;
+            }
+            .toolbar-month {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-weight: 800 !important;
+              letter-spacing: 0.8px !important;
+              color: #e0f2fe !important;
+              text-shadow: 0 0 10px rgba(0, 229, 255, 0.45) !important;
+            }
+            .weekday, .day, .month {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+            }
+            .today .day {
+              text-shadow: 0 0 12px rgba(0, 229, 255, 0.75) !important;
+            }
+            .today .weekday {
+              text-shadow: 0 0 8px rgba(57, 255, 20, 0.60) !important;
+            }
+            .event {
+              border-radius: 11px !important;
+            }
+
+- popup_card_id: den_remote
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: custom:firemote-card
+    entity: media_player.android_tv_192_168_1_128
+    device_family: chromecast
+    device_type: chromecast-4k
+    compatibility_mode: default
+    visible_name_text: Den TV
+    name_position: bottom
+    visible_name_text_color: "#f70202"
+    button_overrides:
+      mute-button:
+        script: tv_volume_mute
+      volume-down-button:
+        script: tv_volume_down
+      volume-up-button:
+        script: tv_volume_up
+    show_media_controls: false
+    app_launch_1: prime-video
+    app_launch_2: netflix
+    app_launch_3: discovery-plus
+    app_launch_4: paramount-plus
+    app_launch_5: tubi
+    app_launch_6: youtube
+    android_tv_remote_entity: remote.den_tv
+    defaultRemoteStyle_override: CC2
+
+- popup_card_id: lunch_timer
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: custom:stack-in-card
+    mode: vertical
+    cards:
+      - type: custom:circular-timer-card
+        entity: timer.lunch_timer
+        bins: 60
+        color:
+          - "#ff0000"
+          - "#ffff00"
+          - "#00ff00"
+      - type: custom:entity-progress-card
+        force_circular_background: true
+        framless: true
+        layout: vertical
+        bar_size: large
+        unit: flextimer
+        bar_effect: shimmer
+        bar_orientation: ltr
+        reverse: true
+        hide:
+          - name
+          - secondary_info
+          - icon
+        theme: optimal_when_high
+        entity: timer.lunch_timer
+        tap_action:
+          action: perform-action
+          perform_action: timer.start
+          target:
+            entity_id: timer.lunch_timer
+    uix:
+      style: |
+        ha-card {
+          box-shadow: 0px 0px 2px 1px var(--accent-color);
+          backdrop-filter: blur(19.6px) brightness(0.3) !important;
+          -webkit-backdrop-filter: blur(19.6px) brightness(0.3) !important;
+          padding: 160px 0px;
+          height: 78vh;
+        }
+        ha-card::before {
+          content: '';
+          position: absolute;
+          height: 100%;
+          width: 100%;
+          top: 0;
+          border-radius: 22px;
+          overflow: hidden;
+          filter: brightness(1.1) opacity(0.25);
+          background-image: url('/local/images-lovelace/mobile_backz/{{ states('input_select.mobile_wallpaper') }}.jpg');
+          background-position: center;
+          background-repeat: no-repeat;
+          background-size: cover;
+        }
+        .card-content {
+          padding: 2px;
+        }
+        .card-content > div {
+          margin: 0 !important;
+        }
+
+- popup_card_id: rss_feeds_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  left_button: LOCAL
+  left_button_close: false
+  left_button_variant: neutral
+  left_button_appearance: accent
+  left_button_action:
+    service: browser_mod.popup
+    data:
+      title: " "
+      size: fullscreen
+      right_button: CLOSE
+      right_button_close: true
+      right_button_variant: neutral
+      right_button_appearance: accent
+      dismissable: false
+      content:
+        type: vertical-stack
+        cards:
+          - type: custom:button-card
+            color_type: blank-card
+            styles:
+              card:
+                - height: 1
+          - type: custom:rss-accordion
+            entity: sensor.st_tammany_news
+            max_items: 6
+            title: St. Tammany News
+            allow_multiple: true
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: vertical-stack
+    cards:
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 1
+      - type: custom:rss-accordion
+        max_items: 5
+        initial_open: true
+        allow_multiple: true
+        title: Hackaday
+        entity: sensor.hackaday_home_automation
+        new_pill_duration_hours: 6
+
+- popup_card_id: northshore_rss_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: vertical-stack
+    cards:
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 1
+      - type: custom:rss-accordion
+        entity: sensor.st_tammany_news
+        max_items: 6
+        title: St. Tammany News
+        allow_multiple: true
+
+- popup_card_id: plex_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  content:
+    type: vertical-stack
+    cards:
+      - type: custom:recently-added-media-card
+        server_type: plex
+        plex_url: !secret plex_url
+        plex_token: !secret plex_token
+        movies_count: 5
+        shows_count: 5
+        cycle_interval: 8
+        title: Recently Added
+        theme: auto
+        fill_height: false
+        card_height: 500
+        mobile_mode: "on"
+        tmdb_api_key: !secret tmdb_api_key
+
+- popup_card_id: quantum_web_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: Quantum Home Technologies
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: iframe
+    url: https://quantumhometechnologies.com/
+    aspect_ratio: 200%
+
+- popup_card_id: test_popup
+  type: custom:popup-card
+  hide_header: true
+  title: Custom popup
+  dismissable: true
+  card:
+    type: markdown
+    content: >-
+      This card can be used in browser_mod.popup service or to replace the
+      more-info dialog
+    title: Test
+  popup_card_all_views: true
+
+- popup_card_id: sports_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 12px 16px 12px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 18% 6%, rgba(0, 229, 255, 0.20), transparent 48%),
+            radial-gradient(circle at 86% 88%, rgba(253, 186, 49, 0.16), rgba(5, 9, 20, 0.98) 65%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.56) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.26), inset 0 0 32px rgba(168, 85, 247, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. GAMEDAY HEADER + LIVE 5-TEAM STATUS PILLS ──
+      - type: custom:button-card
+        entity: sensor.titans
+        triggers_update:
+          - sensor.titans
+          - sensor.saints
+          - sensor.predators
+          - sensor.lsu
+          - sensor.atlanta_braves
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 0 14px 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const ids = ['sensor.titans','sensor.saints','sensor.predators','sensor.lsu','sensor.atlanta_braves'];
+              const live = ids.filter(i => states[i]?.state === 'IN').length;
+              const pre = ids.filter(i => states[i]?.state === 'PRE').length;
+              const post = ids.filter(i => states[i]?.state === 'POST').length;
+
+              const pill = (col, txt) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; background:${col}1a; border:1.5px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.4px; color:${col}; white-space:nowrap; box-shadow:0 0 9px ${col}22;">
+                  <span style="width:5px; height:5px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 5px;"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:23px; height:23px; flex:0 0 23px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:trophy-outline" style="--mdc-icon-size:23px; color:#fdba31; filter:drop-shadow(0 0 8px #fdba31);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:16px; font-weight:800; letter-spacing:1.6px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.68); white-space:nowrap;">
+                      GAMEDAY &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:nowrap; width:100%;">
+                    ${pill(live > 0 ? '#39ff14' : '#64748b', live > 0 ? `${live} LIVE NOW` : '0 LIVE')}
+                    ${pill('#00e5ff', `${pre} UPCOMING`)}
+                    ${pill('#fdba31', `${post} FINAL · 5 TEAMS`)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. 3-SLIDE TEAMTRACKER NEON SWIPE DECK (2 BIG CARDS PER SLIDE) ──
+      - type: custom:swipe-card
+        start_card: 1
+        parameters:
+          effect: slide
+          spaceBetween: 14
+          autoHeight: false
+          pagination:
+            type: bullets
+            clickable: true
+          keyboard:
+            enabled: true
+            onlyInViewport: true
+        uix:
+          style: |
+            :host {
+              --swiper-pagination-color: #00e5ff !important;
+              --swiper-pagination-bullet-inactive-color: #64748b !important;
+              --swiper-pagination-bullet-inactive-opacity: 0.55 !important;
+              --swiper-pagination-bullet-size: 9px !important;
+            }
+            .swiper-container, .swiper {
+              padding-bottom: 30px !important;
+            }
+        cards:
+          # ── SLIDE 1: NFL FOOTBALL (TITANS + SAINTS) ──
+          - type: vertical-stack
+            cards:
+              - type: custom:button-card
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: none
+                styles:
+                  card:
+                    - background: transparent
+                    - border: none
+                    - box-shadow: none
+                    - border-radius: 0
+                    - padding: 0 2px 6px 2px
+                    - overflow: visible
+                  grid:
+                    - grid-template-areas: '"h"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    h:
+                      - width: 100%
+                custom_fields:
+                  h: |
+                    [[[
+                      return `
+                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:#4495d2;">NFL &bull; TITANS &amp; SAINTS</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#7dd3fc;">SLIDE 1 / 3 &rsaquo;</span>
+                        </div>`;
+                    ]]]
+
+              - type: custom:teamtracker-card
+                entity: sensor.titans
+                outline: true
+                outline_color: "#4495d2"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(10, 26, 52, 0.94), rgba(5, 10, 22, 0.98)) !important;
+                      border: 1.5px solid rgba(68, 149, 210, 0.72) !important;
+                      box-shadow: 0 0 18px rgba(68, 149, 210, 0.28), inset 0 0 20px rgba(68, 149, 210, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 10px
+
+              - type: custom:teamtracker-card
+                entity: sensor.saints
+                outline: true
+                outline_color: "#d3bc8d"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(36, 28, 14, 0.94), rgba(8, 10, 18, 0.98)) !important;
+                      border: 1.5px solid rgba(211, 188, 141, 0.72) !important;
+                      box-shadow: 0 0 18px rgba(211, 188, 141, 0.28), inset 0 0 20px rgba(211, 188, 141, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+          # ── SLIDE 2: NHL & COLLEGE FOOTBALL (PREDATORS + LSU) ──
+          - type: vertical-stack
+            cards:
+              - type: custom:button-card
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: none
+                styles:
+                  card:
+                    - background: transparent
+                    - border: none
+                    - box-shadow: none
+                    - border-radius: 0
+                    - padding: 0 2px 6px 2px
+                    - overflow: visible
+                  grid:
+                    - grid-template-areas: '"h"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    h:
+                      - width: 100%
+                custom_fields:
+                  h: |
+                    [[[
+                      return `
+                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:#fdba31;">NHL &amp; NCAAF &bull; PREDS &amp; LSU</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#7dd3fc;">&lsaquo; SLIDE 2 / 3 &rsaquo;</span>
+                        </div>`;
+                    ]]]
+
+              - type: custom:teamtracker-card
+                entity: sensor.predators
+                outline: true
+                outline_color: "#fdba31"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(44, 32, 8, 0.94), rgba(6, 12, 26, 0.98)) !important;
+                      border: 1.5px solid rgba(253, 186, 49, 0.78) !important;
+                      box-shadow: 0 0 18px rgba(253, 186, 49, 0.30), inset 0 0 20px rgba(253, 186, 49, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 10px
+
+              - type: custom:teamtracker-card
+                entity: sensor.lsu
+                outline: true
+                outline_color: "#a855f7"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(42, 14, 66, 0.94), rgba(14, 8, 28, 0.98)) !important;
+                      border: 1.5px solid rgba(192, 132, 252, 0.78) !important;
+                      box-shadow: 0 0 18px rgba(168, 85, 247, 0.34), inset 0 0 20px rgba(253, 208, 35, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+          # ── SLIDE 3: MLB BRAVES + ALL 5 TEAMS QUICK-GLANCE SCOREBOARD ──
+          - type: vertical-stack
+            cards:
+              - type: custom:button-card
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: none
+                styles:
+                  card:
+                    - background: transparent
+                    - border: none
+                    - box-shadow: none
+                    - border-radius: 0
+                    - padding: 0 2px 6px 2px
+                    - overflow: visible
+                  grid:
+                    - grid-template-areas: '"h"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    h:
+                      - width: 100%
+                custom_fields:
+                  h: |
+                    [[[
+                      return `
+                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:#ff3b5c;">MLB &bull; BRAVES &amp; ALL-5 BOARD</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#7dd3fc;">&lsaquo; SLIDE 3 / 3</span>
+                        </div>`;
+                    ]]]
+
+              - type: custom:teamtracker-card
+                entity: sensor.atlanta_braves
+                outline: true
+                outline_color: "#ff3b5c"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(48, 10, 22, 0.94), rgba(8, 12, 26, 0.98)) !important;
+                      border: 1.5px solid rgba(255, 59, 92, 0.74) !important;
+                      box-shadow: 0 0 18px rgba(255, 59, 92, 0.30), inset 0 0 20px rgba(255, 59, 92, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 10px
+
+              - type: custom:button-card
+                entity: sensor.titans
+                triggers_update:
+                  - sensor.titans
+                  - sensor.saints
+                  - sensor.predators
+                  - sensor.lsu
+                  - sensor.atlanta_braves
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: none
+                styles:
+                  card:
+                    - background: transparent
+                    - border: none
+                    - box-shadow: none
+                    - border-radius: 0
+                    - padding: 0
+                    - overflow: visible
+                  grid:
+                    - grid-template-areas: '"b"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    b:
+                      - width: 100%
+                custom_fields:
+                  b: |
+                    [[[
+                      const list = [
+                        { id: 'sensor.titans', name: 'TITANS', col: '#4495d2' },
+                        { id: 'sensor.saints', name: 'SAINTS', col: '#d3bc8d' },
+                        { id: 'sensor.predators', name: 'PREDS', col: '#fdba31' },
+                        { id: 'sensor.lsu', name: 'LSU', col: '#c084fc' },
+                        { id: 'sensor.atlanta_braves', name: 'BRAVES', col: '#ff3b5c' }
+                      ];
+                      const rows = list.map(t => {
+                        const s = states[t.id];
+                        const st = s?.state || 'NOT_FOUND';
+                        const a = s?.attributes || {};
+                        const opp = a.opponent_abbr || a.opponent_name || '--';
+                        const vs = a.team_homeaway === 'away' ? `@ ${opp}` : `vs ${opp}`;
+                        const badgeCol = st === 'IN' ? '#39ff14' : (st === 'PRE' ? '#00e5ff' : '#94a3b8');
+                        const badge = st === 'IN' ? 'LIVE' : (st === 'PRE' ? 'NEXT' : (st === 'POST' ? 'FINAL' : 'OFF'));
+                        const info = (st === 'IN' || st === 'POST')
+                          ? `${a.team_score ?? 0}-${a.opponent_score ?? 0} · ${a.clock || ''}`
+                          : (st === 'PRE' ? (a.clock || a.kickoff_in || 'Scheduled') : 'Off-Season');
+                        return `
+                          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border-radius:10px; background:rgba(8,14,28,0.88); border:1px solid ${t.col}44;">
+                            <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                              <span style="width:7px; height:7px; border-radius:50%; background:${t.col}; box-shadow:0 0 6px ${t.col}; flex:0 0 7px;"></span>
+                              <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#f8fafc;">${t.name}</span>
+                              <span style="font-size:10.5px; font-weight:700; color:#94a3b8; white-space:nowrap;">${st === 'NOT_FOUND' ? '' : vs}</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+                              <span style="font-size:10.5px; font-weight:700; color:#e2e8f0; white-space:nowrap;">${info}</span>
+                              <span style="padding:2px 6px; border-radius:6px; background:${badgeCol}1f; border:1px solid ${badgeCol}66; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:800; color:${badgeCol};">${badge}</span>
+                            </div>
+                          </div>`;
+                      }).join('');
+                      return `
+                        <div style="box-sizing:border-box; width:100%; padding:12px 12px; border-radius:18px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid rgba(0,229,255,0.38); display:flex; flex-direction:column; gap:6px;">
+                          <div style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.8px; color:#7dd3fc; margin-bottom:2px;">ALL 5 TEAMS &bull; QUICK BOARD</div>
+                          ${rows}
+                        </div>`;
+                    ]]]
+
+      # ── 3. SWIPE NAVIGATION HINT FOOTER ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"f"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            f:
+              - width: 100%
+        custom_fields:
+          f: |
+            [[[
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:9px 12px; border-radius:12px; background:rgba(8,18,32,0.82); border:1px solid rgba(0,229,255,0.24); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#7dd3fc;">SWIPE OR TAP DOTS</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#fdba31;">NFL &middot; NHL/NCAA &middot; MLB</span>
+                </div>`;
+            ]]]

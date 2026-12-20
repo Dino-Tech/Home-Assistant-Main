@@ -1,0 +1,1278 @@
+# ==============================================================================
+# Popups: current_weather_popup, neon_weather_popup, weather_swipe_popup, weather_detail_popup, weatherstar_popup, radar_popup, interactive_radar_popup, rainviewer_popup
+# Loaded automatically by lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+# ==============================================================================
+
+- popup_card_id: current_weather_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: Current Weather
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        ha-dialog, ha-adaptive-dialog {
+          --ha-dialog-width-md: 100vw !important;
+          --ha-dialog-max-width: 100vw !important;
+          --popup-width: 100vw !important;
+          --popup-max-width: 100vw !important;
+          --popup-padding-x: 0px !important;
+        }
+        ha-dialog > .content,
+        ha-adaptive-dialog > .content {
+          width: 100vw !important;
+          max-width: 100vw !important;
+          box-sizing: border-box !important;
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        .content .container {
+          padding: 4px 0px 12px 0px !important;
+          width: 100% !important;
+          box-sizing: border-box !important;
+        }
+        msn-weather-details-card {
+          --ha-card-border-radius: 0px !important;
+          --ha-card-border-width: 0px !important;
+          --ha-card-box-shadow: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        wa-dialog::part(dialog) {
+          width: 100vw !important;
+          max-width: 100vw !important;
+          margin: 0 !important;
+        }
+        wa-dialog::part(body) {
+          padding: 0 !important;
+          scrollbar-width: none !important;
+        }
+        wa-dialog::part(body)::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .body, [part="body"], dialog {
+          scrollbar-width: none !important;
+        }
+        .body::-webkit-scrollbar,
+        [part="body"]::-webkit-scrollbar,
+        dialog::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+      msn-weather-details-card $: |
+        ha-card {
+          padding: 6px 4px !important;
+          border-radius: 0 !important;
+          border: none !important;
+          box-shadow: none !important;
+        }
+        .head {
+          font-size: 18px !important;
+        }
+        .grid {
+          gap: 10px !important;
+        }
+        .tile {
+          height: 220px !important;
+        }
+        .tile .t {
+          font-size: 16px !important;
+        }
+        .tile .hl {
+          font-size: 16px !important;
+        }
+        .tile .sm {
+          font-size: 13.5px !important;
+          line-height: 1.28 !important;
+        }
+        .lbl {
+          font-size: 14px !important;
+        }
+  content:
+    type: custom:msn-weather-details-card
+    entity: weather.msn_weather
+    title: " "
+
+- popup_card_id: neon_weather_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: Current Weather
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 0 15px 15px 15px;
+          box-shadow: 0px 0px 2px 1px var(--accent-color);
+          backdrop-filter: blur(9.6px) brightness(0.3) !important;
+          -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+          --ha-card-border-width: 0px;
+        }
+    cards:
+      - type: custom:weather-neon-card-webgl
+        entity: weather.msn_weather
+        forecast_type: daily
+        forecast_count: 5
+        alert_entity: sensor.nws_alerts_alerts
+        name: Madisonville
+        show_clock: true
+        clock_seconds: false
+        orbitron: true
+        reactive_bg: false
+        fx_glitch_nuit_dehors: false
+        fx_lune_rouge_toujours: false
+        fx_lune_etoile_toujours: false
+        fx_aurore_toujours: true
+        fx_feu_toujours: false
+        fx_feu_dates: 07-04, 12-31
+        fx_avril_toujours: false
+        show_pressure: true
+        condition_label: true
+        show_humidity: true
+        show_wind: true
+        show_atmo: true
+        fx_pluie_toujours: false
+        fx_aurore_opacite: 0.45
+        fx_noel_toujours: false
+        air_entity: sensor.aqi_today
+        air_entity_next: sensor.aqi_d_1
+        pollen_entity: sensor.pollen_today
+        pollen_entity_next: sensor.pollen_d_1
+        clock_format: 12h
+        clock_size: 48
+        neon_fx: true
+        tap_action:
+          action: none
+      - type: custom:neon-climate-card-webgl
+        entity: climate.kitchen_minisplit
+        humidity_entity: sensor.kitchen_humidity_2
+        power_entity: sensor.air_conditioner_34f607_air_conditioner_power_usage
+        name: Kitchen Mini Split
+        extra_climates:
+          - entity: climate.den
+            name: Den Thermostat
+            humidity_entity: sensor.den_humidity
+
+- popup_card_id: weather_swipe_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: custom:swipe-card
+    parameters:
+      effect: cube
+      shadow: true
+      shadowOffset: 20
+      shadowScale: 0.94
+      slideShadows: true
+      pagination:
+        type: bullets
+      navigation: null
+      keyboard:
+        enabled: true
+        onlyInViewport: true
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: custom:stack-in-card
+            uix:
+              style: |
+                ha-card {
+                  border-radius: 12px;
+                  box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                  background: rgba(15, 10, 10, 0.84);
+                  --state-icon-color: var(--accent-color);
+                  backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  height: 78vh;
+                }
+            mode: vertical
+            cards:
+              - type: vertical-stack
+                cards:
+                  - type: custom:clock-weather-card
+                    entity: weather.msn_weather
+                    sun_entity: sun.sun
+                    tap_action:
+                      action: none
+                    sections:
+                      forecast_strip:
+                        hide: true
+                      forecast_list:
+                        count: 8
+                      header:
+                        rows:
+                          - segments:
+                              - type: icon
+                                icon: mdi:thermometer
+                              - type: entity
+                                entity_id: sensor.outside_recent_temperature
+                              - type: icon
+                                icon: mdi:water-percent
+                              - type: entity
+                                entity_id: sensor.outside_humidity_at_home
+                              - type: spacer
+                              - type: weather
+                          - font_size: 4rem
+                            alignment: center
+                            segments:
+                              - type: time
+                                time_pattern: "h:mm a"
+                          - alignment: center
+                            segments:
+                              - type: icon
+                                icon: mdi:calendar
+                              - type: date
+                  - type: custom:button-card
+                    color_type: blank-card
+                    styles:
+                      card:
+                        - height: 40px
+                  - show_current: true
+                    show_forecast: true
+                    type: weather-forecast
+                    entity: weather.msn_weather
+                    forecast_type: hourly
+                    forecast_slots: 6
+                  - type: custom:button-card
+                    color_type: blank-card
+                    styles:
+                      card:
+                        - height: 8px
+                  - show_current: false
+                    show_forecast: true
+                    type: weather-forecast
+                    entity: weather.msn_weather
+                    forecast_type: daily
+                    forecast_slots: 5
+                    name: 5 Day Forecast
+                  - type: custom:button-card
+                    color_type: blank-card
+                    styles:
+                      card:
+                        - height: 2px
+      - type: vertical-stack
+        cards:
+          - type: custom:stack-in-card
+            uix:
+              style: |
+                ha-card {
+                  border-radius: 12px;
+                  box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                  background: rgba(15, 10, 10, 0.84);
+                  --state-icon-color: var(--accent-color);
+                  backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  height: 78vh;
+                }
+            mode: vertical
+            cards:
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 200px
+              - type: custom:fluid-level-background-card
+                card:
+                  type: vertical-stack
+                  cards:
+                    - type: custom:button-card
+                      color_type: blank-card
+                      styles:
+                        card:
+                          - height: 100px
+                    - type: custom:mushroom-title-card
+                      title: 24 Hour Rain Totals
+                      alignment: center
+                      title_tap_action:
+                        action: none
+                    - type: custom:button-card
+                      color_type: blank-card
+                      styles:
+                        card:
+                          - height: 330px
+                    - type: custom:bignumber-card
+                      entity: sensor.home_precipitation_last_24_hours_safe
+                entity: sensor.office_humidity_2
+                fill_entity: input_boolean.auto_tablet
+                level_color:
+                  - 24
+                  - 13
+                  - 229
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 30px
+      - type: vertical-stack
+        cards:
+          - type: custom:stack-in-card
+            uix:
+              style: |
+                ha-card {
+                  border-radius: 12px;
+                  box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                  background: rgba(15, 10, 10, 0.84);
+                  --state-icon-color: var(--accent-color);
+                  backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  height: 78vh;
+                }
+            mode: vertical
+            cards:
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 150px
+              - type: custom:mushroom-title-card
+                title: Northern Aurora
+                alignment: center
+                title_tap_action:
+                  action: none
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 20px
+              - type: picture-entity
+                image: >-
+                  https://services.swpc.noaa.gov/images/animations/ovation/north/latest.jpg
+                entity: sun.sun
+                show_state: false
+                show_name: false
+                camera_view: auto
+                aspect_ratio: 16x16
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 50px
+
+- popup_card_id: weather_detail_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  content:
+    type: vertical-stack
+    cards:
+      - type: custom:stack-in-card
+        uix:
+          style: |
+            ha-card {
+              border-radius: 12px;
+              box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+              background: rgba(0, 0, 0, 0.8);
+              backdrop-filter: blur(9.6px) brightness(0.3) !important;
+              -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+              --state-icon-color: var(--accent-color);
+              height: 78vh;
+            }
+            :host {
+              --state-icon-color: var(--accent-color);
+            }
+        mode: vertical
+        cards:
+          - type: custom:clock-weather-card
+            uix:
+              style: |
+                ha-card {
+                  box-shadow: 0px 0px 0px 0px rgba(0, 0, 0, 0);
+                  background: rgba(0, 0, 0, 0);
+                  margin: 0px !important;
+                  padding: 16px 0px 0px 0px !important;
+                  box-shadow: 0px;
+                  overflow: hidden;
+                  height: 148px !important;
+                }
+            entity: weather.msn_weather
+            sun_entity: sun.sun
+            sections:
+              forecast_strip:
+                hide: true
+              forecast_list:
+                hide: true
+              header:
+                rows:
+                  - segments:
+                      - type: icon
+                        icon: mdi:thermometer
+                      - type: entity
+                        entity_id: sensor.outside_recent_temperature
+                      - type: icon
+                        icon: mdi:water-percent
+                      - type: entity
+                        entity_id: sensor.outside_humidity_at_home
+                      - type: spacer
+                      - type: weather
+                  - font_size: 4rem
+                    alignment: center
+                    segments:
+                      - type: time
+                        time_pattern: "h:mm a"
+                  - alignment: center
+                    segments:
+                      - type: icon
+                        icon: mdi:calendar
+                      - type: date
+          - type: custom:msn-weather-hourly-card
+            entity: weather.msn_weather
+            title: " "
+          - type: picture
+            uix:
+              style: |
+                ha-card {
+                  margin: 0px !important;
+                  padding: 0px !important;
+                  box-shadow: 0px;
+                  overflow: hidden;
+                  height: 247px !important;
+                }
+            image: >-
+              https://s.w-x.co/staticmaps/wu/wu/wxtype1200_cur/usmsy/animate.png
+            tap_action:
+              action: none
+            hold_action:
+              action: more-info
+          - type: custom:msn-weather-map-card
+            entity: image.msn_weather_map_temperature
+            zoom: 11
+            show_legend: true
+            show_zoom: true
+            fit: contain
+
+- popup_card_id: weatherstar_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  content:
+    type: iframe
+    url: >-
+      https://preview.weatherstar.netbymatt.com/?hazards=true&current-weather=true&latest-observations=true&hourly=true&hourly-graph=true&travel=false&regional-forecast=true&local-forecast=true&extended-forecast=true&almanac=true&spc-outlook=true&radar=true&kiosk=true&stickyKiosk=false&customTextEnable=false&speed=1.00&viewMode=portrait-enhanced&units=us&wide=false&scanLines=false&latLonQuery=70447%2C+Madisonville%2C+LA%2C+USA&latLon=%7B%22lat%22%3A30.4316%2C%22lon%22%3A-90.1799%7D
+    hide_background: false
+    aspect_ratio: 198%
+    uix:
+      style: |
+        ha-card {
+          height: 68vh;
+          border-radius: 12px;
+          overflow: hidden;
+          box-shadow: 0px 0px 6px 1px var(--accent-color-lighter);
+          background: #000000;
+        }
+
+- popup_card_id: radar_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: vertical-stack
+    cards:
+      - type: custom:stack-in-card
+        uix:
+          style: |
+            ha-card {
+              border-radius: 12px;
+              box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+              background: rgba(15, 10, 10, 0.84);
+              --state-icon-color: var(--accent-color);
+              backdrop-filter: blur(9.6px) brightness(0.3) !important;
+              -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+              height: 78vh;
+            }
+        mode: vertical
+        cards:
+          - type: picture-entity
+            image: >-
+              https://cdn.star.nesdis.noaa.gov/GOES16/ABI/SECTOR/smv/13/GOES16-SMV-13-600x600.gif
+            entity: sun.sun
+            aspect_ratio: 130%
+            show_state: false
+            show_name: false
+            camera_view: auto
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: interactive_radar_popup
+            hold_action:
+              action: none
+          - type: picture
+            image: >-
+              https://radar.weather.gov/ridge/standard/KHDC_loop.gif
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: interactive_radar_popup
+          - type: picture
+            image: >-
+              https://s.w-x.co/staticmaps/wu/wu/wxtype1200_cur/usmsy/animate.png
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: interactive_radar_popup
+          - type: custom:button-card
+            color_type: blank-card
+            styles:
+              card:
+                - height: 60px
+
+- popup_card_id: interactive_radar_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: vertical-stack
+    cards:
+      - type: custom:stack-in-card
+        uix:
+          style: |
+            ha-card {
+              border-radius: 12px;
+              box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+              background: rgba(15, 10, 10, 0.84);
+              --state-icon-color: var(--accent-color);
+              backdrop-filter: blur(9.6px) brightness(0.3) !important;
+              -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+              height: 845px;
+            }
+            @media (max-height: 860px) {
+              ha-card {
+                height: 740px !important;
+              }
+            }
+        mode: vertical
+        cards:
+          - type: custom:button-card
+            color_type: blank-card
+            styles:
+              card:
+                - height: 5px
+          - type: custom:mushroom-title-card
+            title: Interactive
+            alignment: center
+            title_tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: radar_popup
+          - type: iframe
+            url: https://embed.windy.com/embed2.html
+            aspect_ratio: 152%
+          - type: button
+            entity: sun.sun
+            icon: mdi:arrow-down-bold-box-outline
+            icon_height: 60px
+            show_name: false
+            show_icon: true
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: radar_popup
+            hold_action:
+              action: none
+            alignment: center
+          - type: custom:button-card
+            color_type: blank-card
+            styles:
+              card:
+                - height: 10px
+
+- popup_card_id: rainviewer_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  content:
+    type: vertical-stack
+    cards:
+      - type: custom:weather-radar-card
+        show_range: true
+        show_recenter: true
+        zoom_level: 7
+        markers:
+          - entity: person.darren
+            icon: entity_picture
+            track: entity
+        data_source: RainViewer
+        center_latitude: 30.7749
+        center_longitude: -89.7693
+        grid_options:
+          columns: full
+          rows: 14
+
+- popup_card_id: weather_chart_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 16px 12px 14px 12px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 16% 5%, rgba(0, 229, 255, 0.22), transparent 48%),
+            radial-gradient(circle at 86% 90%, rgba(168, 85, 247, 0.16), rgba(5, 9, 20, 0.98) 65%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.56) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.26), inset 0 0 32px rgba(56, 189, 248, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. WEATHER CHART HEADER + 3 LIVE METEO PILLS ──
+      - type: custom:button-card
+        entity: weather.msn_weather
+        triggers_update:
+          - weather.msn_weather
+          - sensor.msn_weather_temperature
+          - sensor.msn_weather_pressure
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 0 13px 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const w = entity?.attributes || {};
+              const cond = (w.condition_text || entity?.state || 'CLEAR').toUpperCase();
+              const fl = Number.isFinite(parseFloat(w.apparent_temperature)) ? Math.round(parseFloat(w.apparent_temperature)) : null;
+              const condTxt = fl !== null ? `${cond} · FL ${fl}°` : cond;
+
+              const pRaw = parseFloat(states['sensor.msn_weather_pressure']?.state);
+              const pTrend = (states['sensor.msn_weather_pressure']?.attributes?.trend || '').toLowerCase();
+              const arrow = pTrend.includes('increas') ? '↗' : (pTrend.includes('decreas') ? '↘' : '→');
+              const pTxt = Number.isFinite(pRaw) ? `${pRaw.toFixed(2)} inHg ${arrow}` : '-- inHg';
+
+              const aqi = Number.isFinite(parseFloat(w.aqi)) ? Math.round(parseFloat(w.aqi)) : null;
+              const aqiCol = aqi === null ? '#94a3b8' : (aqi <= 50 ? '#39ff14' : (aqi <= 100 ? '#ffd60a' : '#ff3b5c'));
+              const aqiTxt = aqi !== null ? `AQI ${aqi}` : 'FORECA';
+
+              const pill = (col, txt) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:${col}1a; border:1.5px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.4px; color:${col}; white-space:nowrap; box-shadow:0 0 9px ${col}20;">
+                  <span style="width:5px; height:5px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 5px;"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:weather-lightning-rainy" style="--mdc-icon-size:22px; color:#00e5ff; filter:drop-shadow(0 0 8px #00e5ff);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15.5px; font-weight:800; letter-spacing:1.5px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.68); white-space:nowrap;">
+                      WEATHER CHART &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:nowrap; width:100%;">
+                    ${pill('#00e5ff', condTxt)}
+                    ${pill('#c084fc', pTxt)}
+                    ${pill(aqiCol, aqiTxt)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. INTERACTIVE NEON-FRAMED WEATHER FORECAST CHART ──
+      - type: custom:weather-forecast-card
+        show_current: true
+        show_forecast: true
+        default_forecast: daily
+        tap_action:
+          action: more-info
+        entity: weather.msn_weather
+        temperature_entity: sensor.msn_weather_temperature
+        show_condition_effects: true
+        icons_path: /local/weather_icons/animated/
+        forecast:
+          mode: chart
+          show_sun_times: true
+          default_chart_attribute: temperature_and_precipitation
+          extra_attribute: precipitation_probability
+          scroll_to_selected: false
+          use_color_thresholds: true
+          show_attribute_selector: true
+          temperature_precision: 0
+        forecast_action:
+          tap_action:
+            action: toggle-forecast
+          hold_action:
+            action: select-forecast-attribute
+        current:
+          secondary_info_attribute: humidity
+        uix:
+          style: |
+            ha-card {
+              border-radius: 18px !important;
+              background: linear-gradient(160deg, rgba(8, 22, 42, 0.90), rgba(5, 9, 22, 0.96)) !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.44) !important;
+              box-shadow: 0 0 18px rgba(0, 229, 255, 0.16), inset 0 0 24px rgba(168, 85, 247, 0.08) !important;
+              --primary-color: #00e5ff !important;
+              --accent-color: #00e5ff !important;
+              --primary-text-color: #f0f9ff !important;
+              --secondary-text-color: #94a3b8 !important;
+              padding: 12px 10px 10px 10px !important;
+            }
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 12px
+
+      # ── 3. LIVE ATMOSPHERIC TELEMETRY MATRIX (4 × 2 = 8 TILES) ──
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: sensor.msn_weather_dew_point
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const dp = parseFloat(entity?.state);
+                  const val = Number.isFinite(dp) ? `${Math.round(dp)}°F` : '--';
+                  const col = !Number.isFinite(dp) ? '#94a3b8' : (dp < 55 ? '#00e5ff' : (dp < 65 ? '#39ff14' : (dp < 72 ? '#ff9f1c' : '#ff3b5c')));
+                  const tag = !Number.isFinite(dp) ? 'DEW PT' : (dp < 55 ? 'CRISP' : (dp < 65 ? 'COMFY' : (dp < 72 ? 'HUMID' : 'MUGGY')));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:water-thermometer" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${val}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col};">DEW · ${tag}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_wind_speed
+            triggers_update:
+              - sensor.msn_weather_wind_speed
+              - weather.msn_weather
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const w = states['weather.msn_weather']?.attributes || {};
+                  const spd = Math.round(parseFloat(entity?.state) || parseFloat(w.wind_speed) || 0);
+                  const gst = Math.round(parseFloat(w.wind_gust_speed) || 0);
+                  const brg = parseFloat(w.wind_bearing);
+                  const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+                  const dir = Number.isFinite(brg) ? dirs[Math.round(brg / 45) % 8] : '';
+                  const col = spd >= 20 ? '#ff3b5c' : (spd >= 12 ? '#ff9f1c' : '#38bdf8');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:weather-windy" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff; white-space:nowrap;">${spd} mph</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${dir ? dir + ' · ' : ''}G${gst}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_uv_index
+            triggers_update:
+              - sensor.msn_weather_uv_index
+              - weather.msn_weather
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const uv = Math.round(parseFloat(entity?.state) || 0);
+                  const vis = parseFloat(states['weather.msn_weather']?.attributes?.visibility);
+                  const visTxt = Number.isFinite(vis) ? `${vis.toFixed(1)} mi` : 'UV IDX';
+                  const col = uv >= 8 ? '#ff3b5c' : (uv >= 6 ? '#ff9f1c' : (uv >= 3 ? '#ffd60a' : '#39ff14'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:white-balance-sunny" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">UV ${uv}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">VIS ${visTxt}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_humidity
+            triggers_update:
+              - sensor.msn_weather_humidity
+              - weather.msn_weather
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const hum = Math.round(parseFloat(entity?.state) || 0);
+                  const cld = Math.round(parseFloat(states['weather.msn_weather']?.attributes?.cloud_coverage) || 0);
+                  const col = '#c084fc';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:cloud-percent-outline" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${hum}%</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">CLD ${cld}%</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_apparent_temperature
+            triggers_update:
+              - sensor.msn_weather_apparent_temperature
+              - sensor.msn_weather_temperature
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const fl = parseFloat(entity?.state);
+                  const act = parseFloat(states['sensor.msn_weather_temperature']?.state);
+                  const val = Number.isFinite(fl) ? `${Math.round(fl)}°F` : '--';
+                  const diff = Number.isFinite(fl) && Number.isFinite(act) ? Math.round(fl - act) : 0;
+                  const col = !Number.isFinite(fl) ? '#94a3b8' : (fl <= 45 ? '#38bdf8' : (fl >= 88 ? '#ff3b5c' : (fl >= 78 ? '#ff9f1c' : '#39ff14')));
+                  const tag = diff <= -2 ? 'CHILL' : (diff >= 2 ? 'HEAT IDX' : 'FEELS');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:thermometer-lines" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${val}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${tag}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.home_precipitation_last_24_hours
+            triggers_update:
+              - sensor.home_precipitation_last_24_hours
+              - sensor.msn_weather_climate_avg_precipitation
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const rain = parseFloat(entity?.state);
+                  const val = Number.isFinite(rain) ? `${rain.toFixed(2)}"` : '0.00"';
+                  const col = (Number.isFinite(rain) && rain > 0) ? '#00e5ff' : '#38bdf8';
+                  const avg = parseFloat(states['sensor.msn_weather_climate_avg_precipitation']?.state);
+                  const sub = Number.isFinite(avg) ? `AVG ${avg.toFixed(2)}"` : '24H RAIN';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:weather-rainy" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${val}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_pressure
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const p = parseFloat(entity?.state);
+                  const val = Number.isFinite(p) ? p.toFixed(2) : '--';
+                  const tr = (entity?.attributes?.trend || '').toLowerCase();
+                  const sub = tr.includes('increas') ? 'RISING ↗' : (tr.includes('decreas') ? 'FALLING ↘' : 'STEADY →');
+                  const col = tr.includes('decreas') ? '#ff9f1c' : '#a78bfa';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:gauge" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${val}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sun.sun
+            triggers_update:
+              - sun.sun
+              - sensor.msn_weather_daylight
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const up = entity?.state === 'above_horizon';
+                  const iso = up ? entity?.attributes?.next_setting : entity?.attributes?.next_rising;
+                  const dt = iso ? new Date(iso) : null;
+                  const tStr = dt && !isNaN(dt.getTime())
+                    ? dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(' AM', 'a').replace(' PM', 'p')
+                    : '--';
+                  const dayM = Math.round(parseFloat(states['sensor.msn_weather_daylight']?.state) || 0);
+                  const dayTxt = dayM > 0 ? `${Math.floor(dayM / 60)}h ${dayM % 60}m` : (up ? 'SUNSET' : 'SUNRISE');
+                  const col = '#ffd60a';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${up ? 'mdi:weather-sunset-down' : 'mdi:weather-sunset-up'}" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:13.5px; font-weight:900; color:#f0f9ff; white-space:nowrap;">${tStr}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${dayTxt}</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 4. LIVE FORECAST BRIEFING & CHART SHORTCUTS ──
+      - type: custom:button-card
+        entity: sensor.msn_weather_temperature
+        triggers_update:
+          - sensor.msn_weather_temperature
+          - sensor.msn_weather_pressure
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"b"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            b:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          b: |
+            [[[
+              const tAttr = entity?.attributes || {};
+              const pAttr = states['sensor.msn_weather_pressure']?.attributes || {};
+              const head = (tAttr.headline || 'OUTLOOK').toUpperCase();
+              const pHead = (pAttr.headline || '').toUpperCase();
+              const details = tAttr.details || tAttr.summary || 'Tap chart to toggle Daily / Hourly forecast.';
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:14px 15px; border-radius:16px; background:linear-gradient(145deg, rgba(10,22,40,0.90), rgba(7,11,24,0.96)); border:1.5px solid rgba(0,229,255,0.34); display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:7px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; flex:0 0 19px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:chart-timeline-variant-shimmer" style="--mdc-icon-size:19px; color:#00e5ff;"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.8px; color:#7dd3fc;">OUTLOOK · ${head}</span>
+                    </div>
+                    ${pHead ? `<span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#c084fc; white-space:nowrap;">BARO ${pHead}</span>` : ''}
+                  </div>
+                  <div style="font-size:13px; line-height:1.48; font-weight:500; color:#e2e8f0; white-space:normal;">
+                    ${details}
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; padding-top:7px; border-top:1px solid rgba(0,229,255,0.16); font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; letter-spacing:0.5px; color:#64748b;">
+                    <span>TAP CHART: DAILY &#8644; HOURLY</span>
+                    <span>HOLD: SWITCH METRIC</span>
+                  </div>
+                </div>`;
+            ]]]
