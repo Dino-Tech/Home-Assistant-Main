@@ -1,6 +1,6 @@
 <div align="center">
   <a name="readme-top">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/header_ha_neon.png" alt="Dino Tech Smart Home — Home Assistant & Lovelace UI/UX" width="100%">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/header_ha_neon.png?v=2" alt="Dino Tech Smart Home — Home Assistant & Lovelace UI/UX" width="100%">
   </a>
   <br><br>
 
@@ -14,7 +14,7 @@
 <!-- Interactive 3D Coverflow Swiper CTA Button -->
 <p align="center">
   <a href="https://dino-tech.github.io/Home-Assistant-Main/">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg" width="560" alt="Launch Interactive 3D Mobile UI Swiper (24 Screens)" />
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg?v=2" width="560" alt="Launch Interactive 3D Mobile UI Swiper (24 Screens)" />
   </a>
 </p>
 
@@ -72,17 +72,17 @@
   <p>
     <a href="https://github.com/Dino-Tech/Home-Assistant-Main"><img src="https://img.shields.io/badge/%E2%9A%A1_CODE-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00f0ff" alt="Code"/></a>
     <a href="docs/AI_WORKFLOW.md"><img src="https://img.shields.io/badge/%F0%9F%A4%96_AI_WORKFLOW-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00ffaa" alt="AI Workflow"/></a>
-    <a href="#devices"><img src="https://img.shields.io/badge/%F0%9F%8E%A5_DEVICES_%26_NVR-0a0d24?style=for-the-badge&color=0a0d24&labelColor=a855f7" alt="Devices"/></a>
-    <a href="#stats"><img src="https://img.shields.io/badge/%F0%9F%93%8A_LIVE_STATS-0a0d24?style=for-the-badge&color=0a0d24&labelColor=d946ef" alt="Stats"/></a>
+    <a href="#devices"><img src="https://img.shields.io/badge/%F0%9F%8E%A5_DEVICES_%26_NVR-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00e5ff" alt="Devices"/></a>
+    <a href="#stats"><img src="https://img.shields.io/badge/%F0%9F%93%8A_LIVE_STATS-0a0d24?style=for-the-badge&color=0a0d24&labelColor=39ff14" alt="Stats"/></a>
     <a href="#mobile"><img src="https://img.shields.io/badge/%F0%9F%93%B1_MOBILE_UI-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00f0ff" alt="Mobile Screens"/></a>
-    <a href="#tablet"><img src="https://img.shields.io/badge/%F0%9F%96%A5%EF%B8%8F_TABLET_KIOSK-0a0d24?style=for-the-badge&color=0a0d24&labelColor=a855f7" alt="Tablet Screens"/></a>
+    <a href="#tablet"><img src="https://img.shields.io/badge/%F0%9F%96%A5%EF%B8%8F_TABLET_KIOSK-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00ff88" alt="Tablet Screens"/></a>
     <a href="https://github.com/Dino-Tech/Home-Assistant-Main/wiki#lovelace-tips--tricks-wiki"><img src="https://img.shields.io/badge/%F0%9F%92%A1_TIPS_%26_TRICKS-0a0d24?style=for-the-badge&color=0a0d24&labelColor=00ffaa" alt="Tips & Tricks"/></a>
     <a href="https://www.youtube.com/channel/UCrSoN-g4sH1ADQq3A9f-Gzw?view_as=subscriber"><img src="https://img.shields.io/badge/%E2%96%B6%EF%B8%8F_YOUTUBE-0a0d24?style=for-the-badge&color=0a0d24&labelColor=ff0055" alt="YouTube"/></a>
   </p>
 
   <!-- WebGL 4-Gauge Live System Telemetry HUD Banner -->
   <a href="#stats">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/telemetry_hud_neon.svg" alt="Dino Tech Smart Home — Live System Telemetry HUD" width="100%">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/telemetry_hud_neon.svg?v=2" alt="Dino Tech Smart Home — Live System Telemetry HUD" width="100%">
   </a>
   <br>
   <sub>Inspired by the WebGL neon plasma aesthetic of <a href="https://github.com/cerealkiller57540/neon-dual-gauge-card">neon-dual-gauge-card</a> & community documentation by <a href="https://github.com/CCOSTAN/Home-AssistantConfig/blob/master/README.md">CCOSTAN</a></sub>
@@ -305,7 +305,7 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 <!-- Interactive 3D Coverflow Swiper CTA Button -->
 <p align="center">
   <a href="https://dino-tech.github.io/Home-Assistant-Main/">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg" width="560" alt="Launch Interactive 3D Mobile UI Swiper (24 Screens)" />
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg?v=2" width="560" alt="Launch Interactive 3D Mobile UI Swiper (24 Screens)" />
   </a>
 </p>
 
