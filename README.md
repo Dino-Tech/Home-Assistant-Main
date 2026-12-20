@@ -222,7 +222,7 @@ The home network is built around an enterprise **Ubiquiti UniFi** core with dedi
 | --- | --- | :---: | --- |
 | **Core Router / Gateway &amp; NVR** | **Ubiquiti UniFi Dream Machine Pro (UDM Pro)** + **4TB WD Purple HDD (`WD44PURZ`)** | 1 | Core routing, IDS/IPS, VLAN segmentation, **UniFi Protect NVR** (WD 4TB Purple CMR SATA 6 Gb/s 128 MB Cache 3.5"), and live HA WAN/CPU/PHY telemetry (`unifi` / `unifiprotect`) |
 | **Wi-Fi 6 / Wi-Fi 7 APs** | **Ubiquiti UniFi U6-LR** (Long-Range Wi-Fi 6)<br>**Ubiquiti UniFi U7 Lite** (Wi-Fi 7) | 2<br>1 | High-density whole-home & outdoor multi-SSID mesh coverage across 125+ connected clients |
-| **Core & PoE Switching** | **Netgear 16-Port Unmanaged Gigabit Switch**<br>**Netgear 8-Port PoE Switch** | 1<br>1 | Wired Gigabit backhaul + PoE distribution for cameras, access points, and coordinators |
+| **Core &amp; PoE+ Switching** | **Ubiquiti UniFi US 48 PoE 500W** (48-Port Managed PoE+)<br>**Legacy Unmanaged Edge Switches** *(consolidating onto US 48)* | 1<br>— | Managed 48-port Gigabit backhaul &amp; **500W PoE+ budget** with per-port VLAN tagging, STP, and PoE control for APs, cameras, and coordinators |
 | **DNS Security** | **NextDNS (`nextdns`)** | Cloud/DoH | 5.5M+ queries tracked in HA with real-time cryptojacking, DGA, homograph, and typosquatting protection |
 | **UPS Battery Backups** | **APC Back-UPS XS 1500M** (1500VA)<br>**APC Back-UPS 850** (850VA)<br>**APC Back-UPS Connect** | 1<br>2<br>1 | Rack/server & network battery backup monitored via **NUT (Network UPS Tools)** (`nut`) with automated outage alerts |
 
