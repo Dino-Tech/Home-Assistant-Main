@@ -68,7 +68,7 @@
 
   <a href="https://www.buymeacoffee.com/9lTxIVgZ3" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/black_img.png" alt="Buy Me A Coffee" style="height: auto !important;width: auto !important;"></a>
 
-  <h2>Currently operating <a href="https://home-assistant.io">Home Assistant</a> version 2026.12.1<br>
+  <h2>Currently operating <a href="https://home-assistant.io">Home Assistant</a> version 2026.12.3<br>
   Running on a <a href="https://amzn.to/3F3oci0">Beelink Mini PC (N100, 16GB RAM)</a></h2>
 </div>
 
@@ -133,7 +133,7 @@ All 11 security cameras run **100% locally** with no cloud dependencies, paired 
 | 1 | [Google Nest Doorbell](https://www.home-assistant.io/integrations/nest/) | Google Nest SDM / WebRTC | Porch / Side Door |
 
 **Streaming, Recording & AI Vision Stack:**
-- **[go2rtc](https://github.com/AlexxIT/go2rtc) v1.10.0** — RTSP stream aggregation + low-latency WebRTC relay
+- **[go2rtc](https://github.com/AlexxIT/go2rtc) v1.11.0** — RTSP stream aggregation + low-latency WebRTC relay
 - **[WebRTC Camera](https://github.com/AlexxIT/WebRTC)** — Instant browser/kiosk streams in Lovelace & wall-mounted Nest displays
 - **[Reolink Integration](https://www.home-assistant.io/integrations/reolink/)** — Native local HA integration (91 entities + AI person/vehicle/pet detection)
 - **[Google Nest Integration](https://www.home-assistant.io/integrations/nest/)** — Nest Doorbell live stream, chime events, and unified front-door person detection
@@ -165,15 +165,15 @@ SmartThings has long been retired in favor of **direct local control** across Z-
 | Category | Hardware / Devices | Integration | Locations & Role |
 | --- | --- | --- | --- |
 | **Climate & HVAC** | [Google Nest Thermostat](https://amzn.to/2TVTw7v)<br>Mini-Split AC + **SMLIGHT SLWF-01Pro** | `nest`<br>`esphome` | **Den** (Central HVAC) & **Kitchen** (Mini-Split AC synced to Den cooling + HVAC condenser mister) |
-| **Smoke, CO & Heat** | 3 × [Google Nest Protect](https://amzn.to/2wKsJmm)<br>2 × First Alert **SMCO410** (Z-Wave)<br>1 × [First Alert **ZCOMBO**](https://amzn.to/2VZ9JLv) (Z-Wave)<br>1 × **Shelly Smoke** | `nest_protect`<br>`zwave_js`<br>`zwave_js`<br>`shelly` | **Kitchen, Hallway, Garage** (Smoke/CO/Heat/Pathlight)<br>**Bedroom, Office** (Z-Wave 800LR Smoke & CO)<br>**Laundry Room** (Z-Wave Smoke & CO)<br>**Guest Room** (Wi-Fi Smoke Detector) |
-| **Water Leak & Valve Protection** | **YoLink Motorized Main Water Valve** (`yolink` Cloud) + **9 × Leak Sensors** (7 × YoLink Local + 2 × RF/MQTT) | `yolocal`<br>`yolink`<br>`mqtt` | **Main Water Shutoff** + **Attic HVAC, Water Heater, Washer, Bathroom, Kitchen Sink, Master Vanities, Dishwasher, &amp; Ensuite Toilet** with dual-channel **Companion App + Telegram** alerts |
-| **Local Zigbee & Z-Wave Coordinators** | **SMLIGHT SLZB-06** (Network Zigbee)<br>**Zooz ZST39 LR** (800-Series Z-Wave LR)<br>**Hybrid YoLink Local (`yolocal`) + Cloud** | `zha`<br>`zwave_js`<br>`yolocal` / `yolink` | Coordinates Zigbee presence/motion/door sensors & smart plugs (`SONOFF`, `Third Reality`, `Aqara`), Z-Wave 800LR devices (`First Alert`, `Shelly Wave`, `Minoston`), and 14 local YoLink sensors/relays on `yolocal` (keeping Main Valve + 3 `LockV2` smart locks on YoLink Cloud) |
+| **Smoke, CO & Heat** | 3 × [Google Nest Protect](https://amzn.to/2wKsJmm)<br>3 × First Alert **SMCO410** (Z-Wave)<br>1 × [First Alert **ZCOMBO**](https://amzn.to/2VZ9JLv) (Z-Wave) | `nest_protect`<br>`zwave_js`<br>`zwave_js` | **Kitchen, Hallway, Garage** (Smoke/CO/Heat/Pathlight)<br>**Bedroom, Office, Guest Room** (Z-Wave 800LR Smoke & CO)<br>**Laundry Room** (Z-Wave Smoke & CO) |
+| **Water Leak & Valve Protection** | **YoLink Motorized Main Water Valve** (`yolink` Cloud) + **10 × Leak Sensors** (8 × YoLink Local + 2 × RF/MQTT) | `yolocal`<br>`yolink`<br>`mqtt` | **Main Water Shutoff** + **Attic HVAC, Water Heater, Washer, Guest Bath, Kitchen Sink, Master Vanities, Dishwasher, &amp; Ensuite Toilet** with dual-channel **Companion App + Telegram** alerts |
+| **Local Zigbee & Z-Wave Coordinators** | **SMLIGHT SLZB-06** (`ZeroStack v1.0.4`)<br>**Zooz ZST39 LR** (800-Series Z-Wave LR)<br>**Hybrid YoLink Local (`yolocal`) + Cloud** | `zha`<br>`zwave_js`<br>`yolocal` / `yolink` | Coordinates Zigbee presence/motion/door sensors & smart plugs (`SONOFF`, `Third Reality`, `Aqara`), Z-Wave 800LR devices (`First Alert`, `Shelly Wave`, `Minoston`), and 17 local YoLink sensors/relays/plugs on `yolocal` (keeping Main Valve + 3 `LockV2` smart locks on YoLink Cloud) |
 | **Shelly & ESPHome Local Control** | 20+ **Shelly Plus Wall Dimmers** & **1/1PM Mini Gen3** Relays, **Shelly H&T**, **BLU Gateways**, **Broadlink RM4 Pro** | `shelly`<br>`esphome`<br>`broadlink` | Whole-home lighting dimmers, exhaust fan humidity managers, garage door control, RF ceiling fans, and local **ESPHome** nodes |
 
 **Key Climate, Safety & Presence Workflows:**
 - **Dual-Zone Climate Sync & Custom WebGL UI:** Controlled via custom WebGL `neon-climate-card` popups with live fluid shaders. When the Den Nest Thermostat enters cooling mode, `[Climate] Kitchen Mini Split - Follow Den Cooling` automatically coordinates the Kitchen Mini-Split, while `[Control] HVAC Mister` and `[Timer] HVAC Fan Timer` optimize condenser efficiency and air circulation.
 - **Master Presence & Occupancy Engine:** Home/Away states (`Brain: House Mode Manager`, `[Presence] Master Presence Control`, `script.nest_set_home`, `script.nest_set_away`) combine mobile geofencing, Find My Device (`[FMD]`) high-frequency arrival/departure polling, and room-level **mmWave + PIR occupancy sensors** (`SONOFF SNZB-06P`, `Athom Presence Sensor`, `AtomS3 Motion`).
-- **Multi-Layer Fire, CO & Water Leak Defense:** All 7 smoke/CO detectors (Nest Protect, First Alert Z-Wave, and Shelly) feed unified emergency alert pipelines (`[Notify] NEST Fire, Smoke, CO, & Heat Detected II`), while YoLink LoRa leak sensors monitor the Attic HVAC pan, Water Heater, Washer, and bathrooms with instant critical alerts and automated main water valve control.
+- **Multi-Layer Fire, CO & Water Leak Defense:** All 7 smoke/CO detectors (3 × Nest Protect + 4 × First Alert Z-Wave) feed unified emergency alert pipelines (`[Notify] NEST Fire, Smoke, CO, & Heat Detected II`), while YoLink LoRa + RF leak sensors monitor the Attic HVAC pan, Water Heater, Washer, Kitchen, and bathrooms with instant critical alerts and automated main water valve shutoff.
 
 <details>
 <summary><strong>Related Automations & Scripts</strong></summary>
@@ -270,24 +270,126 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 <h1>Screenshots</h1>
 
 <h3 id="mobile">
-  Mobile Screens (Pixel 8 Pro / Pixel 10a)
+  :iphone: Mobile Neon HUD Showcase (Pixel 8 Pro / Pixel 10a)
   <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
 </h3>
 
-<details>
-<summary><strong>See Android Themes</strong></summary>
-<br>
-<a href="https://github.com/Dino-Tech/Home-Assistant-Main">Android Themes Link</a>
-</details>
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/main1.3.jpg" width="45%" alt="Mobile Main" />
-  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/menu1.1.2.jpg" width="45%" alt="Mobile Menu" />
+  <strong>24 Live Neon Cyberpunk Mobile Screens &amp; Modular HUD Popups</strong><br>
+  <sub>Built with custom <code>button-card</code> glassmorphism, UIX styling, live WebRTC camera feeds, and modular popup files under <code>lovelace/popups/</code>.</sub>
 </p>
 
-#### Themes (Click-to-change)
-These 12 themes are fully integrated with all popups and custom cards.
+<!-- 7-Phone 3D Neon Fanout Hero Banner (Links to Interactive 3D Coverflow Swiper) -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/hero_mobile_fanout.png" width="100%" alt="Dino Tech Mobile Neon Cyberpunk HUD — 7-Phone Showcase Banner" />
+  </a>
+</p>
 
+<!-- Interactive 3D Coverflow Swiper CTA Button -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg" width="560" alt="Launch Interactive 3D Mobile UI Swiper (24 Screens)" />
+  </a>
+</p>
+
+<!-- Live Auto-Playing Neon Carousel Preview inside README -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/mobile_carousel_preview.webp" width="92%" alt="Live Auto-Playing Mobile Neon HUD Carousel Preview" />
+  </a>
+  <br>
+  <sub><i>Auto-playing preview of 10 signature screens — click anywhere above to open the full 3D Touch-Swipe Coverflow Gallery &amp; Boot Splash Video.</i></sub>
+</p>
+
+<details open>
+<summary><strong>⚡ Core Home Views &amp; Neural Grid Boot Splash (5 Screens)</strong></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/01_splash_boot_hud.webp" width="240" alt="Boot Splash HUD"/></a><br><sub><b>Neural Grid Boot Splash</b></sub></td>
+    <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/03_home_day_hud.webp" width="240" alt="Home HUD Daytime"/></a><br><sub><b>Mobile Home HUD (Day)</b></sub></td>
+    <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/05_home_night_hud.webp" width="240" alt="Home HUD Night"/></a><br><sub><b>Mobile Home HUD (Night)</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/02_home_morning_hud.webp" width="240" alt="Home HUD Morning"/></a><br><sub><b>Home HUD (Morning + NWS)</b></sub></td>
+    <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/04_home_alert_hud.webp" width="240" alt="Home HUD Multi-Alert"/></a><br><sub><b>Home HUD (Multi-Alert State)</b></sub></td>
+    <td align="center" width="33%"><b><a href="https://dino-tech.github.io/Home-Assistant-Main/">▶ Open 3D Swiper &amp;<br>Watch Boot Splash Video →</a></b><br><sub>Touch swipe, category filters, fullscreen zoom &amp; YAML source links</sub></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><strong>🛡️ Security, Live Garage Camera, Smart Locks &amp; Leak Shield (3 Screens)</strong></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/13_garage_bay_hud.webp" width="240" alt="Garage Bay Command HUD"/><br><sub><b>Garage Bay Command (Live Cam)</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/14_perimeter_locks_hud.webp" width="240" alt="Perimeter Smart Locks HUD"/><br><sub><b>Perimeter Access &amp; YoLink Locks</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/15_main_water_hud.webp" width="240" alt="Main Water & Leak Shield HUD"/><br><sub><b>Main Water Valve &amp; 10-Sensor Shield</b></sub></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><strong>🏠 Rooms, Lighting Matrix, Climate &amp; Airflow HUDs (5 Screens)</strong></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/17_office_sleep_hud.webp" width="240" alt="Office & Sleep HUD"/><br><sub><b>Office &amp; Sleep Command</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/18_master_bedroom_hud.webp" width="240" alt="Master Bedroom Purple HUD"/><br><sub><b>Master Bedroom (Purple Edition)</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/16_active_lights_hud.webp" width="240" alt="Active Lights HUD"/><br><sub><b>Active Lights 2-Col Matrix</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/19_climate_hvac_hud.webp" width="240" alt="Dual-Zone Climate HUD"/><br><sub><b>Dual-Zone Nest &amp; Mini-Split</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/20_airflow_fans_hud.webp" width="240" alt="Airflow Command HUD"/><br><sub><b>Airflow &amp; Fan Cycle Timers</b></sub></td>
+    <td align="center" width="33%"></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><strong>🌦️ Weather, Wind Rose, Solar/Lunar, Air/Pollen, Tides &amp; NWS Alerts (7 Screens)</strong></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/08_weather_chart_hud.webp" width="240" alt="Weather Chart HUD"/><br><sub><b>7-Day Weather Chart &amp; Outlook</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/09_wind_rose_hud.webp" width="240" alt="Wind Rose HUD"/><br><sub><b>Wind Rose &amp; Gust Vectors</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/10_solar_lunar_hud.webp" width="240" alt="Solar & Lunar HUD"/><br><sub><b>Solar, Lunar &amp; Sunlight Arc</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/11_air_pollen_hud.webp" width="240" alt="Air Quality & Pollen HUD"/><br><sub><b>EPA/Google AQI &amp; Pollen Matrix</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/12_tides_hud.webp" width="240" alt="NOAA Tides HUD"/><br><sub><b>NOAA Tides &amp; Water Level</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/06_nws_alert_inline.webp" width="240" alt="NWS Alert Inline"/><br><sub><b>NWS Alert Inline Expansion</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/07_nws_alert_detail.webp" width="240" alt="NWS Alert Detail"/><br><sub><b>NWS Full Weather Bulletin</b></sub></td>
+    <td align="center" width="33%"></td>
+    <td align="center" width="33%"></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><strong>⚙️ System Command, UPS/FMD, Schedule &amp; Device Battery HUDs (4 Screens)</strong></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/24_system_misc_hud.webp" width="240" alt="System & Misc HUD"/><br><sub><b>System, UPS, Coffee &amp; FMD</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/21_schedule_month_hud.webp" width="240" alt="Schedule Calendar HUD"/><br><sub><b>5-Calendar Schedule Grid</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/22_pixel8pro_battery_hud.webp" width="240" alt="Pixel 8 Pro Battery HUD"/><br><sub><b>Pixel 8 Pro Battery Curve</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/23_pixel10a_battery_hud.webp" width="240" alt="Pixel 10a Battery HUD"/><br><sub><b>Pixel 10a Battery (Purple)</b></sub></td>
+    <td align="center" width="33%"></td>
+    <td align="center" width="33%"></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><strong>🎨 Legacy Mobile Themes Archive (Click-to-Change Themes)</strong></summary>
+<br>
 <p align="center">
 <img src="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/screenshots_tablet/menu_1.1.3.jpg" width="30%">
 <img src="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/screenshots_tablet/menu8.jpg" width="30%">
@@ -296,6 +398,7 @@ These 12 themes are fully integrated with all popups and custom cards.
 <img src="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/screenshots_tablet/menu_1.1.4.jpg" width="30%">
 <img src="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/screenshots_tablet/menu5.jpg" width="30%">
 </p>
+</details>
 
 <h3 id="tablet">
   Tablet Screens (Fully Kiosk Browser)
