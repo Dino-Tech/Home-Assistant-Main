@@ -42,7 +42,7 @@
 
   <p align="center">
     <strong>Designed for Smart Home Architecture & High-Contrast Lovelace UI/UX Inspiration.</strong><br>
-    Explore a production smart home powered by local WebRTC/Thingino NVR cameras, multi-agent AI vision & voice pipelines, and custom WebGL neon glassmorphism dashboards. All configurations, custom cards, and themes are open-source and free to use.
+    Explore a production smart home powered by local WebRTC &amp; UniFi Protect NVR cameras, multi-agent AI vision &amp; voice pipelines, and custom WebGL neon glassmorphism dashboards. All configurations, custom cards, and themes are open-source and free to use.
   </p>
 
   <!-- Quick-Jump Neon Pill Navigation Bar -->
@@ -122,7 +122,7 @@
   <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
 </h3>
 
-All 11 security cameras run **100% locally** with no cloud dependencies, paired with a **Google Nest Doorbell** at the porch/side entrance. The Wyze and WUUK cameras are flashed with [Thingino](https://github.com/themactep/thingino-firmware) open-source firmware for native RTSP streaming. Video is aggregated through [go2rtc](https://github.com/AlexxIT/go2rtc) and served to Home Assistant via [WebRTC](https://github.com/AlexxIT/WebRTC), with continuous/event recording handled by the [$15 Thingino NVR](https://github.com/themactep/thingino-firmware/wiki/Integration:-$15-NVR).
+All 11 security cameras run **100% locally** with no cloud dependencies, paired with a **Google Nest Doorbell** at the porch/side entrance. The Wyze and WUUK cameras are flashed with [Thingino](https://github.com/themactep/thingino-firmware) open-source firmware for native RTSP streaming. Video is aggregated through [go2rtc](https://github.com/AlexxIT/go2rtc) and served to Home Assistant via [WebRTC](https://github.com/AlexxIT/WebRTC), with 24/7 continuous &amp; event recording handled locally by **UniFi Protect** on the **UDM-Pro** using a **Western Digital 4TB WD Purple Surveillance HDD** (CMR, SATA 6 Gb/s, 128 MB Cache, 3.5" — `WD44PURZ`).
 
 | Qty | Camera | Firmware / Integration | Locations |
 | :---: | --- | --- | --- |
@@ -137,7 +137,7 @@ All 11 security cameras run **100% locally** with no cloud dependencies, paired 
 - **[WebRTC Camera](https://github.com/AlexxIT/WebRTC)** — Instant browser/kiosk streams in Lovelace & wall-mounted Nest displays
 - **[Reolink Integration](https://www.home-assistant.io/integrations/reolink/)** — Native local HA integration (91 entities + AI person/vehicle/pet detection)
 - **[Google Nest Integration](https://www.home-assistant.io/integrations/nest/)** — Nest Doorbell live stream, chime events, and unified front-door person detection
-- **[$15 Thingino NVR](https://github.com/themactep/thingino-firmware/wiki/Integration:-$15-NVR)** — Local network video recording with automated clip & snapshot retention cleanup
+- **UniFi Protect NVR (UDM-Pro + `WD44PURZ`)** — 24/7 local recording on a **Western Digital 4TB WD Purple Surveillance Internal Hard Drive** (CMR, SATA 6 Gb/s, 128 MB Cache, 3.5" — `WD44PURZ`) mounted in the UDM-Pro, with local third-party Reolink/Thingino camera adoption (while `go2rtc` handles direct low-latency RTSP/WebRTC to Home Assistant)
 - **3-Tier Fail-Open AI Video Triage (`script.analyze_motion_clip`)** — Records 10-second MP4 motion clips (`script.record_motion_clip`) across all 5 `camera_alert_*.yaml` automations using `Gemini 2.5 Flash` primary analysis -> `GPT-6 Luna` `.jpg` fallback -> fail-open `unverified` alert (including property-boundary Street vs. Driveway/Yard triage) so security alerts never silently drop
 - **Fire TV Picture-in-Picture Overlays (`nfandroidtv`)** — Live camera snapshots/alerts pushed directly to TV screens on motion
 - All local cameras isolated on a dedicated VLAN
@@ -197,7 +197,7 @@ The home network is built around an enterprise **Ubiquiti UniFi** core with dedi
 
 | Category | Hardware | Qty | Role & Telemetry |
 | --- | --- | :---: | --- |
-| **Core Router / Gateway** | **Ubiquiti UniFi Dream Machine Pro (UDM Pro)** | 1 | Core routing, IDS/IPS, VLAN segmentation, and live HA WAN/CPU/PHY telemetry (`unifi` / `unifiprotect`) |
+| **Core Router / Gateway &amp; NVR** | **Ubiquiti UniFi Dream Machine Pro (UDM Pro)** + **4TB WD Purple HDD (`WD44PURZ`)** | 1 | Core routing, IDS/IPS, VLAN segmentation, **UniFi Protect NVR** (WD 4TB Purple CMR SATA 6 Gb/s 128 MB Cache 3.5"), and live HA WAN/CPU/PHY telemetry (`unifi` / `unifiprotect`) |
 | **Wi-Fi 6 / Wi-Fi 7 APs** | **Ubiquiti UniFi U6-LR** (Long-Range Wi-Fi 6)<br>**Ubiquiti UniFi U7 Lite** (Wi-Fi 7) | 2<br>1 | High-density whole-home & outdoor multi-SSID mesh coverage across 125+ connected clients |
 | **Core & PoE Switching** | **Netgear 16-Port Unmanaged Gigabit Switch**<br>**Netgear 8-Port PoE Switch** | 1<br>1 | Wired Gigabit backhaul + PoE distribution for cameras, access points, and coordinators |
 | **DNS Security** | **NextDNS (`nextdns`)** | Cloud/DoH | 5.5M+ queries tracked in HA with real-time cryptojacking, DGA, homograph, and typosquatting protection |
