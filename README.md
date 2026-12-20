@@ -4,6 +4,29 @@
   </a>
   <br><br>
 
+<!-- 7-Phone 3D Neon Fanout Hero Banner (Links to Interactive 3D Coverflow Swiper) -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/hero_mobile_fanout.png" width="100%" alt="Dino Tech Mobile Neon Cyberpunk HUD — 7-Phone Showcase Banner" />
+  </a>
+</p>
+
+<!-- Interactive 3D Coverflow Swiper CTA Button -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg" width="560" alt="Launch Interactive 3D Mobile UI Swiper (24 Screens)" />
+  </a>
+</p>
+
+<!-- Live Auto-Playing Neon Carousel Preview inside README -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/mobile_carousel_preview.webp" width="92%" alt="Live Auto-Playing Mobile Neon HUD Carousel Preview" />
+  </a>
+  <br>
+  <sub><i>Auto-playing preview of 10 signature screens — click anywhere above to open the full 3D Touch-Swipe Coverflow Gallery &amp; Boot Splash Video.</i></sub>
+</p>
+
   <!-- Primary Telemetry & Repo Status Badges (Neon Cyberpunk Theme) -->
   <p>
     <a href="https://www.home-assistant.io">
@@ -279,27 +302,11 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
   <sub>Built with custom <code>button-card</code> glassmorphism, UIX styling, live WebRTC camera feeds, and modular popup files under <code>lovelace/popups/</code>.</sub>
 </p>
 
-<!-- 7-Phone 3D Neon Fanout Hero Banner (Links to Interactive 3D Coverflow Swiper) -->
-<p align="center">
-  <a href="https://dino-tech.github.io/Home-Assistant-Main/">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/hero_mobile_fanout.png" width="100%" alt="Dino Tech Mobile Neon Cyberpunk HUD — 7-Phone Showcase Banner" />
-  </a>
-</p>
-
 <!-- Interactive 3D Coverflow Swiper CTA Button -->
 <p align="center">
   <a href="https://dino-tech.github.io/Home-Assistant-Main/">
     <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg" width="560" alt="Launch Interactive 3D Mobile UI Swiper (24 Screens)" />
   </a>
-</p>
-
-<!-- Live Auto-Playing Neon Carousel Preview inside README -->
-<p align="center">
-  <a href="https://dino-tech.github.io/Home-Assistant-Main/">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/mobile_carousel_preview.webp" width="92%" alt="Live Auto-Playing Mobile Neon HUD Carousel Preview" />
-  </a>
-  <br>
-  <sub><i>Auto-playing preview of 10 signature screens — click anywhere above to open the full 3D Touch-Swipe Coverflow Gallery &amp; Boot Splash Video.</i></sub>
 </p>
 
 <details open>
