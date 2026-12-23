@@ -1,20 +1,20 @@
 <div align="center">
   <a name="readme-top">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/header_ha_neon.png?v=2" alt="Dino Tech Smart Home — Home Assistant & Lovelace UI/UX" width="100%">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/header_ha_neon.png?v=3" alt="Dino Tech Smart Home — Home Assistant & Lovelace UI/UX" width="100%">
   </a>
   <br><br>
 
 <!-- 7-Phone 3D Neon Fanout Hero Banner (Links to Interactive 3D Coverflow Swiper) -->
 <p align="center">
   <a href="https://dino-tech.github.io/Home-Assistant-Main/">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/hero_mobile_fanout.png" width="100%" alt="Dino Tech Mobile Neon Cyberpunk HUD — 7-Phone Showcase Banner" />
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/hero_mobile_fanout.png?v=2" width="100%" alt="Dino Tech Mobile Neon Cyberpunk HUD — 7-Phone Showcase Banner" />
   </a>
 </p>
 
 <!-- Interactive 3D Coverflow Swiper CTA Button -->
 <p align="center">
   <a href="https://dino-tech.github.io/Home-Assistant-Main/">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg?v=2" width="560" alt="Launch Interactive 3D Mobile UI Swiper (24 Screens)" />
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg?v=3" width="560" alt="Launch Interactive 3D Mobile UI Swiper (26 Screens)" />
   </a>
 </p>
 
@@ -298,14 +298,14 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 </h3>
 
 <p align="center">
-  <strong>24 Live Neon Cyberpunk Mobile Screens &amp; Modular HUD Popups</strong><br>
+  <strong>26 Live Neon Cyberpunk Mobile Screens &amp; Modular HUD Popups</strong><br>
   <sub>Built with custom <code>button-card</code> glassmorphism, UIX styling, live WebRTC camera feeds, and modular popup files under <code>lovelace/popups/</code>.</sub>
 </p>
 
 <!-- Interactive 3D Coverflow Swiper CTA Button -->
 <p align="center">
   <a href="https://dino-tech.github.io/Home-Assistant-Main/">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg?v=2" width="560" alt="Launch Interactive 3D Mobile UI Swiper (24 Screens)" />
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_mobile_showcase.svg?v=3" width="560" alt="Launch Interactive 3D Mobile UI Swiper (26 Screens)" />
   </a>
 </p>
 
@@ -316,7 +316,7 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
   <tr>
     <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/01_splash_boot_hud.webp" width="240" alt="Boot Splash HUD"/></a><br><sub><b>Neural Grid Boot Splash</b></sub></td>
     <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/03_home_day_hud.webp" width="240" alt="Home HUD Daytime"/></a><br><sub><b>Mobile Home HUD (Day)</b></sub></td>
-    <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/05_home_night_hud.webp" width="240" alt="Home HUD Night"/></a><br><sub><b>Mobile Home HUD (Night)</b></sub></td>
+    <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/05_home_night_hud.webp?v=2" width="240" alt="Home HUD Night & Rain"/></a><br><sub><b>Mobile Home HUD (Night &amp; Rain)</b></sub></td>
   </tr>
   <tr>
     <td align="center" width="33%"><a href="https://dino-tech.github.io/Home-Assistant-Main/"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/02_home_morning_hud.webp" width="240" alt="Home HUD Morning"/></a><br><sub><b>Home HUD (Morning + NWS)</b></sub></td>
@@ -360,8 +360,8 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 <br>
 <table>
   <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/08_weather_chart_hud.webp" width="240" alt="Weather Chart HUD"/><br><sub><b>7-Day Weather Chart &amp; Outlook</b></sub></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/09_wind_rose_hud.webp" width="240" alt="Wind Rose HUD"/><br><sub><b>Wind Rose &amp; Gust Vectors</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/08_weather_chart_hud.webp?v=2" width="240" alt="Weather Chart HUD"/><br><sub><b>7-Day Weather Chart &amp; Outlook</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/09_wind_rose_hud.webp?v=2" width="240" alt="Wind Rose HUD"/><br><sub><b>Wind Rose &amp; Gust Vectors</b></sub></td>
     <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/10_solar_lunar_hud.webp" width="240" alt="Solar & Lunar HUD"/><br><sub><b>Solar, Lunar &amp; Sunlight Arc</b></sub></td>
   </tr>
   <tr>
@@ -378,18 +378,18 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 </details>
 
 <details>
-<summary><strong>⚙️ System Command, UPS/FMD, Schedule &amp; Device Battery HUDs (4 Screens)</strong></summary>
+<summary><strong>⚙️ System Command, GPS Location, UPS/FMD, Schedule &amp; Device Battery HUDs (6 Screens)</strong></summary>
 <br>
 <table>
   <tr>
     <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/24_system_misc_hud.webp" width="240" alt="System & Misc HUD"/><br><sub><b>System, UPS, Coffee &amp; FMD</b></sub></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/21_schedule_month_hud.webp" width="240" alt="Schedule Calendar HUD"/><br><sub><b>5-Calendar Schedule Grid</b></sub></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/22_pixel8pro_battery_hud.webp" width="240" alt="Pixel 8 Pro Battery HUD"/><br><sub><b>Pixel 8 Pro Battery Curve</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/21_schedule_month_hud.webp?v=2" width="240" alt="Schedule Calendar HUD"/><br><sub><b>5-Calendar Schedule Agenda</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/25_darren_gps_hud.webp" width="240" alt="Darren GPS HUD"/><br><sub><b>Darren GPS Location HUD</b></sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/26_donna_gps_hud.webp" width="240" alt="Donna GPS HUD (Purple)"/><br><sub><b>Donna GPS Location (Purple)</b></sub></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/22_pixel8pro_battery_hud.webp" width="240" alt="Pixel 8 Pro Battery HUD"/><br><sub><b>Pixel 8 Pro Battery Curve</b></sub></td>
     <td align="center" width="33%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/23_pixel10a_battery_hud.webp" width="240" alt="Pixel 10a Battery HUD"/><br><sub><b>Pixel 10a Battery (Purple)</b></sub></td>
-    <td align="center" width="33%"></td>
-    <td align="center" width="33%"></td>
   </tr>
 </table>
 </details>
