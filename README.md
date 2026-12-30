@@ -115,7 +115,10 @@
   Running on a <a href="https://amzn.to/3F3oci0">Beelink Mini PC (N100, 16GB RAM)</a></h2>
 </div>
 
-<h3 id="stats">:bar_chart: Tracked Live Stats On My Setup</h3>
+<a id="stats"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_01_stats.svg?v=1" width="100%" alt="Tracked Live Stats On My Setup"/>
+</p>
 
 <div align="center">
 
@@ -137,7 +140,10 @@
 
 <hr>
 
-<h3 id="ai-workflow">:robot: AI Operations Workflow, Guardrails &amp; Away-From-Keyboard Ops</h3>
+<a id="ai-workflow"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_02_ai_workflow.svg?v=1" width="100%" alt="AI Operations Workflow, Guardrails &amp; Away-From-Keyboard Ops"/>
+</p>
 
 <p align="center">
   <a href="docs/AI_WORKFLOW.md">
@@ -159,7 +165,10 @@
 
 <hr>
 
-<h3 id="devices">:movie_camera: Cameras &amp; NVR — Local RTSP/WebRTC + AI Vision</h3>
+<a id="devices"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_03_cameras.svg?v=1" width="100%" alt="Cameras &amp; NVR — Local RTSP/WebRTC + AI Vision"/>
+</p>
 
 All 11 security cameras run **100% locally** with no cloud dependencies, paired with a **Google Nest Doorbell** at the porch/side entrance. The Wyze and WUUK cameras are flashed with [Thingino](https://github.com/themactep/thingino-firmware) open-source firmware for native RTSP streaming. Video is aggregated through [go2rtc](https://github.com/AlexxIT/go2rtc) and served to Home Assistant via [WebRTC](https://github.com/AlexxIT/WebRTC), with 24/7 continuous &amp; event recording handled locally by **UniFi Protect** on the **UDM-Pro** using a **Western Digital 4TB WD Purple Surveillance HDD** (CMR, SATA 6 Gb/s, 128 MB Cache, 3.5" — `WD44PURZ`).
 
@@ -196,7 +205,10 @@ All 11 security cameras run **100% locally** with no cloud dependencies, paired 
 
 <hr>
 
-<h3 id="nest">:thermometer: Climate, :fire_engine: Smoke/CO/Leak Safety &amp; :satellite: Local Hub Stack</h3>
+<a id="nest"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_04_climate_safety.svg?v=1" width="100%" alt="Climate, Smoke/CO/Leak Safety &amp; Local Hub Stack"/>
+</p>
 
 SmartThings has long been retired in favor of **direct local control** across Z-Wave 800 Long Range, Zigbee (ZHA), ESPHome, Shelly Gen2/Gen3, and YoLink LoRa—paired with Google Nest for central HVAC and multi-sensor smoke/CO protection.
 
@@ -228,7 +240,10 @@ SmartThings has long been retired in favor of **direct local control** across Z-
 
 <hr>
 
-<h3 id="networking">:globe_with_meridians: UniFi Networking, NextDNS &amp; :battery: APC UPS Fleet</h3>
+<a id="networking"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_05_networking.svg?v=1" width="100%" alt="UniFi Networking, NextDNS &amp; APC UPS Fleet"/>
+</p>
 
 The home network is built around an enterprise **Ubiquiti UniFi** core (**UDM-Pro** + **US 48 PoE 500W** managed switch + Wi-Fi 6/7 APs) with dedicated VLAN isolation for IoT and local NVR cameras, paired with **NextDNS** security filtering and a **4-unit APC UPS** battery backup fleet.
 
@@ -253,7 +268,10 @@ The home network is built around an enterprise **Ubiquiti UniFi** core (**UDM-Pr
 
 <hr>
 
-<h3 id="displays">:tv: Kiosks, Smart Displays, TVs &amp; :microphone: AI Voice / Audio Ecosystem</h3>
+<a id="displays"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_06_displays_voice.svg?v=1" width="100%" alt="Kiosks, Smart Displays, TVs &amp; AI Voice / Audio Ecosystem"/>
+</p>
 
 Whole-home control, media, and voice are unified across wall-mounted **Fully Kiosk** tablets, **Home Assistant Voice PE** hardware satellites, **Music Assistant** multi-room audio, and Android/Google TV displays.
 
@@ -279,7 +297,10 @@ Whole-home control, media, and voice are unified across wall-mounted **Fully Kio
 
 <hr>
 
-<h3 id="alarm">:rotating_light: Konnected ESPHome Alarm, Alarmo &amp; :shield: Security Sensors</h3>
+<a id="alarm"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_07_security_alarm.svg?v=1" width="100%" alt="Konnected ESPHome Alarm, Alarmo &amp; Security Sensors"/>
+</p>
 
 Home security combines **hardwired Konnected alarm panels** (flashed with native **ESPHome** firmware) and **[Alarmo](https://github.com/nielsfaber/alarmo)** orchestration with **104 motion/mmWave occupancy entities**, **22 door/window/garage sensors**, and **YoLink LoRa smart locks**.
 
@@ -304,7 +325,10 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 
 <hr>
 
-<h2 align="center">:file_folder: Repository Map &amp; Visual Showcases</h2>
+<a id="repo-map"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_08_repo_map.svg?v=1" width="100%" alt="Repository Map &amp; Visual Showcases"/>
+</p>
 
 <details open>
 <summary><strong>Clean Active Code Architecture &amp; Legacy Reference Archive</strong></summary>
@@ -322,7 +346,10 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 
 <hr>
 
-<h2 id="mobile" align="center">:iphone: Mobile Neon HUD Showcase (Pixel 8 Pro / Pixel 10a)</h2>
+<a id="mobile"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_09_mobile_hud.svg?v=1" width="100%" alt="Mobile Neon HUD Showcase (Pixel 8 Pro / Pixel 10a)"/>
+</p>
 
 <p align="center">
   <strong>26 Live Neon Cyberpunk Mobile Screens &amp; Single-File Modular HUD Popups</strong><br>
@@ -438,7 +465,10 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 
 <hr>
 
-<h2 id="tablet" align="center">:desktop_computer: Wall-Kiosk 3D Neon Home Twin (Digiland 10.1" Kiosks)</h2>
+<a id="tablet"></a>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/hdr_10_tablet_twin.svg?v=1" width="100%" alt="Wall-Kiosk 3D Neon Home Twin (Digiland 10.1 Kiosks)"/>
+</p>
 
 <p align="center">
   <strong>14 Live Zero-Scroll Wall-Kiosk Views &bull; Custom 3D Floorplan, Native Neon Honeycomb &amp; Live Lighting Twin</strong><br>
