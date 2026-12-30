@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dino Tech Smart Home — Mobile Neon HUD 3D Showcase</title>
-  <meta name="description" content="Interactive 3D Neon Cyberpunk Mobile UI Showcase for Dino-Tech/Home-Assistant-Main — 26 custom Lovelace HUD screens & popups." />
+  <title>Dino Tech Smart Home — Mobile &amp; 3D Tablet Twin Neon HUD Showcase</title>
+  <meta name="description" content="Interactive 3D Neon Cyberpunk Showcase for Dino-Tech/Home-Assistant-Main — 26 Mobile HUD screens, 14 Wall-Kiosk 3D Home Twin views, and an interactive Live Lighting & Honeycomb Simulator." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #040712;
-      --bg-panel: rgba(10, 16, 36, 0.78);
+      --bg-panel: rgba(10, 16, 36, 0.80);
       --cyan: #00f0ff;
       --magenta: #d946ef;
       --green: #39ff14;
+      --emerald: #00ff88;
       --amber: #ffb020;
       --blue: #38bdf8;
       --text: #f1f5f9;
@@ -43,8 +44,8 @@
       overflow: hidden;
       background:
         radial-gradient(ellipse 65% 45% at 50% 42%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%),
-        radial-gradient(ellipse 45% 40% at 15% 80%, rgba(217, 70, 239, 0.11), transparent 70%),
-        radial-gradient(ellipse 45% 40% at 85% 20%, rgba(0, 240, 255, 0.10), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 15% 80%, rgba(57, 255, 20, 0.09), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 85% 20%, rgba(0, 240, 255, 0.11), transparent 70%),
         linear-gradient(180deg, #040712 0%, #070b1e 55%, #050814 100%);
       transition: background 0.6s ease;
     }
@@ -63,9 +64,9 @@
     .wrap {
       position: relative;
       z-index: 1;
-      max-width: 1420px;
+      max-width: 1460px;
       margin: 0 auto;
-      padding: 18px 20px 36px;
+      padding: 16px 20px 34px;
       display: flex;
       flex-direction: column;
       min-height: 100vh;
@@ -81,8 +82,8 @@
       padding: 12px 18px;
       border-radius: 18px;
       background: var(--bg-panel);
-      border: 1px solid rgba(0, 240, 255, 0.25);
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
@@ -98,8 +99,8 @@
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan), 0 0 24px var(--cyan);
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green), 0 0 24px var(--cyan);
       flex: 0 0 12px;
       animation: pulse 2.2s ease-in-out infinite;
     }
@@ -111,10 +112,10 @@
 
     .brand-title {
       font-family: 'Orbitron', sans-serif;
-      font-size: clamp(0.95rem, 2vw, 1.25rem);
+      font-size: clamp(0.92rem, 1.9vw, 1.22rem);
       font-weight: 800;
       letter-spacing: 1.4px;
-      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 52%, #e879f9 100%);
+      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 52%, #39ff14 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       white-space: nowrap;
@@ -141,7 +142,7 @@
       padding: 8px 14px;
       border-radius: 999px;
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.7px;
       text-decoration: none;
@@ -160,14 +161,71 @@
     }
 
     .nav-btn.splash-btn {
-      border-color: rgba(217, 70, 239, 0.55);
-      background: linear-gradient(135deg, rgba(217, 70, 239, 0.18), rgba(0, 240, 255, 0.14));
-      color: #f5d0fe;
+      border-color: rgba(57, 255, 20, 0.55);
+      background: linear-gradient(135deg, rgba(57, 255, 20, 0.14), rgba(0, 240, 255, 0.14));
+      color: #d9f99d;
     }
 
     .nav-btn.splash-btn:hover {
-      border-color: var(--magenta);
-      box-shadow: 0 0 18px rgba(217, 70, 239, 0.42);
+      border-color: var(--green);
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.38);
+    }
+
+    /* Platform Mode Switcher Bar */
+    .mode-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0 4px;
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      background: rgba(10, 16, 36, 0.78);
+      color: #cbd5e1;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      border-color: rgba(0, 240, 255, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .mode-tab.active {
+      color: #030712;
+      background: linear-gradient(90deg, #39ff14 0%, #00f0ff 60%, #00ff88 100%);
+      border-color: transparent;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.42), 0 0 12px rgba(57, 255, 20, 0.3);
+    }
+
+    .mode-tab.sim-tab.active {
+      background: linear-gradient(90deg, #ffb020 0%, #39ff14 55%, #00f0ff 100%);
+      box-shadow: 0 0 24px rgba(255, 176, 32, 0.44);
+    }
+
+    .badge-count {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: inherit;
+    }
+
+    .mode-tab.active .badge-count {
+      background: rgba(3, 7, 18, 0.2);
     }
 
     /* Category Filter Pills */
@@ -177,17 +235,17 @@
       justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin: 16px 0 8px;
+      margin: 10px 0 6px;
     }
 
     .pill {
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       border: 1px solid rgba(148, 163, 184, 0.25);
       background: rgba(12, 18, 38, 0.72);
       color: var(--muted);
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.7px;
       cursor: pointer;
@@ -206,35 +264,41 @@
       box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
     }
 
+    .hidden { display: none !important; }
+
     /* 3D Coverflow Stage */
     .stage-shell {
       position: relative;
       width: 100%;
-      height: clamp(470px, 62vh, 635px);
+      height: clamp(460px, 60vh, 610px);
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1400px;
       user-select: none;
       touch-action: pan-y;
       margin: 4px 0;
+      overflow: hidden;
+    }
+
+    .stage-shell.tablet-mode {
+      height: clamp(360px, 50vh, 465px);
     }
 
     .stage-track {
       position: relative;
       width: 100%;
       height: 100%;
-      transform-style: preserve-3d;
     }
 
+    /* Portrait Phone Slide */
     .phone-slide {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: clamp(205px, 23vh, 268px);
+      width: clamp(202px, 22.5vh, 264px);
       aspect-ratio: 540 / 1204;
-      margin-left: calc(clamp(205px, 23vh, 268px) / -2);
-      margin-top: calc(clamp(205px, 23vh, 268px) * 1204 / 540 / -2);
+      margin-left: calc(clamp(202px, 22.5vh, 264px) / -2);
+      margin-top: calc(clamp(202px, 22.5vh, 264px) * 1204 / 540 / -2);
       border-radius: 34px;
       padding: 9px;
       background: linear-gradient(155deg, #1d2744 0%, #0a0f1f 55%, #161d36 100%);
@@ -275,12 +339,62 @@
       pointer-events: none;
     }
 
-    .phone-slide.is-active {
+    /* Landscape Wall-Kiosk Tablet Slide */
+    .tablet-slide {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(670px, 70vw);
+      aspect-ratio: 16 / 9;
+      margin-left: calc(min(670px, 70vw) / -2);
+      margin-top: calc(min(670px, 70vw) * 9 / 16 / -2);
+      border-radius: 22px;
+      padding: 9px;
+      background: linear-gradient(155deg, #1f2e4f 0%, #090e1d 54%, #16233f 100%);
+      border: 2px solid rgba(148, 163, 184, 0.34);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.78);
+      cursor: pointer;
+      transition:
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease,
+        filter 0.45s ease,
+        box-shadow 0.45s ease,
+        border-color 0.45s ease;
+      will-change: transform, opacity;
+    }
+
+    .tablet-slide::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #050814;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .tablet-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 15px;
+      display: block;
+      background: #040712;
+      pointer-events: none;
+    }
+
+    .phone-slide.is-active,
+    .tablet-slide.is-active {
       border-color: var(--slide-col, #00f0ff);
       box-shadow:
-        0 0 36px color-mix(in srgb, var(--slide-col, #00f0ff) 48%, transparent),
-        0 0 75px color-mix(in srgb, var(--slide-col, #00f0ff) 22%, transparent),
-        0 28px 65px rgba(0, 0, 0, 0.85);
+        0 0 38px color-mix(in srgb, var(--slide-col, #00f0ff) 48%, transparent),
+        0 0 80px color-mix(in srgb, var(--slide-col, #00f0ff) 20%, transparent),
+        0 28px 68px rgba(0, 0, 0, 0.88);
       cursor: zoom-in;
     }
 
@@ -288,10 +402,10 @@
       position: absolute;
       bottom: 18px;
       right: 18px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(4, 7, 18, 0.82);
-      border: 1px solid color-mix(in srgb, var(--slide-col, #00f0ff) 65%, transparent);
+      background: rgba(4, 7, 18, 0.86);
+      border: 1px solid color-mix(in srgb, var(--slide-col, #00f0ff) 70%, transparent);
       color: #f8fafc;
       font-family: 'Orbitron', sans-serif;
       font-size: 0.62rem;
@@ -303,7 +417,8 @@
       pointer-events: none;
     }
 
-    .phone-slide.is-active:hover .zoom-badge {
+    .phone-slide.is-active:hover .zoom-badge,
+    .tablet-slide.is-active:hover .zoom-badge {
       opacity: 1;
       transform: translateY(0);
     }
@@ -342,9 +457,9 @@
 
     /* Telemetry Info Deck Below Carousel */
     .info-deck {
-      margin: 4px auto 14px;
+      margin: 4px auto 12px;
       width: 100%;
-      max-width: 820px;
+      max-width: 860px;
       padding: 15px 20px;
       border-radius: 18px;
       background: var(--bg-panel);
@@ -469,7 +584,7 @@
     .auto-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+      background: linear-gradient(90deg, var(--green), var(--cyan));
     }
 
     /* Filmstrip Thumbnail Dock */
@@ -497,6 +612,12 @@
       overflow: hidden;
     }
 
+    .thumb.tablet-thumb {
+      flex: 0 0 112px;
+      height: 64px;
+      border-radius: 9px;
+    }
+
     .thumb img {
       width: 100%;
       height: 100%;
@@ -521,12 +642,201 @@
       margin-top: 2px;
     }
 
+    /* ═══ INTERACTIVE LIVE LIGHTING & HONEYCOMB SIMULATOR ═══ */
+    .sim-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 12px auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sim-subtabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sim-subtab {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(0, 240, 255, 0.35);
+      background: rgba(10, 16, 36, 0.84);
+      color: #cbd5e1;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .sim-subtab.active {
+      color: #030712;
+      background: linear-gradient(90deg, #00f0ff, #39ff14);
+      border-color: transparent;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.42);
+    }
+
+    .sim-bezel {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      aspect-ratio: 16 / 9;
+      border-radius: 26px;
+      padding: 12px;
+      background: linear-gradient(155deg, #223254 0%, #090e1d 52%, #15223e 100%);
+      border: 2.5px solid color-mix(in srgb, var(--accent) 78%, transparent);
+      box-shadow:
+        0 0 46px color-mix(in srgb, var(--accent) 34%, transparent),
+        0 28px 72px rgba(0, 0, 0, 0.86);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .sim-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #040712;
+    }
+
+    .sim-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .sim-layer.visible { opacity: 1; }
+
+    /* Interactive Clickable Hotspots on the 3D Floorplan */
+    .hotspot-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .sim-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 176, 32, 0.92);
+      background: rgba(4, 9, 22, 0.86);
+      color: #fde68a;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.56rem, 1vw, 0.72rem);
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 0 18px rgba(255, 176, 32, 0.55);
+      animation: hotspotPulse 2.1s ease-in-out infinite;
+      transition: transform 0.2s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .sim-hotspot:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+      background: rgba(255, 176, 32, 0.95);
+      color: #030712;
+    }
+
+    @keyframes hotspotPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 176, 32, 0.45), 0 0 0 0 rgba(255, 176, 32, 0.5); }
+      50% { box-shadow: 0 0 22px rgba(255, 176, 32, 0.85), 0 0 0 9px rgba(255, 176, 32, 0); }
+    }
+
+    .sim-status-chip {
+      align-self: center;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: rgba(4, 10, 24, 0.90);
+      border: 1px solid color-mix(in srgb, var(--accent) 62%, transparent);
+      color: var(--accent);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 20%, transparent);
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sim-controls-panel {
+      width: 100%;
+      max-width: 980px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--bg-panel);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .sim-btn-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .sim-btn {
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      background: rgba(12, 20, 42, 0.86);
+      color: #cbd5e1;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sim-btn:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .sim-btn.active {
+      color: #030712;
+      background: linear-gradient(90deg, var(--btn-col, #00f0ff), #7dd3fc);
+      border-color: transparent;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--btn-col, #00f0ff) 52%, transparent);
+    }
+
+    .sim-caption {
+      text-align: center;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
     /* Fullscreen Lightbox & Splash Video Modal */
     .modal {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(3, 6, 16, 0.92);
+      background: rgba(3, 6, 16, 0.94);
       backdrop-filter: blur(14px);
       display: none;
       align-items: center;
@@ -538,7 +848,7 @@
 
     .modal-inner {
       position: relative;
-      max-width: 94vw;
+      max-width: 95vw;
       max-height: 92vh;
       display: flex;
       flex-direction: column;
@@ -548,7 +858,7 @@
 
     .modal-frame {
       padding: 10px;
-      border-radius: 34px;
+      border-radius: 26px;
       background: linear-gradient(155deg, #1e2948, #090e1d);
       border: 2px solid var(--accent);
       box-shadow: 0 0 50px color-mix(in srgb, var(--accent) 42%, transparent);
@@ -558,9 +868,9 @@
 
     .modal-frame img, .modal-frame video {
       max-height: calc(82vh - 24px);
-      max-width: 86vw;
+      max-width: 90vw;
       width: auto;
-      border-radius: 25px;
+      border-radius: 18px;
       display: block;
     }
 
@@ -574,9 +884,10 @@
 
     .modal-title {
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 800;
       color: #ffffff;
+      text-align: center;
     }
 
     .close-btn {
@@ -611,12 +922,24 @@
       .arrow-btn { width: 38px; height: 38px; font-size: 1.1rem; }
       .arrow-prev { left: 4px; }
       .arrow-next { right: 4px; }
-      .stage-shell { height: 470px; }
+      .stage-shell { height: 465px; }
+      .stage-shell.tablet-mode { height: 270px; }
       .phone-slide {
-        width: 205px;
-        margin-left: -102.5px;
-        margin-top: -228.5px;
+        width: 202px;
+        margin-left: -101px;
+        margin-top: -225px;
       }
+      .tablet-slide {
+        width: 88vw;
+        margin-left: -44vw;
+        margin-top: calc(88vw * 9 / 16 / -2);
+        padding: 6px;
+        border-radius: 16px;
+      }
+      .tablet-slide img { border-radius: 10px; }
+      .sim-bezel { padding: 6px; border-radius: 16px; }
+      .sim-screen { border-radius: 10px; }
+      .mode-tab { padding: 8px 12px; font-size: 0.66rem; }
     }
   </style>
 </head>
@@ -628,8 +951,8 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <div>
-          <div class="brand-title">DINO TECH &bull; MOBILE NEON HUD</div>
-          <div class="brand-sub">Interactive 3D Coverflow Gallery &middot; 26 Live Lovelace Screens &amp; Popups</div>
+          <div class="brand-title" id="brandTitle">DINO TECH &bull; NEON CYBERPUNK HUD</div>
+          <div class="brand-sub" id="brandSub">Interactive 3D Showcase &middot; 26 Mobile Screens + 14 Wall-Kiosk 3D Twin Views</div>
         </div>
       </div>
       <div class="top-actions">
@@ -639,35 +962,75 @@
       </div>
     </header>
 
-    <nav class="filter-bar" id="filterBar" aria-label="Screen Categories"></nav>
+    <!-- Dual-Platform Mode Switcher -->
+    <div class="mode-switcher" role="tablist" aria-label="Showcase Mode">
+      <button class="mode-tab" id="tabMobile" data-mode="mobile" type="button" role="tab">
+        &#128241; MOBILE 3D SWIPER <span class="badge-count">26</span>
+      </button>
+      <button class="mode-tab" id="tabTablet" data-mode="tablet" type="button" role="tab">
+        &#128421;&#65039; TABLET 3D TWIN <span class="badge-count">14</span>
+      </button>
+      <button class="mode-tab sim-tab" id="tabSim" data-mode="sim" type="button" role="tab">
+        &#9889; LIVE LIGHTING &amp; HONEYCOMB SIM
+      </button>
+    </div>
 
-    <section class="stage-shell" id="stageShell" aria-label="3D Mobile UI Coverflow">
-      <button class="arrow-btn arrow-prev" id="prevBtn" type="button" aria-label="Previous Screen">&#8249;</button>
-      <div class="stage-track" id="stageTrack"></div>
-      <button class="arrow-btn arrow-next" id="nextBtn" type="button" aria-label="Next Screen">&#8250;</button>
-    </section>
+    <!-- ═══ COVERFLOW GALLERY VIEW (MOBILE & TABLET) ═══ -->
+    <div id="galleryView">
+      <nav class="filter-bar" id="filterBar" aria-label="Screen Categories"></nav>
 
-    <section class="info-deck" id="infoDeck">
-      <div>
-        <div class="meta-row">
-          <span class="cat-tag" id="metaCat">HOME &amp; SPLASH</span>
-          <span class="slide-counter" id="metaCount">01 / 26</span>
+      <section class="stage-shell" id="stageShell" aria-label="3D UI Coverflow">
+        <button class="arrow-btn arrow-prev" id="prevBtn" type="button" aria-label="Previous Screen">&#8249;</button>
+        <div class="stage-track" id="stageTrack"></div>
+        <button class="arrow-btn arrow-next" id="nextBtn" type="button" aria-label="Next Screen">&#8250;</button>
+      </section>
+
+      <section class="info-deck" id="infoDeck">
+        <div>
+          <div class="meta-row">
+            <span class="cat-tag" id="metaCat">HOME &amp; SPLASH</span>
+            <span class="slide-counter" id="metaCount">01 / 26</span>
+          </div>
+          <h1 class="slide-title" id="metaTitle">Mobile Home HUD</h1>
+          <p class="slide-desc" id="metaDesc"></p>
         </div>
-        <h1 class="slide-title" id="metaTitle">Mobile Home HUD</h1>
-        <p class="slide-desc" id="metaDesc"></p>
-      </div>
-      <div class="deck-controls">
-        <div class="deck-btn-row">
-          <button class="ctrl-btn" id="autoBtn" type="button">&#9654; AUTO-SWIPE</button>
-          <button class="ctrl-btn" id="zoomBtn" type="button">&#128269; FULLSCREEN</button>
+        <div class="deck-controls">
+          <div class="deck-btn-row">
+            <button class="ctrl-btn" id="autoBtn" type="button">&#9654; AUTO-SWIPE</button>
+            <button class="ctrl-btn" id="zoomBtn" type="button">&#128269; FULLSCREEN</button>
+          </div>
+          <a class="yaml-link" id="metaYaml" href="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/ui-lovelace.yaml" target="_blank" rel="noopener">&#9889; VIEW YAML SOURCE &#8594;</a>
         </div>
-        <a class="yaml-link" id="metaYaml" href="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/ui-lovelace.yaml" target="_blank" rel="noopener">&#9889; VIEW YAML SOURCE &#8594;</a>
-      </div>
-      <div class="auto-bar-wrap" id="autoBarWrap"><div class="auto-bar" id="autoBar"></div></div>
-    </section>
+        <div class="auto-bar-wrap" id="autoBarWrap"><div class="auto-bar" id="autoBar"></div></div>
+      </section>
 
-    <div class="thumb-dock" id="thumbDock" aria-label="Screen Thumbnails"></div>
-    <div class="hint">Drag, swipe, scroll, or use &#8592; / &#8594; keys &bull; Click center phone for full-res HUD zoom</div>
+      <div class="thumb-dock" id="thumbDock" aria-label="Screen Thumbnails"></div>
+      <div class="hint" id="galleryHint">Drag, swipe, scroll, or use &#8592; / &#8594; keys &bull; Click center device for full-res HUD zoom</div>
+    </div>
+
+    <!-- ═══ INTERACTIVE LIVE LIGHTING & 3D HONEYCOMB SIMULATOR ═══ -->
+    <section class="sim-shell hidden" id="simView" aria-label="Interactive Live Lighting and 3D Honeycomb Simulator">
+      <div class="sim-subtabs">
+        <button class="sim-subtab active" id="simModeExt" type="button">&#127969; EXTERIOR LIVE LIGHTING TWIN (3 STATES)</button>
+        <button class="sim-subtab" id="simModeFloor" type="button">&#11042; 3D FLOORPLAN &amp; HONEYCOMB PLAYGROUND</button>
+      </div>
+
+      <div class="sim-bezel" id="simBezel">
+        <div class="sim-screen" id="simScreen">
+          <div class="hotspot-layer hidden" id="simHotspots">
+            <button class="sim-hotspot" data-state="kitchen" style="left: 63%; top: 34%;" type="button">&#11042; TAP KITCHEN</button>
+            <button class="sim-hotspot" data-state="garage" style="left: 65%; top: 56%;" type="button">&#11042; TAP GARAGE</button>
+            <button class="sim-hotspot" data-state="patio" style="left: 50%; top: 23%;" type="button">&#11042; TAP PATIO</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-controls-panel">
+        <div class="sim-status-chip" id="simStatusChip">EXTERIOR TWIN &bull; ALL LIGHTS OFF</div>
+        <div class="sim-btn-grid" id="simBtnGrid"></div>
+        <p class="sim-caption" id="simCaption"></p>
+      </div>
+    </section>
   </div>
 
   <!-- Fullscreen Image Lightbox -->
@@ -700,7 +1063,9 @@
 
   <script>
     const REPO = 'https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/';
-    const SCREENS = [
+    const REPO_ROOT = 'https://github.com/Dino-Tech/Home-Assistant-Main';
+
+    const MOBILE_SCREENS = [
       { file: '03_home_day_hud.webp', cat: 'home', catLabel: 'HOME & SPLASH', color: '#00f0ff',
         title: 'Mobile Home HUD — Daytime View',
         desc: 'Primary Pixel 8 Pro / 10a command view: live notifications ticker, 5-day Neon temperature gradient forecast, person presence & battery cards, instant lighting/garage pills, 3x3 Neon status matrix, and persistent bottom navbar.',
@@ -721,7 +1086,6 @@
         title: 'Mobile Home HUD — Nighttime Rain & Tornado Watch',
         desc: 'Nocturnal Neon glassmorphism home screen featuring live NWS Tornado Watch banner, active rain telemetry chip, 5-day precipitation forecast, dual presence cards, and quick Good Night / Disarm triggers.',
         yaml: 'ui-lovelace.yaml' },
-
       { file: '13_garage_bay_hud.webp', cat: 'security', catLabel: 'SECURITY & WATER', color: '#ffb020',
         title: 'Garage Bay Command — Live Camera HUD',
         desc: 'Embedded local WebRTC garage camera stream paired with live bay status, ZHA contact battery bar, Nest Protect smoke status, Open/Stop/Close bay triggers, dimmer presets, attic lights, and garage fridge power monitor.',
@@ -734,7 +1098,6 @@
         title: 'Main Water Valve & 10-Sensor Leak Shield',
         desc: 'Total gallons metered, live pipe temperature, valve battery gauge, emergency Open/Shut Off triggers, and a full 10-zone YoLink LoRa + RF/MQTT leak matrix with auto-shutoff armed.',
         yaml: 'lovelace/popups/01_security_garage.yaml' },
-
       { file: '17_office_sleep_hud.webp', cat: 'rooms', catLabel: 'ROOMS & CLIMATE', color: '#00f0ff',
         title: 'Office & Sleep Command — Neon HUD',
         desc: 'Complete room command deck featuring 5-zone lighting presets, color & brightness pills, ceiling dimmer step controls, 5-speed fan selector, Nap Mode / Air Cleaner / Jarvis Mic toggles, and embedded Music Assistant speaker control.',
@@ -755,7 +1118,6 @@
         title: 'Airflow Command & Fan Cycle Timers',
         desc: 'Whole-home 6-fan matrix (Bedroom, Den, Office, Guest, Hallway, Patio), 6-speed Den fan controls, and swipable dynamic On/Off interval timer controls for automated room air cycling.',
         yaml: 'lovelace/popups/05_hvac_climate.yaml' },
-
       { file: '08_weather_chart_hud.webp', cat: 'weather', catLabel: 'WEATHER & ENV', color: '#38bdf8',
         title: 'Weather Chart & Baro Outlook HUD',
         desc: '7-day dual high/low trend chart with precipitation probabilities, live rain/pressure/AQI header pills, 8-tile telemetry grid (Dew Point, Wind/Gust, UV/Vis, Cloud, Feels Like, Rain, Pressure, Sunrise), and plain-English outlook.',
@@ -784,7 +1146,6 @@
         title: 'NWS Severe Weather Full Bulletin',
         desc: 'Full-screen parsed NWS advisory modal with severity pills, onset/expiration schedule, full hazard breakdown, and actionable preparedness instructions.',
         yaml: 'ui-lovelace.yaml' },
-
       { file: '24_system_misc_hud.webp', cat: 'system', catLabel: 'SYSTEM & DEVICES', color: '#00f0ff',
         title: 'System, UPS, Coffee & FMD Command HUD',
         desc: 'Morning coffee auto-brew scheduler with quick minute presets, live APC UPS battery/load/line telemetry, Supervisor version, camera alert & NWS mute switches, Guest/Dead Silent modes, and Find My Device (FMD) live tracker.',
@@ -811,7 +1172,66 @@
         yaml: 'lovelace/popups/02_people_health.yaml' }
     ];
 
-    const CATS = [
+    const TABLET_SCREENS = [
+      { file: '01_3d_floorplan_den.webp', cat: 'floorplan', catLabel: '3D FLOORPLAN', color: '#00f0ff',
+        title: '3D Isometric Floorplan — Main Den Wall Kiosk',
+        desc: 'Zero-scroll 1280x800 custom WebGL/JS card (neon-home-twin-card v1.1.1) with real-time glowing room polygons, live temperature chips, 7 interior camera nodes, YoLink lock badges, and context-aware THIS ROOM: DEN dock.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '02_3d_floorplan_ensuite.webp', cat: 'floorplan', catLabel: '3D FLOORPLAN', color: '#39ff14',
+        title: '3D Isometric Floorplan — Master Ensuite Kiosk (Secure)',
+        desc: 'Dedicated Master Ensuite wall tablet instance automatically anchored to THIS ROOM: ENSUITE controls (70°F · 58% RH, Lights ON) with all perimeter locks green (SECURE) and live illuminated room states.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '03_honeycomb_kitchen.webp', cat: 'honeycomb', catLabel: 'NEON HONEYCOMB', color: '#ffb020',
+        title: 'Native Neon Honeycomb — Kitchen 7-Hex Radial Menu',
+        desc: 'Press-and-hold any room to summon a crisp 360px stay-open 7-hex Neon Honeycomb menu: live dimmer percentages (MAIN 35%, SINK 35%, TABLE 46%, CAB LEDS 100%), CABINETS ON, and A/C Mini-Split control.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '04_honeycomb_garage.webp', cat: 'honeycomb', catLabel: 'NEON HONEYCOMB', color: '#39ff14',
+        title: 'Native Neon Honeycomb — Garage 7-Hex Command',
+        desc: 'Multi-domain Garage radial deck combining 2-tap safety-confirmed Garage Door control (DOOR CLOSED), Music Assistant speaker status, Attic lighting, Ceiling lights, and dual nightlight switches.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '05_honeycomb_patio.webp', cat: 'honeycomb', catLabel: 'NEON HONEYCOMB', color: '#ffb020',
+        title: 'Native Neon Honeycomb — Patio Outdoor Command',
+        desc: 'Outdoor radial control cluster with live patio temperature (52°F), active FOUNTAIN ON & PATIO LEDS ON glowing amber, HVAC Mister, Patio Fan, Fan Light, and Back Floodlight.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '06_exterior_lights_off.webp', cat: 'exterior', catLabel: 'EXTERIOR TWIN', color: '#00f0ff',
+        title: 'Exterior 3D Twin — Nocturnal Baseline (All Lights Off)',
+        desc: 'One-tap switch to the pixel-locked nighttime house exterior showing 6 interactive perimeter security camera icons and the uniform bottom-right 5-pill access & lighting dock.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '07_exterior_ext_lights_on.webp', cat: 'exterior', catLabel: 'EXTERIOR TWIN', color: '#ffb020',
+        title: 'Exterior 3D Twin — Live Exterior Lights Active',
+        desc: 'Real-time lighting layer swap synced to light.outside_lights — porch, eaves, and garage floodlights illuminate in warm amber while the OUTSIDE LIGHTS dock pill glows active.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '08_exterior_int_lights_on.webp', cat: 'exterior', catLabel: 'EXTERIOR TWIN', color: '#ffb020',
+        title: 'Exterior 3D Twin — Live Interior Window Glow',
+        desc: 'Dynamic nighttime facade state synced live to interior room lighting (INTERIOR · 7), casting warm glow through every front window while Music Assistant displays live PLAYING status.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '09_modal_security_shield.webp', cat: 'modals', catLabel: 'COMMAND MODALS', color: '#39ff14',
+        title: 'Security, Smart Locks & 17-Sensor Safety Shield Modal',
+        desc: 'Instant overlay from the top status pill showing Alarmo armed/disarmed status, Front/Side/Back YoLink deadbolts, Garage bay status, and 17 water-leak, smoke, & CO sensors.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '10_modal_climate_control.webp', cat: 'modals', catLabel: 'COMMAND MODALS', color: '#00f0ff',
+        title: 'Dual-Zone Climate Control Modal (Nest + Mini-Split)',
+        desc: 'Unified HVAC command sheet pairing Den Central Nest Thermostat and Kitchen ESPHome Mini-Split with crisp temperature steppers and instant mode pills.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '11_modal_interior_lights.webp', cat: 'modals', catLabel: 'COMMAND MODALS', color: '#ffb020',
+        title: 'Interior Lights Matrix Modal (14 Rooms)',
+        desc: '2-column whole-home lighting control deck highlighting illuminated rooms in warm Neon Amber with a single-tap TURN OFF ALL INSIDE LIGHTS master switch.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '12_modal_exterior_lights.webp', cat: 'modals', catLabel: 'COMMAND MODALS', color: '#00f0ff',
+        title: 'Exterior Lights Matrix Modal (7 Outdoor Circuits)',
+        desc: 'Dedicated outdoor lighting matrix covering Front Floods, Spot, Porch, Side Door, Back Floods, Patio Fan Light, and independent Patio LEDs (excluded from standard exterior auto-off by design).',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '13_kiosk_cameras_webrtc.webp', cat: 'media', catLabel: 'CAMS & MUSIC', color: '#00f0ff',
+        title: 'Full-Screen Live WebRTC Camera Deck (11 Cameras)',
+        desc: 'Zero-scroll 16:9 direct go2rtc RTSP/WebRTC night-vision stream paired with an 80px instant Neon switcher bar (HOME, DRIVEWAY, FRONT YARD, PORCH, GARAGE, PATIO, BACKYARD, INTERIOR ▸).',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' },
+      { file: '14_kiosk_music_assistant.webp', cat: 'media', catLabel: 'CAMS & MUSIC', color: '#00ff88',
+        title: 'Music Assistant Expressive Full-Screen Kiosk HUD',
+        desc: '56px Neon HUD return navigation bar docked over full-height adaptive album-art Music Assistant player controlling whole-home Cast & ESP32 speaker groups.',
+        linkUrl: REPO_ROOT + '#tablet', linkLabel: 'TABLET TWIN OVERVIEW' }
+    ];
+
+    const MOBILE_CATS = [
       { id: 'all', label: 'ALL SCREENS' },
       { id: 'home', label: 'HOME & SPLASH' },
       { id: 'security', label: 'SECURITY & WATER' },
@@ -820,13 +1240,70 @@
       { id: 'system', label: 'SYSTEM & DEVICES' }
     ];
 
+    const TABLET_CATS = [
+      { id: 'all', label: 'ALL KIOSK' },
+      { id: 'floorplan', label: '3D FLOORPLAN' },
+      { id: 'honeycomb', label: 'NEON HONEYCOMB' },
+      { id: 'exterior', label: 'EXTERIOR TWIN' },
+      { id: 'modals', label: 'COMMAND MODALS' },
+      { id: 'media', label: 'CAMS & MUSIC' }
+    ];
+
+    const SIM_EXTERIOR = [
+      { id: 'off', file: '06_exterior_lights_off.webp', label: '🌙 ALL LIGHTS OFF', color: '#00f0ff',
+        chip: 'EXTERIOR TWIN • NOCTURNAL BASELINE',
+        desc: 'Pixel-locked nighttime render with all outdoor and window lights off, 6 live perimeter camera nodes, and the bottom-right 5-pill access dock.' },
+      { id: 'ext', file: '07_exterior_ext_lights_on.webp', label: '💡 EXTERIOR LIGHTS ON', color: '#ffb020',
+        chip: 'EXTERIOR TWIN • EXTERIOR LIGHTS ACTIVE',
+        desc: 'Triggered live by light.outside_lights — warm eaves, porch, and garage floodlights illuminate seamlessly across the brick facade while the OUTSIDE LIGHTS pill glows amber.' },
+      { id: 'int', file: '08_exterior_int_lights_on.webp', label: '🏠 INTERIOR WINDOWS ON', color: '#39ff14',
+        chip: 'EXTERIOR TWIN • INTERIOR WINDOW GLOW',
+        desc: 'Synced live to interior lighting groups (INTERIOR · 7) — every front-facing window warms up in real time as rooms turn on inside the home.' }
+    ];
+
+    const SIM_FLOOR = [
+      { id: 'den', file: '01_3d_floorplan_den.webp', label: '🏠 DEN 3D FLOOR', color: '#00f0ff', hotspots: true,
+        chip: '3D FLOORPLAN • MAIN DEN KIOSK (TAP A PULSING ROOM!)',
+        desc: 'Tap the pulsing Kitchen, Garage, or Patio badges directly on the 3D floorplan — or use the pills above — to pop open the Native Neon Honeycomb radial menus and command modals.' },
+      { id: 'kitchen', file: '03_honeycomb_kitchen.webp', label: '⬢ KITCHEN HEX', color: '#ffb020', hotspots: false,
+        chip: 'NATIVE NEON HONEYCOMB • KITCHEN (7-HEX RADIAL)',
+        desc: 'Stay-open 7-hex Kitchen menu with live brightness percentages (Main 35%, Sink 35%, Table 46%, Cab LEDs 100%), Cabinets, and Kitchen Mini-Split AC.' },
+      { id: 'garage', file: '04_honeycomb_garage.webp', label: '⬢ GARAGE HEX', color: '#39ff14', hotspots: false,
+        chip: 'NATIVE NEON HONEYCOMB • GARAGE (2-TAP SAFETY DOOR)',
+        desc: 'Garage radial controls combining 2-tap safety-protected Garage Door control, Music Assistant speaker status, Attic light, Ceiling light, and dual nightlights.' },
+      { id: 'patio', file: '05_honeycomb_patio.webp', label: '⬢ PATIO HEX', color: '#ffb020', hotspots: false,
+        chip: 'NATIVE NEON HONEYCOMB • PATIO OUTDOOR DECK',
+        desc: 'Outdoor Patio Honeycomb with live 52°F readout, active Fountain & Patio LEDs, HVAC Condenser Mister, Patio Fan, Fan Light, and Back Floods.' },
+      { id: 'ensuite', file: '02_3d_floorplan_ensuite.webp', label: '🛁 ENSUITE KIOSK', color: '#39ff14', hotspots: false,
+        chip: '3D FLOORPLAN • MASTER ENSUITE KIOSK (SECURE)',
+        desc: 'Second Digiland 10.1" wall tablet anchored to THIS ROOM: ENSUITE controls with all 3 perimeter locks showing green SECURE.' },
+      { id: 'security', file: '09_modal_security_shield.webp', label: '🛡️ SECURITY MODAL', color: '#39ff14', hotspots: false,
+        chip: 'MODAL OVERLAY • SECURITY, LOCKS & SAFETY SHIELD',
+        desc: 'Built-in Alarmo, 3 YoLink deadbolts, Garage bay door, and 17-sensor Leak & Smoke Shield summary modal.' },
+      { id: 'climate', file: '10_modal_climate_control.webp', label: '❄️ CLIMATE MODAL', color: '#00f0ff', hotspots: false,
+        chip: 'MODAL OVERLAY • DUAL-ZONE CLIMATE CONTROL',
+        desc: 'Unified Den Nest Thermostat + Kitchen ESPHome Mini-Split control modal.' },
+      { id: 'int_lights', file: '11_modal_interior_lights.webp', label: '💡 INTERIOR MATRIX', color: '#ffb020', hotspots: false,
+        chip: 'MODAL OVERLAY • 14-ROOM INTERIOR LIGHTS MATRIX',
+        desc: 'Whole-home 14-room quick toggle grid with one-tap TURN OFF ALL INSIDE LIGHTS.' }
+    ];
+
+    let appMode = 'mobile'; // 'mobile' | 'tablet' | 'sim'
     let activeCat = 'all';
-    let filtered = [...SCREENS];
+    let filtered = [...MOBILE_SCREENS];
     let current = 0;
     let autoTimer = null;
     let wheelLock = 0;
     let dragStartX = null;
 
+    let simSubMode = 'ext'; // 'ext' | 'floor'
+    let simState = 'off';
+    let simAutoTimer = null;
+
+    const brandTitle = document.getElementById('brandTitle');
+    const brandSub = document.getElementById('brandSub');
+    const galleryView = document.getElementById('galleryView');
+    const simView = document.getElementById('simView');
     const filterBar = document.getElementById('filterBar');
     const stageTrack = document.getElementById('stageTrack');
     const stageShell = document.getElementById('stageShell');
@@ -844,18 +1321,93 @@
     const modalTitle = document.getElementById('modalTitle');
     const videoModal = document.getElementById('videoModal');
     const splashVideo = document.getElementById('splashVideo');
+    const simScreen = document.getElementById('simScreen');
+    const simHotspots = document.getElementById('simHotspots');
+    const simStatusChip = document.getElementById('simStatusChip');
+    const simBtnGrid = document.getElementById('simBtnGrid');
+    const simCaption = document.getElementById('simCaption');
+    const simModeExt = document.getElementById('simModeExt');
+    const simModeFloor = document.getElementById('simModeFloor');
+
+    function getScreens() { return appMode === 'tablet' ? TABLET_SCREENS : MOBILE_SCREENS; }
+    function getCats() { return appMode === 'tablet' ? TABLET_CATS : MOBILE_CATS; }
+    function getImgSrc(s) {
+      return appMode === 'tablet'
+        ? `./screenshots_tablet/${s.file}?v=1`
+        : `./screenshots_mobile/${s.file}?v=2`;
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        autoBtn.classList.remove('on');
+        autoBtn.textContent = '\u25B6 AUTO-SWIPE';
+        autoBarWrap.classList.remove('visible');
+      }
+    }
+
+    function stopSimAuto() {
+      if (simAutoTimer) {
+        clearInterval(simAutoTimer);
+        simAutoTimer = null;
+      }
+    }
+
+    function switchAppMode(mode, updateUrl = true) {
+      stopAuto();
+      stopSimAuto();
+      appMode = mode;
+
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+
+      if (updateUrl && history.replaceState) {
+        const url = new URL(window.location.href);
+        if (mode === 'mobile') url.searchParams.delete('mode');
+        else url.searchParams.set('mode', mode);
+        url.hash = '';
+        history.replaceState(null, '', url.toString());
+      }
+
+      if (mode === 'sim') {
+        galleryView.classList.add('hidden');
+        simView.classList.remove('hidden');
+        brandTitle.innerHTML = 'DINO TECH &bull; LIVE TWIN SIMULATOR';
+        brandSub.textContent = 'Click lights & room hotspots to experience the real 10.1" wall-kiosk transitions';
+        renderSim();
+      } else {
+        simView.classList.add('hidden');
+        galleryView.classList.remove('hidden');
+        stageShell.classList.toggle('tablet-mode', mode === 'tablet');
+        if (mode === 'tablet') {
+          brandTitle.innerHTML = 'DINO TECH &bull; 3D TABLET TWIN';
+          brandSub.textContent = 'Interactive 3D Wall-Kiosk Gallery · 14 Live 1920x1080 Neon Home Twin Views';
+        } else {
+          brandTitle.innerHTML = 'DINO TECH &bull; MOBILE NEON HUD';
+          brandSub.textContent = 'Interactive 3D Coverflow Gallery · 26 Live Lovelace Mobile Screens & Popups';
+        }
+        activeCat = 'all';
+        filtered = [...getScreens()];
+        current = 0;
+        buildFilters();
+        buildStage();
+      }
+    }
 
     function buildFilters() {
       filterBar.innerHTML = '';
-      CATS.forEach(c => {
-        const count = c.id === 'all' ? SCREENS.length : SCREENS.filter(s => s.cat === c.id).length;
+      const allScreens = getScreens();
+      getCats().forEach(c => {
+        const count = c.id === 'all' ? allScreens.length : allScreens.filter(s => s.cat === c.id).length;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'pill' + (c.id === activeCat ? ' active' : '');
         btn.textContent = `${c.label} (${count})`;
         btn.addEventListener('click', () => {
           activeCat = c.id;
-          filtered = c.id === 'all' ? [...SCREENS] : SCREENS.filter(s => s.cat === c.id);
+          filtered = c.id === 'all' ? [...allScreens] : allScreens.filter(s => s.cat === c.id);
           current = 0;
           buildFilters();
           buildStage();
@@ -867,12 +1419,14 @@
     function buildStage() {
       stageTrack.innerHTML = '';
       thumbDock.innerHTML = '';
+      const isTablet = appMode === 'tablet';
 
       filtered.forEach((s, idx) => {
         const card = document.createElement('div');
-        card.className = 'phone-slide';
+        card.className = isTablet ? 'tablet-slide' : 'phone-slide';
         card.style.setProperty('--slide-col', s.color);
-        card.innerHTML = `<img src="./screenshots_mobile/${s.file}?v=2" alt="${s.title}" loading="${idx < 5 ? 'eager' : 'lazy'}" /><span class="zoom-badge">TAP TO ZOOM</span>`;
+        const src = getImgSrc(s);
+        card.innerHTML = `<img src="${src}" alt="${s.title}" loading="${idx < 5 ? 'eager' : 'lazy'}" /><span class="zoom-badge">TAP TO ZOOM</span>`;
         card.addEventListener('click', () => {
           if (idx === current) openLightbox();
           else goTo(idx);
@@ -881,9 +1435,9 @@
 
         const th = document.createElement('button');
         th.type = 'button';
-        th.className = 'thumb';
+        th.className = isTablet ? 'thumb tablet-thumb' : 'thumb';
         th.title = s.title;
-        th.innerHTML = `<img src="./screenshots_mobile/${s.file}?v=2" alt="${s.title}" loading="lazy" />`;
+        th.innerHTML = `<img src="${src}" alt="${s.title}" loading="lazy" />`;
         th.addEventListener('click', () => goTo(idx));
         thumbDock.appendChild(th);
       });
@@ -901,32 +1455,41 @@
     }
 
     function renderPositions() {
+      if (appMode === 'sim') return;
       const cards = stageTrack.children;
       const thumbs = thumbDock.children;
       const len = filtered.length;
       const isNarrow = window.innerWidth < 720;
-      const spacing = isNarrow ? 128 : Math.min(225, Math.max(150, window.innerWidth * 0.165));
+      const isTablet = appMode === 'tablet';
+
+      const maxVis = isTablet ? 2 : 3;
+      const spacing = isTablet
+        ? (isNarrow ? 185 : Math.min(395, Math.max(255, window.innerWidth * 0.275)))
+        : (isNarrow ? 124 : Math.min(205, Math.max(145, window.innerWidth * 0.15)));
 
       for (let i = 0; i < len; i++) {
         const d = circularOffset(i, current, len);
         const absD = Math.abs(d);
         const el = cards[i];
-        const visible = absD <= 3;
+        const visible = absD <= maxVis;
 
         el.classList.toggle('is-active', d === 0);
         if (!visible) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
-          el.style.transform = `translate3d(${d > 0 ? 780 : -780}px, 0, -450px) scale(0.55)`;
+          el.style.transform = `perspective(1500px) translateX(${d > 0 ? 920 : -920}px) scale(0.55)`;
           el.style.zIndex = '1';
         } else {
-          const tx = d * spacing - (d === 0 ? 0 : Math.sign(d) * (absD - 1) * (isNarrow ? 18 : 26));
-          const tz = -absD * (isNarrow ? 95 : 135);
-          const ry = Math.max(-44, Math.min(44, -d * 24));
-          const sc = d === 0 ? 1 : Math.max(0.68, 0.90 - (absD - 1) * 0.11);
-          el.style.transform = `translate3d(${tx}px, ${absD * 6}px, ${tz}px) rotateY(${ry}deg) scale(${sc})`;
-          el.style.opacity = d === 0 ? '1' : String(Math.max(0.28, 0.78 - (absD - 1) * 0.24));
-          el.style.filter = d === 0 ? 'none' : `brightness(${Math.max(0.45, 0.78 - (absD - 1) * 0.16)})`;
+          const tx = isTablet
+            ? d * spacing - (d === 0 ? 0 : Math.sign(d) * (absD - 1) * (isNarrow ? 45 : 95))
+            : d * spacing - (d === 0 ? 0 : Math.sign(d) * (absD - 1) * (isNarrow ? 18 : 26));
+          const ry = isTablet
+            ? Math.max(-34, Math.min(34, -d * 24))
+            : Math.max(-44, Math.min(44, -d * 24));
+          const sc = d === 0 ? 1 : (isTablet ? Math.max(0.62, 0.78 - (absD - 1) * 0.14) : Math.max(0.62, 0.84 - (absD - 1) * 0.11));
+          el.style.transform = `perspective(1500px) translateX(${tx}px) translateY(${absD * 6}px) rotateY(${ry}deg) scale(${sc})`;
+          el.style.opacity = d === 0 ? '1' : String(isTablet ? Math.max(0.32, 0.78 - (absD - 1) * 0.34) : Math.max(0.28, 0.78 - (absD - 1) * 0.24));
+          el.style.filter = d === 0 ? 'none' : `brightness(${isTablet ? Math.max(0.48, 0.78 - (absD - 1) * 0.22) : Math.max(0.45, 0.78 - (absD - 1) * 0.16)})`;
           el.style.zIndex = String(20 - absD * 3);
           el.style.pointerEvents = 'auto';
         }
@@ -940,14 +1503,21 @@
       metaCount.textContent = `${String(current + 1).padStart(2, '0')} / ${String(len).padStart(2, '0')}`;
       metaTitle.textContent = active.title;
       metaDesc.textContent = active.desc;
-      metaYaml.href = REPO + active.yaml;
-      metaYaml.textContent = `\u26A1 VIEW ${active.yaml.split('/').pop()} \u2192`;
+      if (active.yaml) {
+        metaYaml.href = REPO + active.yaml;
+        metaYaml.textContent = `\u26A1 VIEW ${active.yaml.split('/').pop()} \u2192`;
+      } else {
+        metaYaml.href = active.linkUrl || (REPO_ROOT + '#tablet');
+        metaYaml.textContent = `\u26A1 ${active.linkLabel || 'TABLET TWIN OVERVIEW'} \u2192`;
+      }
 
       if (thumbs[current]) {
-        thumbs[current].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        const th = thumbs[current];
+        const targetLeft = th.offsetLeft - (thumbDock.clientWidth / 2) + (th.clientWidth / 2);
+        thumbDock.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
       }
       if (imgModal.classList.contains('open')) {
-        modalImg.src = `./screenshots_mobile/${active.file}?v=2`;
+        modalImg.src = getImgSrc(active);
         modalImg.alt = active.title;
         modalTitle.textContent = active.title;
       }
@@ -975,11 +1545,7 @@
 
     function toggleAuto() {
       if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-        autoBtn.classList.remove('on');
-        autoBtn.textContent = '\u25B6 AUTO-SWIPE';
-        autoBarWrap.classList.remove('visible');
+        stopAuto();
       } else {
         autoBtn.classList.add('on');
         autoBtn.textContent = '\u23F8 PAUSE SWIPE';
@@ -989,9 +1555,102 @@
       }
     }
 
+    /* ═══ LIVE SIMULATOR ENGINE ═══ */
+    function getSimItems() { return simSubMode === 'ext' ? SIM_EXTERIOR : SIM_FLOOR; }
+
+    function buildSimLayers() {
+      simScreen.querySelectorAll('.sim-layer').forEach(el => el.remove());
+      const allSimFiles = [...SIM_EXTERIOR, ...SIM_FLOOR];
+      allSimFiles.forEach(item => {
+        const img = document.createElement('img');
+        img.className = 'sim-layer';
+        img.dataset.simId = item.id;
+        img.src = `./screenshots_tablet/${item.file}?v=1`;
+        img.alt = item.chip;
+        img.loading = 'eager';
+        simScreen.insertBefore(img, simHotspots);
+      });
+    }
+
+    function renderSim() {
+      const items = getSimItems();
+      if (!items.some(it => it.id === simState)) simState = items[0].id;
+      const active = items.find(it => it.id === simState) || items[0];
+
+      simModeExt.classList.toggle('active', simSubMode === 'ext');
+      simModeFloor.classList.toggle('active', simSubMode === 'floor');
+
+      document.documentElement.style.setProperty('--accent', active.color);
+      simStatusChip.textContent = active.chip;
+      simCaption.textContent = active.desc;
+
+      simScreen.querySelectorAll('.sim-layer').forEach(img => {
+        img.classList.toggle('visible', img.dataset.simId === active.id);
+      });
+
+      simHotspots.classList.toggle('hidden', !(simSubMode === 'floor' && active.hotspots));
+
+      simBtnGrid.innerHTML = '';
+      items.forEach(it => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sim-btn' + (it.id === active.id ? ' active' : '');
+        b.style.setProperty('--btn-col', it.color);
+        b.textContent = it.label;
+        b.addEventListener('click', () => {
+          stopSimAuto();
+          simState = it.id;
+          renderSim();
+        });
+        simBtnGrid.appendChild(b);
+      });
+
+      const cycleBtn = document.createElement('button');
+      cycleBtn.type = 'button';
+      cycleBtn.className = 'ctrl-btn' + (simAutoTimer ? ' on' : '');
+      cycleBtn.textContent = simAutoTimer ? '\u23F8 STOP AUTO-DEMO' : '\u2728 AUTO-CYCLE LIGHTS';
+      cycleBtn.addEventListener('click', () => {
+        if (simAutoTimer) {
+          stopSimAuto();
+          renderSim();
+        } else {
+          simAutoTimer = setInterval(() => {
+            const list = getSimItems();
+            const idx = list.findIndex(x => x.id === simState);
+            simState = list[(idx + 1) % list.length].id;
+            renderSim();
+          }, 2200);
+          renderSim();
+        }
+      });
+      simBtnGrid.appendChild(cycleBtn);
+    }
+
+    simModeExt.addEventListener('click', () => {
+      stopSimAuto();
+      simSubMode = 'ext';
+      simState = 'off';
+      renderSim();
+    });
+
+    simModeFloor.addEventListener('click', () => {
+      stopSimAuto();
+      simSubMode = 'floor';
+      simState = 'den';
+      renderSim();
+    });
+
+    simHotspots.querySelectorAll('.sim-hotspot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopSimAuto();
+        simState = btn.dataset.state;
+        renderSim();
+      });
+    });
+
     function openLightbox() {
       const active = filtered[current];
-      modalImg.src = `./screenshots_mobile/${active.file}?v=2`;
+      modalImg.src = getImgSrc(active);
       modalImg.alt = active.title;
       modalTitle.textContent = active.title;
       imgModal.classList.add('open');
@@ -1000,7 +1659,8 @@
     function closeLightbox() { imgModal.classList.remove('open'); }
 
     function openSplashVideo() {
-      if (autoTimer) toggleAuto();
+      stopAuto();
+      stopSimAuto();
       videoModal.classList.add('open');
       splashVideo.currentTime = 0;
       splashVideo.play().catch(() => {});
@@ -1010,6 +1670,10 @@
       splashVideo.pause();
       videoModal.classList.remove('open');
     }
+
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchAppMode(btn.dataset.mode));
+    });
 
     document.getElementById('prevBtn').addEventListener('click', () => step(-1));
     document.getElementById('nextBtn').addEventListener('click', () => step(1));
@@ -1033,11 +1697,12 @@
       if (dragStartX === null) return;
       const dx = e.clientX - dragStartX;
       dragStartX = null;
-      if (Math.abs(dx) > 42) step(dx < 0 ? 1 : -1);
+      if (appMode !== 'sim' && Math.abs(dx) > 42) step(dx < 0 ? 1 : -1);
     });
 
     // Mouse wheel horizontal/vertical glide
     stageShell.addEventListener('wheel', e => {
+      if (appMode === 'sim') return;
       const now = Date.now();
       if (now - wheelLock < 260) return;
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -1050,15 +1715,21 @@
 
     // Keyboard navigation
     window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeLightbox(); closeSplashVideo(); return; }
+      if (appMode === 'sim') return;
       if (e.key === 'ArrowRight') step(1);
       else if (e.key === 'ArrowLeft') step(-1);
-      else if (e.key === 'Escape') { closeLightbox(); closeSplashVideo(); }
     });
 
     window.addEventListener('resize', renderPositions);
 
-    buildFilters();
-    buildStage();
+    // Boot & Deep-Link Detection (?mode=tablet | ?mode=sim | #tablet | #sim)
+    buildSimLayers();
+    const params = new URLSearchParams(window.location.search);
+    const reqMode = (params.get('mode') || window.location.hash.replace('#', '')).toLowerCase();
+    if (reqMode === 'tablet') switchAppMode('tablet', false);
+    else if (reqMode === 'sim' || reqMode === 'simulator') switchAppMode('sim', false);
+    else switchAppMode('mobile', false);
   </script>
 </body>
 </html>

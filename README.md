@@ -24,13 +24,29 @@
     <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_mobile/mobile_carousel_preview.webp" width="92%" alt="Live Auto-Playing Mobile Neon HUD Carousel Preview" />
   </a>
   <br>
-  <sub><i>Auto-playing preview of 10 signature screens — click anywhere above to open the full 3D Touch-Swipe Coverflow Gallery &amp; Boot Splash Video.</i></sub>
+  <sub><i>Auto-playing preview of 10 signature mobile screens — click anywhere above to open the full 3D Touch-Swipe Coverflow Gallery &amp; Boot Splash Video.</i></sub>
+</p>
+
+<!-- NEW: 3D Neon Home Twin Wall-Kiosk Hero Banner (Links to Tablet 3D Gallery & Live Lighting Simulator) -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=tablet">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/hero_tablet_showcase.png?v=1" width="100%" alt="Dino Tech 3D Neon Home Twin — Wall Kiosk Command Deck (14 Live Views)" />
+  </a>
+</p>
+
+<!-- Interactive 3D Tablet Twin & Live Lighting Simulator CTA Button -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=tablet">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_tablet_showcase.svg?v=1" width="600" alt="Launch 3D Tablet Twin &amp; Live Lighting Simulator (14 Screens)" />
+  </a>
+  <br>
+  <sub><i>NEW (Dec 2026): Custom 3D Floorplan, Native Neon Honeycomb radial menus &amp; pixel-locked live lighting states — <a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim">try the interactive Live Lighting &amp; Honeycomb Simulator</a> or <a href="#tablet">jump to all 14 tablet screens below</a>.</i></sub>
 </p>
 
   <!-- Primary Telemetry & Repo Status Badges (Neon Cyberpunk Theme) -->
   <p>
     <a href="https://www.home-assistant.io">
-      <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/badge_ha_version.svg" alt="Home Assistant Version"/>
+      <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/badge_ha_version.svg?v=2" alt="Home Assistant Version"/>
     </a>
     <a href="https://amzn.to/3F3oci0">
       <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/badge_hardware.svg" alt="Beelink N100"/>
@@ -91,7 +107,7 @@
 
   <a href="https://www.buymeacoffee.com/9lTxIVgZ3" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/black_img.png" alt="Buy Me A Coffee" style="height: auto !important;width: auto !important;"></a>
 
-  <h2>Currently operating <a href="https://home-assistant.io">Home Assistant</a> version 2026.12.3<br>
+  <h2>Currently operating <a href="https://home-assistant.io">Home Assistant</a> version 2026.12.4<br>
   Running on a <a href="https://amzn.to/3F3oci0">Beelink Mini PC (N100, 16GB RAM)</a></h2>
 </div>
 
@@ -246,7 +262,7 @@ Whole-home control, media, and voice are unified across wall-mounted **Fully Kio
 
 | Category | Devices | Integration | Locations & Capabilities |
 | --- | --- | --- | --- |
-| **Wall Kiosks & Tablets** | 2 × **Digiland 10.1" (`DL1036`)** Kiosks<br>1 × **Google Pixel Tablet (`Pixel Fully`)** | `fully_kiosk`<br>`browser_mod` | **Den (Main Kiosk)**, **Master Ensuite**, & **Pixel Tablet** — auto-changing video wallpapers, motion wake/sleep, and popup cards |
+| **Wall Kiosks & Tablets** | 2 × **Digiland 10.1" (`DL1036`)** Wall Kiosks<br>1 × **Google Pixel Tablet (`Pixel Fully`)** | `fully_kiosk`<br>`browser_mod` | **Den (Main Kiosk)** &amp; **Master Ensuite** running the zero-scroll **3D Neon Home Twin** (`neon-home-twin-card`), Native Neon Honeycomb radial room menus, live WebRTC cameras &amp; Music Assistant HUD; plus standalone **Pixel Tablet** |
 | **AI Voice Satellites** | 2 × **Home Assistant Voice Preview Edition (Voice PE)** | `esphome`<br>`assist_satellite` | **Office** & **Den** — local ESP32-S3 voice hardware powered by **OpenAI `gpt-6-luna`** &amp; **Google `gemini-2.5-flash`** (`JARVIS`, `Google AI Search` with ChatGPT web-search fallback, plus 3-tier fail-open TTS daily &amp; bedtime briefings) |
 | **Smart Displays** | 3 × **Google Nest Hub**<br>1 × **Lenovo Smart Clock** | `cast`<br>`music_assistant` | **Office**, **Entryway**, **Kitchen Cabinet**, & **Guest Room** — camera live-view casting, TTS announcements, and media dashboards |
 | **Multi-Room Audio** | 4 × **Google Nest Audio**<br>2 × **Google Home**<br>4 × **Google Home Mini**<br>3 × **Insignia Voice Speaker**<br>1 × **Esparagus Audio Brick** (ESP32) | `music_assistant`<br>`cast`<br>`esphome` | **12+ Speakers & Cast Groups** across Den, Living Room, Foyer, Kitchen, Bedroom, Bathroom, Ensuite, Garage (Stereo Pair), TV (Stereo Pair), and Patio |
@@ -408,13 +424,104 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 </details>
 
 <h3 id="tablet">
-  Tablet Screens (Fully Kiosk Browser)
+  :desktop_computer: Wall-Kiosk 3D Neon Home Twin (Digiland 10.1" Kiosks)
   <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
 </h3>
 
-Main panel has auto-changing background images, sleep/wake via motion, and voice activation. The result is like having 30 different views accessed via *one* main screen.
+<p align="center">
+  <strong>14 Live Zero-Scroll Wall-Kiosk Views &bull; Custom 3D Floorplan, Native Neon Honeycomb &amp; Live Lighting Twin</strong><br>
+  <sub>Powered by custom JS card <code>neon-home-twin-card</code> on wall-mounted Digiland <code>DL1036</code> kiosks (Den &amp; Master Ensuite), direct <code>go2rtc</code> WebRTC streams, and Music Assistant Expressive HUD. <i>(Refactored YAML &amp; custom card source sync coming next after legacy popup archiving.)</i></sub>
+</p>
 
-<img src="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/screenshots_tablet/menu9.2.jpg" width="100%" />
+<!-- Live Auto-Playing Lighting-Morph & Honeycomb Tour inside README -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/tablet_showcase_preview.webp?v=1" width="94%" alt="Live Auto-Playing 3D Tablet Twin, Neon Honeycomb &amp; Exterior Lighting Morph Tour" />
+  </a>
+  <br>
+  <sub><i>Auto-playing tour of 12 kiosk states — watch the 7-hex Native Neon Honeycomb menus &amp; live Exterior/Interior lighting morphs. Click above to launch the interactive browser simulator!</i></sub>
+</p>
+
+<!-- Interactive 3D Tablet Twin CTA Button -->
+<p align="center">
+  <a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=tablet">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_tablet_showcase.svg?v=1" width="600" alt="Launch 3D Tablet Twin &amp; Live Lighting Simulator (14 Screens)" />
+  </a>
+</p>
+
+- **Zero-Scroll `1280×800` Command Deck:** Pixel-locked isometric 3D Floorplan with glowing room polygons, live room temperatures, 7 interior camera nodes, YoLink smart lock badges, and a room-aware bottom dock (`THIS ROOM: DEN` vs. `THIS ROOM: ENSUITE`).
+- **Native Neon Honeycomb Radial Menus:** Hold any room on the 3D floorplan to launch a stay-open `360px` 7-hex radial menu with live dimmer percentages, multi-domain toggles (lights, fans, mini-split, speakers), and 2-tap safety confirmation for garage/locks.
+- **Dynamic Photo-Realistic Exterior Twin:** One tap swaps to the nighttime exterior facade with 6 perimeter camera icons, a uniform bottom-right 5-pill access/lighting dock, and real-time image layers synced to exterior floods and interior window glow.
+- **Built-In Modals, 11-Cam WebRTC &amp; Music Assistant:** Top header status pills open instant Security/Locks, Dual-Zone Climate, Interior Lights (14 rooms), and Exterior Lights (7 circuits) sheets alongside dedicated full-screen WebRTC Camera &amp; Music Assistant decks.
+
+<details open>
+<summary><strong>🏠 3D Isometric Floorplan &amp; Native Neon Honeycomb Menus (5 Screens)</strong></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=tablet"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/01_3d_floorplan_den.webp?v=1" width="460" alt="3D Floorplan Den Kiosk"/></a><br><sub><b>3D Isometric Floorplan — Main Den Wall Kiosk</b></sub></td>
+    <td align="center" width="50%"><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=tablet"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/02_3d_floorplan_ensuite.webp?v=1" width="460" alt="3D Floorplan Master Ensuite Kiosk"/></a><br><sub><b>Master Ensuite Kiosk — Secure Mode &amp; Room Dock</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/03_honeycomb_kitchen.webp?v=1" width="460" alt="Kitchen Native Neon Honeycomb"/></a><br><sub><b>Native Neon Honeycomb — Kitchen 7-Hex Radial Menu</b></sub></td>
+    <td align="center" width="50%"><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/04_honeycomb_garage.webp?v=1" width="460" alt="Garage Native Neon Honeycomb"/></a><br><sub><b>Native Neon Honeycomb — Garage (2-Tap Safety Door)</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/05_honeycomb_patio.webp?v=1" width="460" alt="Patio Native Neon Honeycomb"/></a><br><sub><b>Native Neon Honeycomb — Patio Outdoor Command</b></sub></td>
+    <td align="center" width="50%"><b><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim">⚡ Tap Rooms Live in the<br>3D Floorplan &amp; Honeycomb Simulator →</a></b><br><sub>Click pulsing Kitchen, Garage &amp; Patio hotspots directly on the 3D floorplan</sub></td>
+  </tr>
+</table>
+</details>
+
+<details open>
+<summary><strong>🌃 Dynamic Photo-Realistic Exterior Twin — 3 Live Lighting States (3 Screens)</strong></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/06_exterior_lights_off.webp?v=1" width="460" alt="Exterior Twin All Lights Off"/></a><br><sub><b>Exterior Twin — Nocturnal Baseline (6 Cams + 5-Pill Dock)</b></sub></td>
+    <td align="center" width="50%"><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/07_exterior_ext_lights_on.webp?v=1" width="460" alt="Exterior Twin Exterior Lights On"/></a><br><sub><b>Exterior Twin — Live Exterior Floods &amp; Eaves Active</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/08_exterior_int_lights_on.webp?v=1" width="460" alt="Exterior Twin Interior Window Glow"/></a><br><sub><b>Exterior Twin — Live Interior Window Glow (7 Rooms)</b></sub></td>
+    <td align="center" width="50%"><b><a href="https://dino-tech.github.io/Home-Assistant-Main/?mode=sim">💡 Toggle House Lights Live<br>in the Exterior Lighting Simulator →</a></b><br><sub>Crossfade All Off / Exterior Lights / Interior Glow right in your browser</sub></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><strong>🎛️ Built-In Neon Command Modals — Security, Climate &amp; Lighting Matrices (4 Screens)</strong></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/09_modal_security_shield.webp?v=1" width="460" alt="Security Locks and Safety Shield Modal"/><br><sub><b>Security, YoLink Locks &amp; 17-Sensor Safety Shield</b></sub></td>
+    <td align="center" width="50%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/10_modal_climate_control.webp?v=1" width="460" alt="Dual-Zone Climate Control Modal"/><br><sub><b>Dual-Zone Climate Control (Den Nest + Kitchen Mini-Split)</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/11_modal_interior_lights.webp?v=1" width="460" alt="Interior Lights 14-Room Matrix Modal"/><br><sub><b>Interior Lights Matrix (14 Rooms + Master All-Off)</b></sub></td>
+    <td align="center" width="50%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/12_modal_exterior_lights.webp?v=1" width="460" alt="Exterior Lights 7-Circuit Matrix Modal"/><br><sub><b>Exterior Lights Matrix (7 Circuits + Independent Patio LEDs)</b></sub></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><strong>🎥 Full-Screen WebRTC Camera Deck &amp; Music Assistant Expressive HUD (2 Screens)</strong></summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/13_kiosk_cameras_webrtc.webp?v=1" width="460" alt="Full-Screen Live WebRTC Camera Deck"/><br><sub><b>16:9 Direct go2rtc WebRTC Camera Deck (11 Cameras)</b></sub></td>
+    <td align="center" width="50%"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/docs/screenshots_tablet/14_kiosk_music_assistant.webp?v=1" width="460" alt="Music Assistant Expressive Full-Screen HUD"/><br><sub><b>Music Assistant Expressive HUD + Neon Return Bar</b></sub></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><strong>🏛️ Legacy Wall Tablet UI Archive (Fully Kiosk Video Wallpapers)</strong></summary>
+<br>
+<p>Original single-screen video wallpaper tablet dashboard with motion wake/sleep and voice activation:</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/menu9.2.jpg" width="90%" alt="Legacy Fully Kiosk Wall Tablet Dashboard" />
+</p>
+</details>
 
 <hr>
 
