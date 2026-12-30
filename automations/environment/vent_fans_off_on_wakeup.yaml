@@ -1,0 +1,23 @@
+- id: 'vent_fans_off_on_wakeup'
+  alias: '[Auto] Vent Fans Off on Wakeup'
+  description: >-
+    Turns off both vent fans when either person wakes up. Ensures fans that ran
+    overnight (e.g. during a termite swarm alert) are shut off automatically
+    without requiring manual intervention.
+  mode: single
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.darren_is_awake
+    to: 'on'
+    id: darren_awake
+  - trigger: state
+    entity_id: input_boolean.donna_is_awake
+    to: 'on'
+    id: donna_awake
+  actions:
+  - action: homeassistant.turn_off
+    continue_on_error: true
+    target:
+      entity_id:
+      - fan.ensuite_vent_2
+      - switch.bathroom_vent

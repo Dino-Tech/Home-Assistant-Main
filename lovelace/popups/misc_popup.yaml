@@ -1,0 +1,1318 @@
+# Popup: misc_popup (source group: 04_lighting_controls.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: misc_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 16px 13px 14px 13px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 16% 6%, rgba(0, 229, 255, 0.18), transparent 48%),
+            radial-gradient(circle at 86% 88%, rgba(255, 159, 28, 0.14), rgba(6, 9, 20, 0.98) 66%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.52) !important;
+          box-shadow: 0 0 24px rgba(0, 229, 255, 0.24), inset 0 0 30px rgba(168, 85, 247, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. SYSTEM & MISC HEADER + 3 LIVE PILLS ──
+      - type: custom:button-card
+        entity: sensor.mainups_status
+        triggers_update:
+          - sensor.mainups_status
+          - sensor.mainups_battery_charge
+          - sensor.mainups_load
+          - input_boolean.cfe_on
+          - device_tracker.fmd_pixel8pro
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 0 11px 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const upsSt = states['sensor.mainups_status']?.state || 'Unknown';
+              const upsOk = upsSt.toLowerCase().includes('online');
+              const upsBatt = Math.round(parseFloat(states['sensor.mainups_battery_charge']?.state) || 0);
+              const upsLoad = Math.round(parseFloat(states['sensor.mainups_load']?.state) || 0);
+              const upsCol = !upsOk ? '#ff3b5c' : (upsBatt < 80 ? '#ff9f1c' : '#39ff14');
+              const upsTxt = upsOk ? `UPS ${upsBatt}% · ${upsLoad}%` : `UPS ${upsSt.toUpperCase()}`;
+
+              const cfeOn = states['input_boolean.cfe_on']?.state === 'on';
+              const cfeCol = cfeOn ? '#ff9f1c' : '#64748b';
+              const cfeTxt = cfeOn ? 'COFFEE ARMED' : 'COFFEE OFF';
+
+              const fmd = states['device_tracker.fmd_pixel8pro']?.state || 'unknown';
+              const fmdHome = fmd === 'home';
+              const fmdCol = fmdHome ? '#00e5ff' : '#c084fc';
+              const fmdTxt = `FMD ${fmd.replace(/_/g, ' ').toUpperCase()}`;
+
+              const pill = (col, txt) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; background:${col}1a; border:1.5px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.4px; color:${col}; white-space:nowrap; box-shadow:0 0 8px ${col}20;">
+                  <span style="width:5px; height:5px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 5px;"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:9px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; flex:0 0 21px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:tune-variant" style="--mdc-icon-size:21px; color:#00e5ff; filter:drop-shadow(0 0 8px #00e5ff);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15px; font-weight:800; letter-spacing:1.5px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.65); white-space:nowrap;">
+                      SYSTEM &amp; MISC &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:5px; flex-wrap:nowrap; width:100%;">
+                    ${pill(upsCol, upsTxt)}
+                    ${pill(cfeCol, cfeTxt)}
+                    ${pill(fmdCol, fmdTxt)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2A. COFFEE MAKER SCHEDULE & QUICK-BREW DECK ──
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: vertical-stack
+            cards:
+              - type: custom:button-card
+                entity: input_boolean.cfe_on
+                triggers_update:
+                  - input_boolean.cfe_on
+                  - input_datetime.cfe_on
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: input_boolean.toggle
+                  target:
+                    entity_id: input_boolean.cfe_on
+                hold_action:
+                  action: more-info
+                styles:
+                  card:
+                    - background: transparent
+                    - border: none
+                    - box-shadow: none
+                    - border-radius: 0
+                    - padding: 0
+                    - overflow: visible
+                  grid:
+                    - grid-template-areas: '"c"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    c:
+                      - width: 100%
+                custom_fields:
+                  c: |
+                    [[[
+                      const armed = entity?.state === 'on';
+                      const h = states['input_datetime.cfe_on']?.attributes?.hour ?? 6;
+                      const m = states['input_datetime.cfe_on']?.attributes?.minute ?? 0;
+                      const ampm = h >= 12 ? 'PM' : 'AM';
+                      const h12 = h % 12 || 12;
+                      const timeStr = `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+                      const col = armed ? '#ff9f1c' : '#64748b';
+                      const bg = armed
+                        ? 'linear-gradient(145deg, rgba(48,28,8,0.92), rgba(14,10,20,0.96))'
+                        : 'rgba(10,16,30,0.90)';
+                      const bdr = armed ? '#ff9f1c' : 'rgba(255,159,28,0.34)';
+                      const shd = armed ? '0 0 12px rgba(255,159,28,0.30)' : 'none';
+                      return `
+                        <div style="box-sizing:border-box; width:100%; height:62px; padding:9px 11px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; align-items:center; gap:9px;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; flex:0 0 32px; border-radius:9px; background:${col}1f; border:1px solid ${col}60; overflow:hidden; line-height:1;">
+                            <ha-icon icon="mdi:coffee-outline" style="--mdc-icon-size:20px; color:${col}; filter:${armed ? 'drop-shadow(0 0 5px ' + col + ')' : 'none'};"></ha-icon>
+                          </span>
+                          <div style="display:flex; flex-direction:column; gap:3px; min-width:0; text-align:left;">
+                            <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${armed ? '#fef3c7' : '#cbd5e1'}; white-space:nowrap;">COFFEE AUTO</span>
+                            <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:700; color:${col}; white-space:nowrap;">${armed ? 'ON · ' + timeStr : 'OFF · ' + timeStr}</span>
+                          </div>
+                        </div>`;
+                    ]]]
+
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:button-card
+                    entity: switch.coffee_maker
+                    show_icon: false
+                    show_name: false
+                    show_state: false
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    styles:
+                      card:
+                        - background: transparent
+                        - border: none
+                        - box-shadow: none
+                        - border-radius: 0
+                        - padding: 0
+                        - overflow: visible
+                      grid:
+                        - grid-template-areas: '"c"'
+                        - grid-template-columns: 1fr
+                      custom_fields:
+                        c:
+                          - width: 100%
+                    custom_fields:
+                      c: |
+                        [[[
+                          const on = entity?.state === 'on';
+                          const col = on ? '#39ff14' : '#94a3b8';
+                          return `
+                            <div style="box-sizing:border-box; width:100%; height:58px; padding:7px 4px; border-radius:13px; background:${on ? 'rgba(14,44,20,0.92)' : 'rgba(10,16,30,0.90)'}; border:1.5px solid ${on ? '#39ff14' : 'rgba(255,159,28,0.28)'}; box-shadow:${on ? '0 0 10px rgba(57,255,20,0.32)' : 'none'}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+                              <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                                <ha-icon icon="mdi:coffee-maker" style="--mdc-icon-size:20px; color:${on ? col : '#ff9f1c'};"></ha-icon>
+                              </span>
+                              <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f0fdf4' : '#cbd5e1'}; white-space:nowrap;">POT ${on ? 'ON' : 'OFF'}</span>
+                            </div>`;
+                        ]]]
+
+                  - type: custom:button-card
+                    entity: switch.keurig_coffee_maker
+                    show_icon: false
+                    show_name: false
+                    show_state: false
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    styles:
+                      card:
+                        - background: transparent
+                        - border: none
+                        - box-shadow: none
+                        - border-radius: 0
+                        - padding: 0
+                        - overflow: visible
+                      grid:
+                        - grid-template-areas: '"c"'
+                        - grid-template-columns: 1fr
+                      custom_fields:
+                        c:
+                          - width: 100%
+                    custom_fields:
+                      c: |
+                        [[[
+                          const on = entity?.state === 'on';
+                          const col = on ? '#39ff14' : '#94a3b8';
+                          return `
+                            <div style="box-sizing:border-box; width:100%; height:58px; padding:7px 4px; border-radius:13px; background:${on ? 'rgba(14,44,20,0.92)' : 'rgba(10,16,30,0.90)'}; border:1.5px solid ${on ? '#39ff14' : 'rgba(255,159,28,0.28)'}; box-shadow:${on ? '0 0 10px rgba(57,255,20,0.32)' : 'none'}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+                              <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                                <ha-icon icon="mdi:coffee" style="--mdc-icon-size:20px; color:${on ? col : '#ff9f1c'};"></ha-icon>
+                              </span>
+                              <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f0fdf4' : '#cbd5e1'}; white-space:nowrap;">KEURIG</span>
+                            </div>`;
+                        ]]]
+
+          - type: custom:time-picker-card
+            entity: input_datetime.cfe_on
+            hour_mode: 12
+            hour_step: 1
+            minute_step: 5
+            layout:
+              hour_mode: single
+              align_controls: right
+              name: inside
+              thin: true
+              embedded: true
+            hide:
+              seconds: true
+              name: true
+              icon: true
+            link_values: false
+            uix:
+              style: |
+                :host {
+                  --time-picker-accent-color: #ff9f1c !important;
+                  --time-picker-elements-background-color: rgba(255, 159, 28, 0.22) !important;
+                  --time-picker-text-color: #fef3c7 !important;
+                  --time-picker-icon-color: #ff9f1c !important;
+                  --time-picker-border-radius: 10px !important;
+                }
+                ha-card {
+                  box-sizing: border-box !important;
+                  border-radius: 14px !important;
+                  background: linear-gradient(145deg, rgba(24, 16, 10, 0.92), rgba(10, 14, 26, 0.96)) !important;
+                  border: 1.5px solid rgba(255, 159, 28, 0.48) !important;
+                  box-shadow: 0 0 12px rgba(255, 159, 28, 0.16) !important;
+                  --primary-text-color: #fef3c7 !important;
+                  --accent-color: #ff9f1c !important;
+                  --primary-color: #ff9f1c !important;
+                  --time-picker-accent-color: #ff9f1c !important;
+                  --time-picker-elements-background-color: rgba(255, 159, 28, 0.22) !important;
+                  --time-picker-text-color: #fef3c7 !important;
+                  --time-picker-icon-color: #ff9f1c !important;
+                  --time-picker-border-radius: 10px !important;
+                  height: 128px !important;
+                  display: flex !important;
+                  align-items: center !important;
+                  justify-content: center !important;
+                  padding: 2px 4px !important;
+                }
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 8px
+
+      # ── 2B. COFFEE AUTO-SHUTOFF 6-STEP QUICK BAR (5m – 30m) ──
+      - type: grid
+        columns: 7
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: input_number.cfe_off
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:36px; border-radius:10px; background:rgba(24,16,8,0.88); border:1px solid rgba(255,159,28,0.34); display:flex; align-items:center; justify-content:center;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:av-timer" style="--mdc-icon-size:18px; color:#ff9f1c;"></ha-icon>
+                      </span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_number.cfe_off
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.cfe_off
+              data:
+                value: 5
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = Math.round(parseFloat(entity?.state) || 0) === 5;
+                  return `<div style="box-sizing:border-box; width:100%; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:${active ? 'rgba(255,159,28,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#ff9f1c' : 'rgba(255,159,28,0.24)'}; box-shadow:${active ? '0 0 9px rgba(255,159,28,0.38)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#fef3c7' : '#94a3b8'};">5m</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_number.cfe_off
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.cfe_off
+              data:
+                value: 10
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = Math.round(parseFloat(entity?.state) || 0) === 10;
+                  return `<div style="box-sizing:border-box; width:100%; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:${active ? 'rgba(255,159,28,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#ff9f1c' : 'rgba(255,159,28,0.24)'}; box-shadow:${active ? '0 0 9px rgba(255,159,28,0.38)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#fef3c7' : '#94a3b8'};">10m</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_number.cfe_off
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.cfe_off
+              data:
+                value: 15
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = Math.round(parseFloat(entity?.state) || 0) === 15;
+                  return `<div style="box-sizing:border-box; width:100%; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:${active ? 'rgba(255,159,28,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#ff9f1c' : 'rgba(255,159,28,0.24)'}; box-shadow:${active ? '0 0 9px rgba(255,159,28,0.38)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#fef3c7' : '#94a3b8'};">15m</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_number.cfe_off
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.cfe_off
+              data:
+                value: 20
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = Math.round(parseFloat(entity?.state) || 0) === 20;
+                  return `<div style="box-sizing:border-box; width:100%; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:${active ? 'rgba(255,159,28,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#ff9f1c' : 'rgba(255,159,28,0.24)'}; box-shadow:${active ? '0 0 9px rgba(255,159,28,0.38)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#fef3c7' : '#94a3b8'};">20m</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_number.cfe_off
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.cfe_off
+              data:
+                value: 25
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = Math.round(parseFloat(entity?.state) || 0) === 25;
+                  return `<div style="box-sizing:border-box; width:100%; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:${active ? 'rgba(255,159,28,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#ff9f1c' : 'rgba(255,159,28,0.24)'}; box-shadow:${active ? '0 0 9px rgba(255,159,28,0.38)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#fef3c7' : '#94a3b8'};">25m</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_number.cfe_off
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_number.set_value
+              target:
+                entity_id: input_number.cfe_off
+              data:
+                value: 30
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = Math.round(parseFloat(entity?.state) || 0) === 30;
+                  return `<div style="box-sizing:border-box; width:100%; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:${active ? 'rgba(255,159,28,0.24)' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${active ? '#ff9f1c' : 'rgba(255,159,28,0.24)'}; box-shadow:${active ? '0 0 9px rgba(255,159,28,0.38)' : 'none'}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#fef3c7' : '#94a3b8'};">30m</div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      # ── 3. UPS & HOME ASSISTANT TELEMETRY STRIP (4 TILES) ──
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: sensor.mainups_battery_charge
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const pct = Math.min(100, Math.max(0, Math.round(parseFloat(entity?.state) || 0)));
+                  const col = pct >= 80 ? '#39ff14' : (pct >= 40 ? '#ff9f1c' : '#ff3b5c');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:13px; background:rgba(9,16,30,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; flex:0 0 19px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:battery-charging-100" style="--mdc-icon-size:19px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:12.5px; font-weight:900; color:#f8fafc;">${pct}%</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col};">UPS BATT</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.mainups_load
+            triggers_update:
+              - sensor.mainups_load
+              - sensor.mainups_input_voltage
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const load = Math.round(parseFloat(entity?.state) || 0);
+                  const v = Math.round(parseFloat(states['sensor.mainups_input_voltage']?.state) || 0);
+                  const col = load >= 75 ? '#ff3b5c' : (load >= 45 ? '#ff9f1c' : '#ffd60a');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:13px; background:rgba(9,16,30,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; flex:0 0 19px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:lightning-bolt" style="--mdc-icon-size:19px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:12.5px; font-weight:900; color:#f8fafc;">${load}%</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col};">${v ? v + 'V LOAD' : 'UPS LOAD'}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.mainups_status
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const st = entity?.state || '--';
+                  const ok = st.toLowerCase().includes('online');
+                  const col = ok ? '#00e5ff' : '#ff3b5c';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:13px; background:rgba(9,16,30,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; flex:0 0 19px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:server-network" style="--mdc-icon-size:19px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:900; color:#f8fafc; white-space:nowrap;">${st.toUpperCase()}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col};">UPS LINE</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: update.home_assistant_supervisor_update
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const upd = entity?.state === 'on';
+                  const ver = entity?.attributes?.installed_version || '--';
+                  const col = upd ? '#ff9f1c' : '#38bdf8';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:13px; background:rgba(9,16,30,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; flex:0 0 19px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:home-assistant" style="--mdc-icon-size:19px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:900; color:#f8fafc; white-space:nowrap;">${upd ? 'UPDATE' : ver}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col};">SUPERVISOR</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      # ── 4A. HOUSE ALERTS & CACHE UTILITY (DOOR ALERTS | EXTREME HEAT) ──
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: input_boolean.door_announcements
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#00e5ff' : '#64748b';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px; border-radius:13px; background:${on ? 'linear-gradient(140deg, rgba(8,36,52,0.92), rgba(9,16,30,0.96))' : 'rgba(9,16,30,0.88)'}; border:1.5px solid ${on ? '#00e5ff' : 'rgba(148,163,184,0.24)'}; box-shadow:${on ? '0 0 12px rgba(0,229,255,0.25)' : 'none'}; display:flex; align-items:center; gap:8px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:account-tie-voice" style="--mdc-icon-size:21px; color:${col}; filter:${on ? 'drop-shadow(0 0 6px ' + col + ')' : 'none'};"></ha-icon>
+                      </span>
+                      <div style="display:flex; flex-direction:column; gap:1px; text-align:left; min-width:0;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${on ? '#e0f2fe' : '#cbd5e1'}; white-space:nowrap;">DOOR ALERTS</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${col};">${on ? 'ACTIVE' : 'MUTED'}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_boolean.extreme_heat_active
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: fire-dom-event
+              uix:
+                action: clear_cache
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#ff3b5c' : '#64748b';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px; border-radius:13px; background:${on ? 'linear-gradient(140deg, rgba(58,12,24,0.92), rgba(14,10,20,0.96))' : 'rgba(9,16,30,0.88)'}; border:1.5px solid ${on ? '#ff3b5c' : 'rgba(148,163,184,0.24)'}; box-shadow:${on ? '0 0 12px rgba(255,59,92,0.30)' : 'none'}; display:flex; align-items:center; gap:8px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:fire-alert" style="--mdc-icon-size:21px; color:${col}; filter:${on ? 'drop-shadow(0 0 6px ' + col + ')' : 'none'};"></ha-icon>
+                      </span>
+                      <div style="display:flex; flex-direction:column; gap:1px; text-align:left; min-width:0;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${on ? '#ffe4e6' : '#cbd5e1'}; white-space:nowrap;">EXTREME HEAT</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${on ? '#ff3b5c' : '#94a3b8'};">${on ? 'ACTIVE' : 'HOLD: CACHE'}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 8px
+
+      # ── 4B. CAMERA SNAPSHOT / MOTION ALERTS (FRONT | SIDE | GARAGE/PATIO) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: input_boolean.front_alerts_snapshot
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#39ff14' : '#64748b';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:13px; background:${on ? 'rgba(14,42,20,0.92)' : 'rgba(9,16,30,0.88)'}; border:1.5px solid ${on ? '#39ff14' : 'rgba(148,163,184,0.22)'}; box-shadow:${on ? '0 0 10px rgba(57,255,20,0.26)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:cctv" style="--mdc-icon-size:20px; color:${col};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f0fdf4' : '#cbd5e1'};">FRONT CAM</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col};">${on ? 'ON' : 'OFF'}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_boolean.side_alerts_snapshot
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#39ff14' : '#64748b';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:13px; background:${on ? 'rgba(14,42,20,0.92)' : 'rgba(9,16,30,0.88)'}; border:1.5px solid ${on ? '#39ff14' : 'rgba(148,163,184,0.22)'}; box-shadow:${on ? '0 0 10px rgba(57,255,20,0.26)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:cctv" style="--mdc-icon-size:20px; color:${col};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f0fdf4' : '#cbd5e1'};">SIDE CAM</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col};">${on ? 'ON' : 'OFF'}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_boolean.patio_garage_alerts
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#39ff14' : '#64748b';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:13px; background:${on ? 'rgba(14,42,20,0.92)' : 'rgba(9,16,30,0.88)'}; border:1.5px solid ${on ? '#39ff14' : 'rgba(148,163,184,0.22)'}; box-shadow:${on ? '0 0 10px rgba(57,255,20,0.26)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:garage-alert" style="--mdc-icon-size:20px; color:${col};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f0fdf4' : '#cbd5e1'}; white-space:nowrap;">GAR / PATIO</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col};">${on ? 'ON' : 'OFF'}</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 8px
+
+      # ── 4C. NWS TTS MUTE BUTTON + LIVE MUTE TIMER ──
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: input_button.nws_alert_2_hour_stop
+            triggers_update:
+              - timer.nws_tts_mute
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_button.press
+              target:
+                entity_id: input_button.nws_alert_2_hour_stop
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const active = states['timer.nws_tts_mute']?.state === 'active';
+                  const col = active ? '#ff9f1c' : '#38bdf8';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px; border-radius:13px; background:${active ? 'rgba(48,26,8,0.90)' : 'rgba(9,20,36,0.90)'}; border:1.5px solid ${col}66; display:flex; align-items:center; gap:8px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:weather-pouring" style="--mdc-icon-size:21px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <div style="display:flex; flex-direction:column; gap:1px; text-align:left; min-width:0;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e0f2fe; white-space:nowrap;">MUTE NWS (2H)</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col};">${active ? 'TAP: EXTEND' : 'TAP TO MUTE'}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: timer.nws_tts_mute
+            triggers_update:
+              - timer.nws_tts_mute
+              - binary_sensor.nws_alerts_api_status
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const active = entity?.state === 'active';
+                  const col = active ? '#ff9f1c' : '#64748b';
+                  const apiOk = states['binary_sensor.nws_alerts_api_status']?.state === 'on';
+                  const apiCol = apiOk ? '#39ff14' : '#ff3b5c';
+                  const apiTxt = apiOk ? 'GPS OK' : 'API ERR';
+                  let sub = 'IDLE · 2H';
+                  if (active && entity?.attributes?.finishes_at) {
+                    const remM = Math.max(0, Math.ceil((Date.parse(entity.attributes.finishes_at) - Date.now()) / 60000));
+                    sub = remM >= 60 ? `${Math.floor(remM / 60)}h ${remM % 60}m LEFT` : `${remM}m LEFT`;
+                  } else if (active) {
+                    sub = 'ACTIVE';
+                  }
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 9px; border-radius:13px; background:${active ? 'rgba(48,26,8,0.90)' : 'rgba(9,16,30,0.88)'}; border:1.5px solid ${active ? '#ff9f1c' : 'rgba(148,163,184,0.24)'}; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                      <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:timer-sand" style="--mdc-icon-size:20px; color:${col};"></ha-icon>
+                        </span>
+                        <div style="display:flex; flex-direction:column; gap:1px; text-align:left; min-width:0;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${active ? '#fef3c7' : '#cbd5e1'}; white-space:nowrap;">NWS TIMER</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:8.6px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                        </div>
+                      </div>
+                      <span style="display:inline-flex; align-items:center; gap:3px; padding:2px 5px; border-radius:999px; background:${apiCol}1a; border:1px solid ${apiCol}70; font-family:'Orbitron', sans-serif; font-size:7.6px; font-weight:800; color:${apiCol}; white-space:nowrap; flex:0 0 auto; box-shadow:0 0 6px ${apiCol}24;">
+                        <span style="width:4px; height:4px; border-radius:50%; background:${apiCol}; box-shadow:0 0 4px ${apiCol};"></span>
+                        ${apiTxt}
+                      </span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 8px
+
+      # ── 5. SPECIAL HOUSE MODES (GUEST | TERMITE SWARM | DEAD SILENT) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: input_boolean.guest_mode_active
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#c084fc' : '#64748b';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 5px; border-radius:13px; background:${on ? 'rgba(38,14,58,0.92)' : 'rgba(9,16,30,0.88)'}; border:1.5px solid ${on ? '#c084fc' : 'rgba(192,132,252,0.24)'}; box-shadow:${on ? '0 0 12px rgba(192,132,252,0.30)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; flex:0 0 21px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:account-group" style="--mdc-icon-size:21px; color:${col};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f3e8ff' : '#cbd5e1'}; white-space:nowrap;">GUEST MODE</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col};">${on ? 'ACTIVE' : 'OFF'}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_boolean.termite_swarm
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#ff9f1c' : '#64748b';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 5px; border-radius:13px; background:${on ? 'rgba(52,28,8,0.92)' : 'rgba(9,16,30,0.88)'}; border:1.5px solid ${on ? '#ff9f1c' : 'rgba(255,159,28,0.24)'}; box-shadow:${on ? '0 0 12px rgba(255,159,28,0.32)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; flex:0 0 21px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:bug-outline" style="--mdc-icon-size:21px; color:${col};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#fef3c7' : '#cbd5e1'}; white-space:nowrap;">TERMITES</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col};">${on ? 'SWARM ON' : 'OFF'}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: input_boolean.silent_mode_darren
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#f472b6' : '#64748b';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 5px; border-radius:13px; background:${on ? 'rgba(54,14,38,0.92)' : 'rgba(9,16,30,0.88)'}; border:1.5px solid ${on ? '#f472b6' : 'rgba(244,114,182,0.24)'}; box-shadow:${on ? '0 0 12px rgba(244,114,182,0.32)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; flex:0 0 21px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:volume-off" style="--mdc-icon-size:21px; color:${col};"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#fce7f3' : '#cbd5e1'}; white-space:nowrap;">DEAD SILENT</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col};">${on ? 'ACTIVE' : 'OFF'}</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      # ── 6. PIXEL 8 PRO FMD TELEMETRY DECK + HIGH-FREQ TOGGLE ──
+      - type: custom:button-card
+        entity: device_tracker.fmd_pixel8pro
+        triggers_update:
+          - device_tracker.fmd_pixel8pro
+          - switch.fmd_pixel8pro_high_frequency_mode
+          - sensor.pixel_8_pro_altitude
+          - sensor.pixel_8_pro_gps_accuracy
+          - sensor.pixel_8_pro_last_poll
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"fmd"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            fmd:
+              - width: 100%
+        custom_fields:
+          fmd: |
+            [[[
+              const zone = (entity?.state || 'unknown').replace(/_/g, ' ').toUpperCase();
+              const isHome = entity?.state === 'home';
+              const zCol = isHome ? '#39ff14' : '#00e5ff';
+              const batt = entity?.attributes?.battery_level;
+
+              const altRaw = parseFloat(states['sensor.pixel_8_pro_altitude']?.state);
+              const altTxt = Number.isFinite(altRaw) ? `${altRaw.toFixed(1)} ft` : '--';
+
+              const accRaw = parseFloat(states['sensor.pixel_8_pro_gps_accuracy']?.state);
+              const accTxt = Number.isFinite(accRaw) ? `±${Math.round(accRaw)} ft` : '--';
+
+              const pollIso = states['sensor.pixel_8_pro_last_poll']?.state;
+              let pollTxt = '--';
+              if (pollIso && pollIso !== 'unknown' && pollIso !== 'unavailable') {
+                const mins = Math.max(0, Math.round((Date.now() - Date.parse(pollIso)) / 60000));
+                pollTxt = mins < 1 ? 'Just now' : (mins < 60 ? `${mins}m ago` : `${Math.floor(mins / 60)}h ${mins % 60}m`);
+              }
+
+              const stat = (lbl, val, col) => `
+                <div style="flex:1; padding:7px 6px; border-radius:10px; background:rgba(6,12,24,0.85); border:1px solid rgba(0,229,255,0.22); display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:#7dd3fc; letter-spacing:0.4px;">${lbl}</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:${col}; white-space:nowrap;">${val}</span>
+                </div>`;
+
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:11px 12px; border-radius:16px; background:linear-gradient(145deg, rgba(10,22,40,0.92), rgba(7,10,22,0.97)); border:1.5px solid rgba(0,229,255,0.42); display:flex; flex-direction:column; gap:9px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:cellphone-marker" style="--mdc-icon-size:20px; color:#00e5ff; filter:drop-shadow(0 0 6px #00e5ff);"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:#e0f2fe; letter-spacing:0.6px; white-space:nowrap;">PIXEL 8 PRO FMD</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                      ${batt !== undefined ? `<span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:#94a3b8;">${batt}%</span>` : ''}
+                      <span style="padding:3px 8px; border-radius:999px; background:${zCol}1c; border:1px solid ${zCol}70; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${zCol};">${zone}</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:6px; width:100%;">
+                    ${stat('ALTITUDE', altTxt, '#e0f2fe')}
+                    ${stat('GPS ACC', accTxt, '#38bdf8')}
+                    ${stat('LAST POLL', pollTxt, '#c084fc')}
+                  </div>
+                </div>`;
+            ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 7px
+
+      - type: custom:button-card
+        entity: switch.fmd_pixel8pro_high_frequency_mode
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hf"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hf:
+              - width: 100%
+        custom_fields:
+          hf: |
+            [[[
+              const on = entity?.state === 'on';
+              const col = on ? '#ff9f1c' : '#7dd3fc';
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:10px 13px; border-radius:13px; background:${on ? 'linear-gradient(135deg, rgba(56,28,8,0.92), rgba(14,12,24,0.96))' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${on ? '#ff9f1c' : 'rgba(0,229,255,0.28)'}; box-shadow:${on ? '0 0 12px rgba(255,159,28,0.32)' : 'none'}; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:run-fast" style="--mdc-icon-size:20px; color:${col}; filter:${on ? 'drop-shadow(0 0 6px ' + col + ')' : 'none'};"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${on ? '#fef3c7' : '#cbd5e1'}; letter-spacing:0.6px;">FMD HIGH-FREQUENCY MODE</span>
+                  </div>
+                  <span style="padding:3px 9px; border-radius:999px; background:${col}1f; border:1px solid ${col}68; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${col};">${on ? 'ON' : 'OFF'}</span>
+                </div>`;
+            ]]]

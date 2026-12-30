@@ -1,0 +1,36 @@
+---
+# Coffee automations - migrated from packages/coffeemaker.yaml
+- id: "1989452257782125255"
+  alias: Coffee - Timer On
+  initial_state: True
+  triggers:
+    - trigger: template
+      value_template: >
+        {{ states('sensor.time') == states('input_datetime.cfe_on')[:5] }}
+  conditions:
+    condition: state
+    entity_id: input_boolean.cfe_on
+    state: "on"
+  action:
+    - action: homeassistant.turn_off
+      data:
+        entity_id: input_boolean.cfe_on
+    - action: homeassistant.turn_on
+      data:
+        entity_id: switch.coffee_maker
+    - action: notify.mobile_app_pixel_8_pro
+      data_template:
+        message: "Coffee maker is on and will turn off in ({{ states('input_number.cfe_off') | int }} minutes)"
+- id: "19894522577824458255"
+  alias: Coffee - Auto Off
+  initial_state: True
+  triggers:
+    - trigger: state
+      entity_id: switch.coffee_maker
+      to: "on"
+  conditions:
+    condition: state
+    entity_id: input_boolean.cfe_off
+    state: "on"
+  action:
+    - action: script.cfe_off

@@ -1,0 +1,60 @@
+- id: "bed_occupancy_night_path_lights"
+  alias: "Bed Occupancy - Night Path Lights"
+  description: >-
+    Turns on night path lights 5 seconds after Darren leaves bed during Sleep
+    Mode (relying on Shelly on-device brightness schedule for Bathtub Light)
+    and turns them off immediately when he returns to bed. Includes a 10-minute
+    motion-cleared safety auto-off if he gets up for the day without returning
+    to bed.
+  triggers:
+    - trigger: state
+      id: out_of_bed
+      entity_id: binary_sensor.bed_occupancy_sensor
+      from: "on"
+      to: "off"
+      for:
+        seconds: 5
+    - trigger: state
+      id: back_in_bed
+      entity_id: binary_sensor.bed_occupancy_sensor
+      from: "off"
+      to: "on"
+  conditions:
+    - condition: state
+      entity_id: input_boolean.house_mode_sleep
+      state: "on"
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: out_of_bed
+          sequence:
+            - action: light.turn_on
+              continue_on_error: true
+              target:
+                entity_id:
+                  - light.night_light_6
+                  - light.bathtub_light
+            - delay: "00:10:00"
+            - wait_template: >-
+                {{ is_state('binary_sensor.bathroom_motion_motion', 'off') and
+                   is_state('binary_sensor.guest_room_motion', 'off') }}
+              timeout: "00:30:00"
+              continue_on_timeout: false
+            - action: light.turn_off
+              continue_on_error: true
+              target:
+                entity_id:
+                  - light.night_light_6
+                  - light.bathtub_light
+        - conditions:
+            - condition: trigger
+              id: back_in_bed
+          sequence:
+            - action: light.turn_off
+              continue_on_error: true
+              target:
+                entity_id:
+                  - light.night_light_6
+                  - light.bathtub_light
+  mode: restart

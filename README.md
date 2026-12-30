@@ -306,7 +306,21 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 
 <hr>
 
-<h1>Screenshots</h1>
+<h1>Repository Map &amp; Screenshots</h1>
+
+<details open>
+<summary><strong>📁 Clean Active Code Architecture &amp; Legacy Reference Archive</strong></summary>
+<br>
+
+| Folder | What Lives Here |
+| :--- | :--- |
+| **[`lovelace/popups/`](lovelace/popups)** | **36 active popups — 1 file per popup** (`<popup_card_id>.yaml`, loaded automatically via `!include_dir_merge_list`) for instant browsing &amp; editing |
+| **[`lovelace/dashboards/`](lovelace/dashboards)** | Active YAML dashboards — Wall-Kiosk 3D Twin (`test/views/24_kiosk_den.yaml`–`29_kiosk_ensuite.yaml`), `cast/`, &amp; `mass/` |
+| **[`www/custom-lovelace/`](www/custom-lovelace)** | **9 active custom Neon JS cards** (`neon-home-twin-card.js`, `neon-kiosk-cameras-card.js`, `neon-kiosk-weather-card.js`, `neon-radar-hud-card.js`, `neon-rss-hud-card.js`, `neon-climate-card.js`, `weather-neon-card.js`, `comfort-schedule-cards.js`, `animated-background.js`) |
+| **[`automations/`](automations) &amp; [`includes/`](includes)** | **135 modular YAML automations** + **22 active includes** (sanitized) |
+| **[`archive/`](archive)** | **Non-destructive legacy reference archive** ([`archive/README.md`](archive/README.md)) — retired popups, 23 legacy views, 16 scratch test views, retired includes, &amp; `old_ui-lovelace.yaml` preserved for anyone using older patterns |
+
+</details>
 
 <h3 id="mobile">
   :iphone: Mobile Neon HUD Showcase (Pixel 8 Pro / Pixel 10a)
@@ -314,8 +328,8 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 </h3>
 
 <p align="center">
-  <strong>26 Live Neon Cyberpunk Mobile Screens &amp; Modular HUD Popups</strong><br>
-  <sub>Built with custom <code>button-card</code> glassmorphism, UIX styling, live WebRTC camera feeds, and modular popup files under <code>lovelace/popups/</code>.</sub>
+  <strong>26 Live Neon Cyberpunk Mobile Screens &amp; Single-File Modular HUD Popups</strong><br>
+  <sub>Built with custom <code>button-card</code> glassmorphism, UIX styling, live WebRTC camera feeds, and 36 single-file popups under <a href="lovelace/popups"><code>lovelace/popups/</code></a>.</sub>
 </p>
 
 <!-- Interactive 3D Coverflow Swiper CTA Button -->
@@ -430,7 +444,7 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 
 <p align="center">
   <strong>14 Live Zero-Scroll Wall-Kiosk Views &bull; Custom 3D Floorplan, Native Neon Honeycomb &amp; Live Lighting Twin</strong><br>
-  <sub>Powered by custom JS card <code>neon-home-twin-card</code> on wall-mounted Digiland <code>DL1036</code> kiosks (Den &amp; Master Ensuite), direct <code>go2rtc</code> WebRTC streams, and Music Assistant Expressive HUD. <i>(Refactored YAML &amp; custom card source sync coming next after legacy popup archiving.)</i></sub>
+  <sub>Powered by custom JS card <a href="www/custom-lovelace/neon-home-twin-card.js"><code>neon-home-twin-card.js</code></a> + YAML views under <a href="lovelace/dashboards/test/views"><code>lovelace/dashboards/test/views/</code></a> on wall-mounted Digiland <code>DL1036</code> kiosks (Den &amp; Master Ensuite), direct <code>go2rtc</code> WebRTC streams, and Music Assistant Expressive HUD.</sub>
 </p>
 
 <!-- Live Auto-Playing Lighting-Morph & Honeycomb Tour inside README -->

@@ -1,0 +1,43 @@
+# View: Return Home  path: /dashboard-test/my-music
+type: panel
+path: my-music
+title: Return Home
+icon: cib:apple-music
+subview: true
+cards:
+  - type: custom:my-music-library-card
+    default_tab: player
+    height: 650
+    entity: media_player.office_display
+    tabs:
+      - type: button
+        icon: mdi:home
+        name: Home
+        tap_action:
+          action: navigate
+          navigation_path: /lovelace/home
+      - type: player
+      - type: search
+      - type: library
+        sections:
+          - playlists
+          - tracks
+          - radios
+          - artists
+      - type: button
+        icon: mdi:lightbulb
+        name: Lights
+        entity: light.desk_light
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      - type: button
+        icon: mdi:sleep
+        name: Good Night
+        tap_action:
+          action: none
+        hold_action:
+          action: perform-action
+          perform_action: script.good_night
+      - type: settings

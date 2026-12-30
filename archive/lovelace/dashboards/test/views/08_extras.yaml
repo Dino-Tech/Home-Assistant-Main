@@ -1,0 +1,152 @@
+# View: extras  path: /dashboard-test/extras
+type: sections
+max_columns: 4
+title: extras
+path: extras
+icon: mdi:test-tube
+sections:
+  - type: grid
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: custom:mushroom-title-card
+            title: Sunlight Intensity
+            alignment: center
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.sun_wall_intensity_left
+                name: Left
+                icon_color: yellow
+                layout: vertical
+              - type: custom:mushroom-entity-card
+                entity: sensor.sun_wall_intensity_front
+                name: Front
+                layout: vertical
+                icon_color: yellow
+              - type: custom:mushroom-entity-card
+                entity: sensor.sun_wall_intensity_right
+                name: Right
+                layout: vertical
+                icon_color: yellow
+              - type: custom:mushroom-entity-card
+                entity: sensor.sun_wall_intensity_back
+                name: Back
+                icon_color: yellow
+                layout: vertical
+      - type: custom:mushroom-entity-card
+        icon_color: red
+        fill_container: true
+        entity: binary_sensor.office_mmotion_occupancy
+        visibility:
+          - condition: state
+            entity: binary_sensor.office_mmotion_occupancy
+            state: "on"
+      - type: custom:weather-radar-card
+        show_range: true
+        show_recenter: true
+        zoom_level: 7
+        markers:
+          - entity: person.darren
+            icon: entity_picture
+            track: entity
+        data_source: RainViewer
+        center_latitude: 30.7749
+        center_longitude: -89.7693
+        grid_options:
+          columns: full
+          rows: 14
+  - type: grid
+    cards:
+      - type: heading
+        heading: New section
+      - type: vertical-stack
+        cards:
+          - type: button
+            entity: fan.office_fan
+            tap_action:
+              action: fire-dom-event
+              honeycomb_menu:
+                autoclose: false
+                size: 250
+                buttons:
+                  - icon: mdi:desk-lamp
+                    show: true
+                    position: 0
+                    entity: light.desk_light
+                    hold_action: more-info
+                    tap_action:
+                      action: call-service
+                      service: light.toggle
+                      service_data:
+                        entity_id: entity
+                  - icon: mdi:desk-lamp
+                    show: true
+                    position: 1
+                    entity: light.desk_light
+                    hold_action: more-info
+                    tap_action:
+                      action: call-service
+                      service: light.toggle
+                      service_data:
+                        entity_id: entity
+                  - icon: mdi:floor-lamp
+                    show: true
+                    position: 2
+                    entity: light.corner_light
+                    tap_action:
+                      action: call-service
+                      service: light.toggle
+                      service_data:
+                        entity_id: entity
+                    hold_action: more-info
+                  - icon: mdi:led-strip
+                    show: true
+                    position: 3
+                    entity: light.bed_light
+                    tap_action:
+                      action: call-service
+                      service: light.toggle
+                      service_data:
+                        entity_id: entity
+                    hold_action: more-info
+                  - icon: mdi:alarm-light
+                    show: true
+                    position: 4
+                    entity: light.bed_light
+                    tap_action:
+                      action: toggle
+                      service_data:
+                        entity_id: entity
+                  - icon: mdi:desktop-classic
+                    show: true
+                    position: 5
+                    entity: light.bed_light
+                    tap_action:
+                      action: toggle
+                      service_data:
+                        entity_id: entity
+      - type: custom:room-summary-card
+        area: kitchen
+        grid_options:
+          columns: full
+        entity: light.kitchen_lights
+        entities:
+          - light.under_cabinet_lights
+        occupancy:
+          card_border_color: "#e8fd49"
+          entities:
+            - binary_sensor.kitchen_occupancy_sensors
+            - binary_sensor.kitchen_motion_sensors
+        sensor_classes:
+          - humidity
+          - illuminance
+          - temperature
+        features:
+          - show_entity_labels
+        sensor_layout: stacked
+cards: []
+header:
+  layout: responsive
+  badges_position: top
+  badges_wrap: scroll

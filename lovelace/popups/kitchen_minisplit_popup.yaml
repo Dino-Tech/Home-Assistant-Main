@@ -1,0 +1,1042 @@
+# Popup: kitchen_minisplit_popup (source group: 05_hvac_climate.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: kitchen_minisplit_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 16px 14px 16px 14px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 10%, rgba(0, 229, 255, 0.14), rgba(192, 132, 252, 0.07) 38%, rgba(7, 11, 20, 0.97) 72%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.46) !important;
+          box-shadow: 0 0 24px rgba(0, 229, 255, 0.22), inset 0 0 28px rgba(0, 229, 255, 0.05) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. UNIFIED 2-ZONE CLIMATE SWITCHER ──
+      - type: grid
+        square: false
+        columns: 2
+        cards:
+          - type: custom:button-card
+            entity: climate.den
+            triggers_update:
+              - climate.den
+              - sensor.den_temperature
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: thermostat
+            extra_styles: |
+              ha-card:active { transform: scale(0.96); }
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 15px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+                - transition: transform 0.12s ease
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const st = entity?.state || 'off';
+                  const t = parseFloat(states['sensor.den_temperature']?.state);
+                  const tTxt = isNaN(t) ? '--' : `${t.toFixed(1)}°`;
+                  const col = st === 'heat' ? '#ff7b47' : st === 'cool' ? '#00e5ff' : st === 'heat_cool' ? '#c084fc' : '#94a3b8';
+                  const lbl = st === 'heat_cool' ? 'AUTO' : st.toUpperCase();
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:56px; padding:0 10px; border-radius:15px; background:linear-gradient(145deg, rgba(12,18,34,0.85), rgba(5,9,18,0.95)); border:1px solid rgba(148,163,184,0.32); display:flex; align-items:center; justify-content:center; gap:9px;">
+                      <ha-icon icon="mdi:thermostat" style="width:auto; flex-shrink:0; --mdc-icon-size:22px; color:${col};"></ha-icon>
+                      <div style="display:flex; flex-direction:column; align-items:flex-start; line-height:1.2;">
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12px; font-weight:700; letter-spacing:0.8px; color:#cbd5e1; white-space:nowrap;">DEN HVAC</span>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; color:${col}; white-space:nowrap;">${tTxt} &bull; ${lbl}</span>
+                      </div>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            triggers_update:
+              - climate.kitchen_minisplit
+              - sensor.kitchen_temperature_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: none
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 15px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const st = entity?.state || 'off';
+                  const t = parseFloat(states['sensor.kitchen_temperature_2']?.state);
+                  const tTxt = isNaN(t) ? '--' : `${t.toFixed(1)}°`;
+                  const col = st === 'heat' ? '#ff7b47' : st === 'cool' ? '#00e5ff' : st === 'heat_cool' ? '#c084fc' : st === 'dry' ? '#ffd60a' : st === 'fan_only' ? '#2dd4bf' : '#38bdf8';
+                  const lbl = st === 'heat_cool' ? 'AUTO' : st === 'fan_only' ? 'FAN' : st.toUpperCase();
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:56px; padding:0 10px; border-radius:15px; background:linear-gradient(145deg, ${col}2e, rgba(6,11,22,0.95)); border:1.5px solid ${col}; box-shadow:0 0 14px ${col}36, inset 0 0 14px ${col}1a; display:flex; align-items:center; justify-content:center; gap:9px;">
+                      <ha-icon icon="mdi:air-conditioner" style="width:auto; flex-shrink:0; --mdc-icon-size:23px; color:${col}; filter:drop-shadow(0 0 6px ${col});"></ha-icon>
+                      <div style="display:flex; flex-direction:column; align-items:flex-start; line-height:1.2;">
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12px; font-weight:800; letter-spacing:0.8px; color:#ffffff; white-space:nowrap;">KITCHEN AC</span>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; color:${col}; white-space:nowrap;">${tTxt} &bull; ${lbl}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+      # ── 2. GLOWING SVG THERMAL DIAL + LIVE TELEMETRY HERO ──
+      - type: custom:button-card
+        entity: climate.kitchen_minisplit
+        triggers_update:
+          - climate.kitchen_minisplit
+          - sensor.kitchen_temperature_2
+          - sensor.kitchen_humidity_2
+          - sensor.kitchen_air_conditioner_outdoor_temperature
+          - sensor.outside_recent_temperature
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        extra_styles: |
+          @keyframes ms-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.88); } }
+        styles:
+          card:
+            - padding: 0
+            - border-radius: 22px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - margin-bottom: 13px
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              const a = entity?.attributes || {};
+              const mode = entity?.state || 'off';
+              const action = a.hvac_action || mode;
+              const minT = Number(a.min_temp) || 62;
+              const maxT = Number(a.max_temp) || 86;
+              const roomRaw = parseFloat(states['sensor.kitchen_temperature_2']?.state);
+              const room = isNaN(roomRaw) ? (Number(a.current_temperature) || 70) : roomRaw;
+              const humRaw = parseFloat(states['sensor.kitchen_humidity_2']?.state);
+              const hum = isNaN(humRaw) ? 0 : humRaw;
+              const unitOut = parseFloat(states['sensor.kitchen_air_conditioner_outdoor_temperature']?.state);
+              const homeOut = parseFloat(states['sensor.outside_recent_temperature']?.state);
+              const validOut = (!isNaN(unitOut) && unitOut > -20 && unitOut < 135) ? unitOut : homeOut;
+              const outTxt = isNaN(validOut) ? '--' : `${validOut.toFixed(1)}°F`;
+
+              const target = typeof a.temperature === 'number' ? a.temperature : room;
+
+              let c1 = '#64748b', c2 = '#94a3b8', glow = 'rgba(148,163,184,0.28)', statusTxt = 'SYSTEM OFF', activeRun = false;
+              if (mode === 'heat' || action === 'heating') {
+                c1 = '#ff5722'; c2 = '#ff9f1c'; glow = 'rgba(255,107,53,0.48)'; statusTxt = action === 'heating' ? 'HEATING NOW' : 'HEAT MODE'; activeRun = mode !== 'off';
+              } else if (mode === 'cool' || action === 'cooling') {
+                c1 = '#00e5ff'; c2 = '#38bdf8'; glow = 'rgba(0,229,255,0.48)'; statusTxt = action === 'cooling' ? 'COOLING NOW' : 'COOL MODE'; activeRun = mode !== 'off';
+              } else if (mode === 'heat_cool') {
+                c1 = '#00e5ff'; c2 = '#c084fc'; glow = 'rgba(192,132,252,0.42)'; statusTxt = 'AUTO MODE'; activeRun = true;
+              } else if (mode === 'dry') {
+                c1 = '#ffd60a'; c2 = '#ff9f1c'; glow = 'rgba(255,214,10,0.42)'; statusTxt = 'DRY MODE'; activeRun = true;
+              } else if (mode === 'fan_only') {
+                c1 = '#2dd4bf'; c2 = '#38bdf8'; glow = 'rgba(45,212,191,0.42)'; statusTxt = 'FAN ONLY'; activeRun = true;
+              }
+
+              const R = 96;
+              const circ = 2 * Math.PI * R;
+              const arcLen = circ * (240 / 360);
+              const frac = mode === 'off' ? 0 : Math.max(0.03, Math.min(1, (target - minT) / (maxT - minT)));
+              const fillLen = (arcLen * frac).toFixed(1);
+              const curFrac = Math.max(0, Math.min(1, (room - minT) / (maxT - minT)));
+              const curAng = (150 + 240 * curFrac) * Math.PI / 180;
+              const dotX = (140 + R * Math.cos(curAng)).toFixed(1);
+              const dotY = (118 + R * Math.sin(curAng)).toFixed(1);
+
+              const mainNum = mode === 'off' ? 'OFF' : `${Math.round(target)}°`;
+              const mainSize = mode === 'off' ? '48px' : '64px';
+              const topLbl = mode === 'off' ? 'MINI SPLIT' : 'SET TARGET';
+
+              const statBox = (lbl, val, col) => `
+                <div style="flex:1; padding:10px 5px; border-radius:14px; background:rgba(5,10,22,0.74); border:1px solid ${col}4a; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                  <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; letter-spacing:0.8px; color:#94a3b8;">${lbl}</span>
+                  <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:17.5px; font-weight:800; color:${col}; text-shadow:0 0 8px ${col}55;">${val}</span>
+                </div>`;
+
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:10px 12px 13px 12px; border-radius:22px; background:radial-gradient(circle at 50% 34%, ${c1}26, rgba(7,12,24,0.96) 68%); border:1.5px solid ${c1}77; box-shadow:inset 0 0 28px ${c1}16; display:flex; flex-direction:column; align-items:center; gap:9px;">
+                  <div style="position:relative; width:100%; max-width:325px; height:216px; display:flex; align-items:center; justify-content:center;">
+                    <svg viewBox="0 0 280 198" style="width:100%; height:100%; overflow:visible;">
+                      <defs>
+                        <linearGradient id="msArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="${c1}" />
+                          <stop offset="100%" stop-color="${c2}" />
+                        </linearGradient>
+                        <filter id="msGlow" x="-25%" y="-25%" width="150%" height="150%">
+                          <feGaussianBlur stdDeviation="3.8" result="blur" />
+                          <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                          </feMerge>
+                        </filter>
+                      </defs>
+                      <circle cx="140" cy="118" r="108" fill="none" stroke="${c1}" stroke-opacity="0.24" stroke-width="1.3" stroke-dasharray="3 6" />
+                      <circle cx="140" cy="118" r="${R}" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="15" stroke-linecap="round"
+                        stroke-dasharray="${arcLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(150 140 118)" />
+                      ${mode !== 'off' ? `
+                      <circle cx="140" cy="118" r="${R}" fill="none" stroke="url(#msArcGrad)" stroke-width="15" stroke-linecap="round"
+                        filter="url(#msGlow)" stroke-dasharray="${fillLen} ${circ.toFixed(1)}" transform="rotate(150 140 118)" />` : ''}
+                      <circle cx="${dotX}" cy="${dotY}" r="7.5" fill="#ffffff" stroke="${c2}" stroke-width="2.8" filter="url(#msGlow)" />
+                      <text x="44" y="186" text-anchor="middle" fill="#64748b" font-family="Orbitron, sans-serif" font-size="11.5" font-weight="700">${Math.round(minT)}°</text>
+                      <text x="236" y="186" text-anchor="middle" fill="#64748b" font-family="Orbitron, sans-serif" font-size="11.5" font-weight="700">${Math.round(maxT)}°</text>
+                    </svg>
+                    <div style="position:absolute; top:52px; left:0; right:0; display:flex; flex-direction:column; align-items:center; pointer-events:none;">
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:700; letter-spacing:1.8px; color:#94a3b8;">${topLbl}</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:${mainSize}; font-weight:800; line-height:1.05; color:#ffffff; text-shadow:0 0 22px ${glow}; margin-top:4px;">${mainNum}</span>
+                      <div style="margin-top:11px; display:inline-flex; align-items:center; gap:7px; padding:5px 14px; border-radius:999px; background:${c1}24; border:1px solid ${c1}88; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:${c2};">
+                        <span style="width:8px; height:8px; border-radius:50%; background:${c2}; box-shadow:0 0 8px ${c2}; ${activeRun ? 'animation:ms-pulse 1.5s ease-in-out infinite;' : ''}"></span>
+                        <span>${statusTxt}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex; width:100%; gap:8px;">
+                    ${statBox('KITCHEN', `${room.toFixed(1)}°F`, '#ffffff')}
+                    ${statBox('HUMIDITY', `${Math.round(hum)}%`, '#00e5ff')}
+                    ${statBox('OUTSIDE', outTxt, '#ffd60a')}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 3. GIANT THUMB-FRIENDLY − / TARGET / + STEPPER ──
+      - type: grid
+        square: false
+        columns: 3
+        cards:
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: script.climate_step_temp
+              data:
+                entity_id: climate.kitchen_minisplit
+                delta: -1
+            extra_styles: |
+              ha-card:active { transform: scale(0.94); }
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 17px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+                - transition: transform 0.1s ease
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const off = entity?.state === 'off';
+                  const col = off ? '#475569' : '#00e5ff';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:72px; border-radius:17px; background:linear-gradient(150deg, ${off ? 'rgba(15,23,42,0.75)' : 'rgba(0,229,255,0.22)'}, rgba(5,10,22,0.96)); border:2px solid ${off ? 'rgba(100,116,139,0.28)' : 'rgba(0,229,255,0.80)'}; box-shadow:${off ? 'none' : '0 0 18px rgba(0,229,255,0.26), inset 0 0 14px rgba(0,229,255,0.12)'}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
+                      <ha-icon icon="mdi:minus-thick" style="--mdc-icon-size:32px; color:${col}; filter:${off ? 'none' : 'drop-shadow(0 0 8px #00e5ff)'};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.7px; color:${off ? '#64748b' : '#bae6fd'};">COOLER -1°</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 17px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const a = entity?.attributes || {};
+                  const st = entity?.state || 'off';
+                  const val = st === 'off' ? 'OFF' : (typeof a.temperature === 'number' ? `${Math.round(a.temperature)}°F` : '--');
+                  const col = st === 'heat' ? '#ff7b47' : st === 'cool' ? '#00e5ff' : st === 'heat_cool' ? '#c084fc' : st === 'dry' ? '#ffd60a' : st === 'fan_only' ? '#2dd4bf' : '#64748b';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:72px; border-radius:17px; background:linear-gradient(155deg, rgba(14,20,36,0.92), rgba(5,9,18,0.97)); border:1.5px solid ${col}66; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;">
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; letter-spacing:1px; color:#94a3b8;">TARGET</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:27px; font-weight:800; color:#ffffff; text-shadow:0 0 12px ${col}88;">${val}</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: script.climate_step_temp
+              data:
+                entity_id: climate.kitchen_minisplit
+                delta: 1
+            extra_styles: |
+              ha-card:active { transform: scale(0.94); }
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 17px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+                - transition: transform 0.1s ease
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const off = entity?.state === 'off';
+                  const col = off ? '#475569' : '#ff6b35';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:72px; border-radius:17px; background:linear-gradient(150deg, ${off ? 'rgba(15,23,42,0.75)' : 'rgba(255,107,53,0.24)'}, rgba(5,10,22,0.96)); border:2px solid ${off ? 'rgba(100,116,139,0.28)' : 'rgba(255,107,53,0.84)'}; box-shadow:${off ? 'none' : '0 0 18px rgba(255,107,53,0.28), inset 0 0 14px rgba(255,107,53,0.14)'}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
+                      <ha-icon icon="mdi:plus-thick" style="--mdc-icon-size:32px; color:${col}; filter:${off ? 'none' : 'drop-shadow(0 0 8px #ff6b35)'};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.7px; color:${off ? '#64748b' : '#fed7aa'};">WARMER +1°</span>
+                    </div>`;
+                ]]]
+
+      # ── 4. MINI-SPLIT MODE SELECTOR DOCK (3x2 CRISP GRID) ──
+      - type: grid
+        square: false
+        columns: 3
+        cards:
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_hvac_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                hvac_mode: "off"
+            extra_styles: |
+              ha-card:active { transform: scale(0.95); }
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 4px
+                - transition: transform 0.1s ease
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'off';
+                  const col = on ? '#ff3b5c' : '#94a3b8';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:46px; border-radius:13px; background:${on ? 'linear-gradient(150deg, rgba(255,59,92,0.24), rgba(6,10,20,0.95))' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${on ? '#ff3b5c' : 'rgba(148,163,184,0.28)'}; box-shadow:${on ? '0 0 11px rgba(255,59,92,0.28)' : 'none'}; display:flex; align-items:center; justify-content:center; gap:7px;">
+                      <ha-icon icon="mdi:power" style="width:auto; flex-shrink:0; --mdc-icon-size:20px; color:${col};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#ffe4e6' : '#cbd5e1'}; white-space:nowrap;">OFF</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_hvac_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                hvac_mode: heat
+            extra_styles: |
+              ha-card:active { transform: scale(0.95); }
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 4px
+                - transition: transform 0.1s ease
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'heat';
+                  const col = on ? '#ff6b35' : '#94a3b8';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:46px; border-radius:13px; background:${on ? 'linear-gradient(150deg, rgba(255,107,53,0.26), rgba(6,10,20,0.95))' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${on ? '#ff6b35' : 'rgba(148,163,184,0.28)'}; box-shadow:${on ? '0 0 11px rgba(255,107,53,0.32)' : 'none'}; display:flex; align-items:center; justify-content:center; gap:7px;">
+                      <ha-icon icon="mdi:fire" style="width:auto; flex-shrink:0; --mdc-icon-size:20px; color:${col};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#ffedd5' : '#cbd5e1'}; white-space:nowrap;">HEAT</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_hvac_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                hvac_mode: cool
+            extra_styles: |
+              ha-card:active { transform: scale(0.95); }
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 4px
+                - transition: transform 0.1s ease
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'cool';
+                  const col = on ? '#00e5ff' : '#94a3b8';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:46px; border-radius:13px; background:${on ? 'linear-gradient(150deg, rgba(0,229,255,0.24), rgba(6,10,20,0.95))' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${on ? '#00e5ff' : 'rgba(148,163,184,0.28)'}; box-shadow:${on ? '0 0 11px rgba(0,229,255,0.32)' : 'none'}; display:flex; align-items:center; justify-content:center; gap:7px;">
+                      <ha-icon icon="mdi:snowflake" style="width:auto; flex-shrink:0; --mdc-icon-size:20px; color:${col};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#e0f2fe' : '#cbd5e1'}; white-space:nowrap;">COOL</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_hvac_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                hvac_mode: heat_cool
+            extra_styles: |
+              ha-card:active { transform: scale(0.95); }
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+                - transition: transform 0.1s ease
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'heat_cool';
+                  const col = on ? '#c084fc' : '#94a3b8';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:46px; border-radius:13px; background:${on ? 'linear-gradient(150deg, rgba(192,132,252,0.24), rgba(6,10,20,0.95))' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${on ? '#c084fc' : 'rgba(148,163,184,0.28)'}; box-shadow:${on ? '0 0 11px rgba(192,132,252,0.32)' : 'none'}; display:flex; align-items:center; justify-content:center; gap:7px;">
+                      <ha-icon icon="mdi:sun-snowflake-variant" style="width:auto; flex-shrink:0; --mdc-icon-size:20px; color:${col};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#f3e8ff' : '#cbd5e1'}; white-space:nowrap;">AUTO</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_hvac_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                hvac_mode: dry
+            extra_styles: |
+              ha-card:active { transform: scale(0.95); }
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+                - transition: transform 0.1s ease
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'dry';
+                  const col = on ? '#ffd60a' : '#94a3b8';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:46px; border-radius:13px; background:${on ? 'linear-gradient(150deg, rgba(255,214,10,0.22), rgba(6,10,20,0.95))' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${on ? '#ffd60a' : 'rgba(148,163,184,0.28)'}; box-shadow:${on ? '0 0 11px rgba(255,214,10,0.28)' : 'none'}; display:flex; align-items:center; justify-content:center; gap:7px;">
+                      <ha-icon icon="mdi:water-percent" style="width:auto; flex-shrink:0; --mdc-icon-size:20px; color:${col};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#fef08a' : '#cbd5e1'}; white-space:nowrap;">DRY</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_hvac_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                hvac_mode: fan_only
+            extra_styles: |
+              ha-card:active { transform: scale(0.95); }
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+                - transition: transform 0.1s ease
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'fan_only';
+                  const col = on ? '#2dd4bf' : '#94a3b8';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:46px; border-radius:13px; background:${on ? 'linear-gradient(150deg, rgba(45,212,191,0.24), rgba(6,10,20,0.95))' : 'rgba(10,16,30,0.88)'}; border:1.5px solid ${on ? '#2dd4bf' : 'rgba(148,163,184,0.28)'}; box-shadow:${on ? '0 0 11px rgba(45,212,191,0.30)' : 'none'}; display:flex; align-items:center; justify-content:center; gap:7px;">
+                      <ha-icon icon="mdi:fan" style="width:auto; flex-shrink:0; --mdc-icon-size:20px; color:${col};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.6px; color:${on ? '#ccfbf1' : '#cbd5e1'}; white-space:nowrap;">FAN</span>
+                    </div>`;
+                ]]]
+
+      # ── 5. FAN SPEED BAR (AUTO · SILENT · LOW · MED · HIGH · TURBO) ──
+      - type: grid
+        square: false
+        columns: 6
+        cards:
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_fan_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                fan_mode: auto
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.fan_mode === 'auto';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(0,229,255,0.20)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#00e5ff' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#ffffff' : '#94a3b8'};">AUTO</div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_fan_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                fan_mode: silent
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.fan_mode === 'silent';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(0,229,255,0.20)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#00e5ff' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#ffffff' : '#94a3b8'};">QUIET</div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_fan_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                fan_mode: low
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.fan_mode === 'low';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(0,229,255,0.20)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#00e5ff' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#ffffff' : '#94a3b8'};">LOW</div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_fan_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                fan_mode: medium
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.fan_mode === 'medium';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(0,229,255,0.20)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#00e5ff' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#ffffff' : '#94a3b8'};">MED</div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_fan_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                fan_mode: high
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.fan_mode === 'high';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(0,229,255,0.20)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#00e5ff' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#ffffff' : '#94a3b8'};">HIGH</div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_fan_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                fan_mode: turbo
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.fan_mode === 'turbo';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(255,159,28,0.24)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#ff9f1c' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#fef08a' : '#94a3b8'};">TURBO</div>`;
+                ]]]
+
+      # ── 6. AIRFLOW SWING BAR (OFF · VERT · HORIZ · BOTH) ──
+      - type: grid
+        square: false
+        columns: 4
+        cards:
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_swing_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                swing_mode: "off"
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.swing_mode === 'off';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(192,132,252,0.20)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#c084fc' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; gap:4px; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f3e8ff' : '#94a3b8'};">SWING OFF</div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_swing_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                swing_mode: vertical
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.swing_mode === 'vertical';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(192,132,252,0.22)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#c084fc' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; gap:4px; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f3e8ff' : '#94a3b8'};">VERTICAL</div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_swing_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                swing_mode: horizontal
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.swing_mode === 'horizontal';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(192,132,252,0.22)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#c084fc' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; gap:4px; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f3e8ff' : '#94a3b8'};">HORIZ</div>`;
+                ]]]
+          - type: custom:button-card
+            entity: climate.kitchen_minisplit
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_swing_mode
+              target:
+                entity_id: climate.kitchen_minisplit
+              data:
+                swing_mode: both
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 11px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 13px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.attributes?.swing_mode === 'both';
+                  return `<div style="box-sizing:border-box; width:100%; height:40px; border-radius:11px; background:${on ? 'rgba(192,132,252,0.22)' : 'rgba(10,16,30,0.86)'}; border:1px solid ${on ? '#c084fc' : 'rgba(148,163,184,0.26)'}; display:flex; align-items:center; justify-content:center; gap:4px; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:${on ? '#f3e8ff' : '#94a3b8'};">3D BOTH</div>`;
+                ]]]
+
+      # ── 7. LIVE ENERGY & COST LAUNCHER -> /lovelace/mini-split ──
+      - type: custom:button-card
+        entity: sensor.air_conditioner_34f607_air_conditioner_power_usage
+        triggers_update:
+          - sensor.air_conditioner_34f607_air_conditioner_power_usage
+          - sensor.mini_split_cost_today
+          - sensor.mini_split_cost_this_billing_cycle
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.sequence
+            data:
+              sequence:
+                - service: browser_mod.close_popup
+                - service: browser_mod.navigate
+                  data:
+                    path: /lovelace/mini-split
+        extra_styles: |
+          ha-card:active { transform: scale(0.97); }
+        styles:
+          card:
+            - padding: 0
+            - border-radius: 16px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - transition: transform 0.12s ease
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              const wRaw = parseFloat(entity?.state);
+              const w = isNaN(wRaw) ? 0 : wRaw;
+              const wTxt = w >= 100 ? `${Math.round(w)} W` : `${w.toFixed(1)} W`;
+              const wCol = w > 1100 ? '#ff3b5c' : w > 450 ? '#ffd60a' : '#39ff14';
+              const cToday = parseFloat(states['sensor.mini_split_cost_today']?.state);
+              const cCycle = parseFloat(states['sensor.mini_split_cost_this_billing_cycle']?.state);
+              const todayTxt = isNaN(cToday) ? '--' : `$${cToday.toFixed(2)}`;
+              const cycleTxt = isNaN(cCycle) ? '--' : `$${cCycle.toFixed(2)}`;
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:12px 14px; border-radius:16px; background:linear-gradient(145deg, rgba(10,36,24,0.90), rgba(5,10,22,0.96)); border:1.5px solid rgba(57,255,20,0.52); box-shadow:inset 0 0 18px rgba(57,255,20,0.09); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:${wCol}1a; border:1px solid ${wCol}66; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                      <ha-icon icon="mdi:lightning-bolt" style="--mdc-icon-size:21px; color:${wCol}; filter:drop-shadow(0 0 6px ${wCol});"></ha-icon>
+                    </div>
+                    <div style="display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0;">
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12px; font-weight:800; letter-spacing:0.8px; color:#ecfdf5;">ENERGY &amp; COST</span>
+                      <span style="font-size:12.5px; font-weight:700; color:#86efac; white-space:nowrap;">${wTxt} &bull; ${todayTxt} today &bull; ${cycleTxt} cycle</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:3px; padding:5px 9px; border-radius:9px; background:rgba(57,255,20,0.16); border:1px solid rgba(57,255,20,0.55); font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#39ff14; white-space:nowrap;">
+                    <span>TRENDS</span>
+                    <ha-icon icon="mdi:chevron-right" style="width:auto; flex-shrink:0; --mdc-icon-size:16px; color:#39ff14;"></ha-icon>
+                  </div>
+                </div>`;
+            ]]]

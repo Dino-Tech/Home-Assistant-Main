@@ -1,0 +1,525 @@
+# Popup: tides_popup (source group: 06_environment_celestial.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: tides_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 14px 16px 14px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 4%, rgba(0, 229, 255, 0.18), rgba(14, 165, 233, 0.08) 38%, rgba(5, 10, 22, 0.98) 74%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.52) !important;
+          box-shadow: 0 0 28px rgba(0, 229, 255, 0.24), inset 0 0 30px rgba(0, 229, 255, 0.06) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. MARINE TIDE COMMAND HEADER HUD ──
+      - type: custom:button-card
+        entity: sensor.tchefuncta_river_lake_pontchartrain_la_tide_trend
+        triggers_update:
+          - sensor.tchefuncta_river_lake_pontchartrain_la_current_tide_height
+          - sensor.msn_weather_moon_illumination
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - padding: 0
+            - margin-bottom: 14px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const rate = parseFloat(entity?.state);
+              const dirAttr = (entity?.attributes?.direction || '').toLowerCase();
+              let phase = 'SLACK WATER', pCol = '#00e5ff', pBg = 'rgba(0,229,255,0.14)', pBdr = 'rgba(0,229,255,0.55)';
+              if (dirAttr === 'rising' || (!isNaN(rate) && rate >= 0.03)) {
+                phase = 'RISING TIDE'; pCol = '#39ff14'; pBg = 'rgba(57,255,20,0.14)'; pBdr = 'rgba(57,255,20,0.58)';
+              } else if (dirAttr === 'falling' || (!isNaN(rate) && rate <= -0.03)) {
+                phase = 'FALLING TIDE'; pCol = '#ff9f1c'; pBg = 'rgba(255,159,28,0.16)'; pBdr = 'rgba(255,159,28,0.60)';
+              }
+
+              const moonRaw = parseFloat(states['sensor.msn_weather_moon_illumination']?.state);
+              const moonTxt = isNaN(moonRaw) ? 'MOON --' : `MOON ${Math.round(moonRaw)}%`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <ha-icon icon="mdi:waves" style="--mdc-icon-size:23px; width:auto; flex-shrink:0; color:#00e5ff; filter:drop-shadow(0 0 8px rgba(0,229,255,0.85));"></ha-icon>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:14.5px; font-weight:800; letter-spacing:1.2px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.65);">TCHEFUNCTE TIDES · NEON HUD</span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:6px; width:100%;">
+                    <span style="padding:5px 10px; border-radius:999px; background:${pBg}; border:1.5px solid ${pBdr}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.4px; color:${pCol}; box-shadow:0 0 10px ${pBg}; white-space:nowrap;">• ${phase}</span>
+                    <span style="padding:5px 10px; border-radius:999px; background:rgba(0,229,255,0.12); border:1.5px solid rgba(0,229,255,0.48); font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.4px; color:#7dd3fc; white-space:nowrap;">NOAA 8761993</span>
+                    <span style="padding:5px 10px; border-radius:999px; background:rgba(192,132,252,0.14); border:1.5px solid rgba(192,132,252,0.52); font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.4px; color:#d8b4fe; white-space:nowrap;">${moonTxt}</span>
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. DUAL LIVE TELEMETRY DECK (WATER LEVEL + TIDE FLOW RATE) ──
+      - type: grid
+        square: false
+        columns: 2
+        cards:
+          # LEFT: CURRENT WATER LEVEL
+          - type: custom:button-card
+            entity: sensor.tchefuncta_river_lake_pontchartrain_la_current_tide_height
+            triggers_update:
+              - sensor.tchefuncta_river_lake_pontchartrain_la_next_high_tide
+              - sensor.tchefuncta_river_lake_pontchartrain_la_next_low_tide
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const has = !isNaN(v);
+                  const val = has ? `${v >= 0 ? '+' : ''}${v.toFixed(2)}` : '--';
+
+                  const hiM = parseFloat(states['sensor.tchefuncta_river_lake_pontchartrain_la_next_high_tide']?.attributes?.height);
+                  const loM = parseFloat(states['sensor.tchefuncta_river_lake_pontchartrain_la_next_low_tide']?.attributes?.height);
+                  const hiFt = isNaN(hiM) ? 1.0 : hiM * 3.28084;
+                  const loFt = isNaN(loM) ? 0.0 : loM * 3.28084;
+                  const span = Math.max(0.1, hiFt - loFt);
+                  const pct = has ? Math.min(100, Math.max(6, Math.round(((v - loFt) / span) * 100))) : 50;
+                  const col = !has ? '#94a3b8' : pct >= 75 ? '#39ff14' : pct <= 25 ? '#2dd4bf' : '#00e5ff';
+
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:142px; padding:12px 12px 11px 12px; border-radius:18px; background:linear-gradient(155deg, rgba(6,28,46,0.92), rgba(5,10,20,0.96)); border:1.5px solid rgba(0,229,255,0.55); box-shadow:inset 0 0 18px rgba(0,229,255,0.12), 0 0 14px rgba(0,229,255,0.12); display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:#7dd3fc;">WATER LEVEL</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#94a3b8;">MLLW</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:center; gap:5px; margin:2px 0;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:30px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 12px ${col}88;">${val}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:12px; font-weight:800; color:${col};">FT</span>
+                      </div>
+                      <div style="display:flex; flex-direction:column; gap:5px; width:100%;">
+                        <div style="width:100%; height:7px; border-radius:999px; background:rgba(15,23,42,0.92); border:1px solid rgba(0,229,255,0.28); overflow:hidden;">
+                          <div style="width:${pct}%; height:100%; border-radius:999px; background:linear-gradient(90deg, #2dd4bf, #00e5ff, #39ff14); box-shadow:0 0 8px ${col};"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:#94a3b8;">
+                          <span>LOW ${loFt.toFixed(2)}</span>
+                          <span style="color:${col};">${has ? pct + '% CYCLE' : 'WAITING'}</span>
+                          <span>HI ${hiFt.toFixed(2)}</span>
+                        </div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # RIGHT: TIDE FLOW / RATE & TIDAL RANGE
+          - type: custom:button-card
+            entity: sensor.tchefuncta_river_lake_pontchartrain_la_tide_trend
+            triggers_update:
+              - sensor.tchefuncta_river_lake_pontchartrain_la_next_high_tide
+              - sensor.tchefuncta_river_lake_pontchartrain_la_next_low_tide
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const rate = parseFloat(entity?.state);
+                  const has = !isNaN(rate);
+                  const val = has ? `${rate > 0 ? '+' : ''}${rate.toFixed(2)}` : '--';
+                  const dirAttr = (entity?.attributes?.direction || '').toLowerCase();
+
+                  let dirTxt = 'SLACK / STEADY', col = '#00e5ff', bdr = 'rgba(0,229,255,0.52)', bg1 = 'rgba(6,28,44,0.92)', ico = 'mdi:minus';
+                  if (dirAttr === 'rising' || (has && rate >= 0.03)) {
+                    dirTxt = 'INCOMING FLOOD'; col = '#39ff14'; bdr = 'rgba(57,255,20,0.55)'; bg1 = 'rgba(7,34,20,0.92)'; ico = 'mdi:arrow-up-bold';
+                  } else if (dirAttr === 'falling' || (has && rate <= -0.03)) {
+                    dirTxt = 'OUTGOING EBB'; col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.58)'; bg1 = 'rgba(44,24,8,0.92)'; ico = 'mdi:arrow-down-bold';
+                  }
+
+                  const hiM = parseFloat(states['sensor.tchefuncta_river_lake_pontchartrain_la_next_high_tide']?.attributes?.height);
+                  const loM = parseFloat(states['sensor.tchefuncta_river_lake_pontchartrain_la_next_low_tide']?.attributes?.height);
+                  const rangeTxt = (!isNaN(hiM) && !isNaN(loM)) ? `${Math.abs((hiM - loM) * 3.28084).toFixed(2)} FT` : '--';
+
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:142px; padding:12px 12px 11px 12px; border-radius:18px; background:linear-gradient(155deg, ${bg1}, rgba(5,10,20,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 18px ${col}18, 0 0 14px ${col}12; display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:#e2e8f0;">TIDE FLOW</span>
+                        <ha-icon icon="${ico}" style="--mdc-icon-size:18px; width:auto; flex-shrink:0; color:${col}; filter:drop-shadow(0 0 6px ${col});"></ha-icon>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:center; gap:4px; margin:2px 0;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:27px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 10px ${col}88;">${val}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${col};">FT/HR</span>
+                      </div>
+                      <div style="display:flex; flex-direction:column; gap:4px; width:100%; padding-top:5px; border-top:1px solid rgba(148,163,184,0.16);">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:800; color:${col}; letter-spacing:0.4px;">${dirTxt}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#94a3b8;">
+                          <span>TIDAL RANGE</span>
+                          <span style="color:#e0f2fe;">${rangeTxt}</span>
+                        </div>
+                      </div>
+                    </div>`;
+                ]]]
+
+      # ── 3. NEON CHARTPLOTTER SECTION BAR ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - padding: 0
+            - margin-bottom: 8px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"bar"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            bar:
+              - width: 100%
+        custom_fields:
+          bar: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%; padding:0 2px;">
+                  <div style="display:flex; align-items:center; gap:7px;">
+                    <ha-icon icon="mdi:chart-line" style="--mdc-icon-size:18px; width:auto; flex-shrink:0; color:#00e5ff; filter:drop-shadow(0 0 6px rgba(0,229,255,0.85));"></ha-icon>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.9px; color:#e0f2fe;">24H NOAA TIDE CURVE</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; font-family:'Orbitron', sans-serif; font-size:9px; font-weight:800;">
+                    <span style="color:#ff6b6b;">● HI</span>
+                    <span style="color:#34d399;">● LO</span>
+                    <span style="color:#ffb703;">│ NOW</span>
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 4. FRAMED NOAA TIDE CHART ──
+      - type: picture-entity
+        entity: image.tchefuncta_river_lake_pontchartrain_la_tide_chart
+        show_state: false
+        show_name: false
+        camera_view: auto
+        fit_mode: contain
+        tap_action:
+          action: more-info
+        uix:
+          style: |
+            ha-card {
+              border-radius: 18px !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.50) !important;
+              background: #0a1424 !important;
+              box-shadow: 0 0 18px rgba(0, 229, 255, 0.16), inset 0 0 14px rgba(0, 229, 255, 0.08) !important;
+              overflow: hidden !important;
+              margin-bottom: 14px !important;
+            }
+            hui-image {
+              display: block !important;
+              filter: contrast(1.12) saturate(1.35) brightness(1.04) !important;
+            }
+
+      # ── 5. NEXT HIGH & NEXT LOW TIDE COUNTDOWN DECK ──
+      - type: grid
+        square: false
+        columns: 2
+        cards:
+          # NEXT HIGH TIDE
+          - type: custom:button-card
+            entity: sensor.tchefuncta_river_lake_pontchartrain_la_next_high_tide
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const iso = entity?.state;
+                  const d = (iso && iso !== 'unknown' && iso !== 'unavailable') ? new Date(iso) : null;
+                  const valid = d && !isNaN(d.getTime());
+                  const clock = valid ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '--:--';
+
+                  let dayBadge = 'NEXT', cdTxt = '--';
+                  if (valid) {
+                    const now = new Date();
+                    const diffMin = Math.round((d.getTime() - now.getTime()) / 60000);
+                    const sameDay = d.toDateString() === now.toDateString();
+                    const tom = new Date(now); tom.setDate(now.getDate() + 1);
+                    const isTom = d.toDateString() === tom.toDateString();
+                    dayBadge = diffMin < 0 ? 'PASSED' : sameDay ? 'TODAY' : isTom ? 'TOM' : d.toLocaleDateString([], { weekday: 'short' }).toUpperCase();
+                    const absM = Math.abs(diffMin);
+                    const h = Math.floor(absM / 60), m = absM % 60;
+                    cdTxt = diffMin >= 0 ? `IN ${h}h ${String(m).padStart(2, '0')}m` : `${h}h ${m}m AGO`;
+                  }
+
+                  const hM = parseFloat(entity?.attributes?.height);
+                  const hFt = !isNaN(hM) ? `${hM >= 0 ? '+' : ''}${(hM * 3.28084).toFixed(2)} FT` : '-- FT';
+
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:136px; padding:12px 12px 11px 12px; border-radius:18px; background:linear-gradient(155deg, rgba(46,16,24,0.92), rgba(6,10,20,0.96)); border:1.5px solid rgba(255,107,107,0.56); box-shadow:inset 0 0 18px rgba(255,107,107,0.12), 0 0 14px rgba(255,107,107,0.10); display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <div style="display:flex; align-items:center; gap:5px;">
+                          <ha-icon icon="mdi:arrow-up-bold-circle" style="--mdc-icon-size:19px; width:auto; flex-shrink:0; color:#ff6b6b; filter:drop-shadow(0 0 6px rgba(255,107,107,0.8));"></ha-icon>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:#fecaca;">NEXT HIGH</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:rgba(255,107,107,0.16); border:1px solid rgba(255,107,107,0.52); font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:800; color:#fca5a5;">${dayBadge}</span>
+                      </div>
+                      <div style="font-family:'Orbitron', sans-serif; font-size:22px; font-weight:800; line-height:1.1; color:#ffffff; text-shadow:0 0 10px rgba(255,107,107,0.55); text-align:center; white-space:nowrap;">${clock}</div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%; padding-top:6px; border-top:1px solid rgba(255,107,107,0.20);">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:#ff8787;">${hFt}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#cbd5e1;">${cdTxt}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # NEXT LOW TIDE
+          - type: custom:button-card
+            entity: sensor.tchefuncta_river_lake_pontchartrain_la_next_low_tide
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const iso = entity?.state;
+                  const d = (iso && iso !== 'unknown' && iso !== 'unavailable') ? new Date(iso) : null;
+                  const valid = d && !isNaN(d.getTime());
+                  const clock = valid ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '--:--';
+
+                  let dayBadge = 'NEXT', cdTxt = '--';
+                  if (valid) {
+                    const now = new Date();
+                    const diffMin = Math.round((d.getTime() - now.getTime()) / 60000);
+                    const sameDay = d.toDateString() === now.toDateString();
+                    const tom = new Date(now); tom.setDate(now.getDate() + 1);
+                    const isTom = d.toDateString() === tom.toDateString();
+                    dayBadge = diffMin < 0 ? 'PASSED' : sameDay ? 'TODAY' : isTom ? 'TOM' : d.toLocaleDateString([], { weekday: 'short' }).toUpperCase();
+                    const absM = Math.abs(diffMin);
+                    const h = Math.floor(absM / 60), m = absM % 60;
+                    cdTxt = diffMin >= 0 ? `IN ${h}h ${String(m).padStart(2, '0')}m` : `${h}h ${m}m AGO`;
+                  }
+
+                  const hM = parseFloat(entity?.attributes?.height);
+                  const hFt = !isNaN(hM) ? `${hM >= 0 ? '+' : ''}${(hM * 3.28084).toFixed(2)} FT` : '-- FT';
+
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:136px; padding:12px 12px 11px 12px; border-radius:18px; background:linear-gradient(155deg, rgba(8,36,32,0.92), rgba(5,10,20,0.96)); border:1.5px solid rgba(52,211,153,0.56); box-shadow:inset 0 0 18px rgba(52,211,153,0.12), 0 0 14px rgba(52,211,153,0.10); display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <div style="display:flex; align-items:center; gap:5px;">
+                          <ha-icon icon="mdi:arrow-down-bold-circle" style="--mdc-icon-size:19px; width:auto; flex-shrink:0; color:#34d399; filter:drop-shadow(0 0 6px rgba(52,211,153,0.8));"></ha-icon>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:#a7f3d0;">NEXT LOW</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:rgba(52,211,153,0.16); border:1px solid rgba(52,211,153,0.52); font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:800; color:#6ee7b7;">${dayBadge}</span>
+                      </div>
+                      <div style="font-family:'Orbitron', sans-serif; font-size:22px; font-weight:800; line-height:1.1; color:#ffffff; text-shadow:0 0 10px rgba(52,211,153,0.55); text-align:center; white-space:nowrap;">${clock}</div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%; padding-top:6px; border-top:1px solid rgba(52,211,153,0.20);">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:#34d399;">${hFt}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#cbd5e1;">${cdTxt}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+      # ── 6. LAKE PONTCHARTRAIN MARINE INFLUENCE STRIP ──
+      - type: custom:button-card
+        entity: weather.msn_weather
+        triggers_update:
+          - sensor.msn_weather_wind_speed
+          - sensor.msn_weather_wind_direction
+          - sensor.moon
+          - sensor.msn_weather_moon_illumination
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - padding: 0
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              const spd = parseFloat(states['sensor.msn_weather_wind_speed']?.state);
+              const dir = (states['sensor.msn_weather_wind_direction']?.state || '--').toUpperCase();
+              const windTxt = isNaN(spd) ? `-- ${dir}` : `${Math.round(spd)} MPH ${dir}`;
+              // On Lake Pontchartrain Northshore, S/SE/E winds push water up the Tchefuncte; N/NW/W push it out
+              let windEff = 'NEUTRAL', wCol = '#00e5ff';
+              if (/^(S|SE|SSE|ESE|E|SSW)$/.test(dir) && spd >= 6)      { windEff = 'PUSHES IN'; wCol = '#39ff14'; }
+              else if (/^(N|NW|NNW|WNW|W|NNE)$/.test(dir) && spd >= 6) { windEff = 'BLOWS OUT'; wCol = '#ff9f1c'; }
+
+              const press = entity?.attributes?.pressure;
+              const pressTxt = press != null ? `${Number(press).toFixed(2)}` : '--';
+
+              const rawMoon = states['sensor.moon']?.state || '';
+              const moonMap = {
+                new_moon: 'NEW', waxing_crescent: 'WAX CRES', first_quarter: '1ST QTR',
+                waxing_gibbous: 'WAX GIB', full_moon: 'FULL', waning_gibbous: 'WAN GIB',
+                last_quarter: 'LAST QTR', waning_crescent: 'WAN CRES'
+              };
+              const moonLbl = moonMap[rawMoon] || rawMoon.replace(/_/g, ' ').toUpperCase() || '--';
+              const springNeap = (rawMoon === 'new_moon' || rawMoon === 'full_moon') ? 'SPRING PULL'
+                : (rawMoon === 'first_quarter' || rawMoon === 'last_quarter') ? 'NEAP PULL' : 'NORMAL PULL';
+
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:12px 12px 11px 12px; border-radius:16px; background:linear-gradient(155deg, rgba(8,22,38,0.92), rgba(5,10,20,0.96)); border:1.5px solid rgba(0,229,255,0.38); box-shadow:inset 0 0 14px rgba(0,229,255,0.08); display:flex; flex-direction:column; gap:9px;">
+                  <div style="display:grid; grid-template-columns:1.15fr 0.9fr 1fr; gap:8px; width:100%;">
+                    <div style="padding:7px 8px; border-radius:12px; background:rgba(0,229,255,0.07); border:1px solid rgba(0,229,255,0.28); display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <div style="display:flex; align-items:center; gap:4px;">
+                        <ha-icon icon="mdi:weather-windy" style="--mdc-icon-size:14px; width:auto; flex-shrink:0; color:${wCol};"></ha-icon>
+                        <span style="font-family:'Orbitron',sans-serif; font-size:9px; font-weight:700; color:#94a3b8;">LAKE WIND</span>
+                      </div>
+                      <span style="font-family:'Orbitron',sans-serif; font-size:11.5px; font-weight:800; color:#ffffff; white-space:nowrap;">${windTxt}</span>
+                      <span style="font-family:'Orbitron',sans-serif; font-size:8px; font-weight:800; color:${wCol};">${windEff}</span>
+                    </div>
+                    <div style="padding:7px 8px; border-radius:12px; background:rgba(0,229,255,0.07); border:1px solid rgba(0,229,255,0.28); display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <div style="display:flex; align-items:center; gap:4px;">
+                        <ha-icon icon="mdi:gauge" style="--mdc-icon-size:14px; width:auto; flex-shrink:0; color:#7dd3fc;"></ha-icon>
+                        <span style="font-family:'Orbitron',sans-serif; font-size:9px; font-weight:700; color:#94a3b8;">BARO</span>
+                      </div>
+                      <span style="font-family:'Orbitron',sans-serif; font-size:11.5px; font-weight:800; color:#ffffff; white-space:nowrap;">${pressTxt}</span>
+                      <span style="font-family:'Orbitron',sans-serif; font-size:8px; font-weight:700; color:#7dd3fc;">inHg</span>
+                    </div>
+                    <div style="padding:7px 8px; border-radius:12px; background:rgba(192,132,252,0.08); border:1px solid rgba(192,132,252,0.32); display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <div style="display:flex; align-items:center; gap:4px;">
+                        <ha-icon icon="mdi:moon-waning-crescent" style="--mdc-icon-size:14px; width:auto; flex-shrink:0; color:#d8b4fe;"></ha-icon>
+                        <span style="font-family:'Orbitron',sans-serif; font-size:9px; font-weight:700; color:#94a3b8;">LUNAR</span>
+                      </div>
+                      <span style="font-family:'Orbitron',sans-serif; font-size:11px; font-weight:800; color:#ffffff; white-space:nowrap;">${moonLbl}</span>
+                      <span style="font-family:'Orbitron',sans-serif; font-size:8px; font-weight:700; color:#d8b4fe;">${springNeap}</span>
+                    </div>
+                  </div>
+                  <div style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.6px; color:#64748b; text-align:center;">
+                    TCHEFUNCTE RIVER · LAKE PONTCHARTRAIN, LA · TAP ANY TILE FOR HISTORY
+                  </div>
+                </div>`;
+            ]]]

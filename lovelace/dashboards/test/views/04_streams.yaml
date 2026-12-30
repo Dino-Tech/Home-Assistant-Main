@@ -1,0 +1,113 @@
+# View: Streams  path: /dashboard-test/streams
+type: panel
+path: streams
+title: Streams
+icon: mdi:camera
+cards:
+  - type: vertical-stack
+    cards:
+      - type: custom:advanced-camera-card
+        cameras:
+          - camera_entity: camera.driveway_cam_0
+            title: Driveway
+            icon: mdi:road-variant
+            id: driveway
+            live_provider: ha
+          - camera_entity: camera.go2rtc_streams_front_yard
+            title: Front Yard
+            icon: m3of:camera-outdoor
+            id: frontyard
+            live_provider: ha
+          - camera_entity: camera.go2rtc_streams_front_door
+            title: Porch
+            icon: mdi:doorbell-video
+            id: porch
+            live_provider: ha
+          - camera_entity: camera.garage_cam_0
+            title: Garage
+            icon: mdi:garage-variant
+            id: garage
+            live_provider: ha
+          - camera_entity: camera.patio_camera
+            title: Patio
+            icon: mdi:patio-heater
+            id: patio
+            live_provider: ha
+          - camera_entity: camera.backyard_camera
+            title: Backyard
+            icon: mdi:pine-tree
+            id: backyard
+            live_provider: ha
+          - camera_entity: camera.go2rtc_streams_entryway_cam_0
+            title: Entryway
+            icon: mdi:door-open
+            id: entryway
+            live_provider: ha
+          - camera_entity: camera.den_cam_0
+            title: Den
+            icon: mdi:sofa
+            id: den
+            live_provider: ha
+          - camera_entity: camera.go2rtc_streams_kitchen_cam_0
+            title: Kitchen
+            icon: mdi:stove
+            id: kitchen
+            live_provider: ha
+          - camera_entity: camera.go2rtc_streams_hallway_cam_0
+            title: Hallway
+            icon: m3s:hallway
+            id: hallway
+            live_provider: ha
+          - camera_entity: camera.go2rtc_streams_rambo_cam
+            title: Rambo
+            icon: fa6-solid:dog
+            id: rambo
+            live_provider: ha
+        live:
+          preload: false
+          lazy_load: true
+          lazy_unload:
+            - unselected
+            - hidden
+          auto_play:
+            - selected
+          auto_mute:
+            - unselected
+            - hidden
+          show_image_during_load: true
+        menu:
+          style: overlay
+          position: right
+          buttons:
+            substreams:
+              enabled: false
+            clips:
+              enabled: false
+            snapshots:
+              enabled: false
+            folders:
+              enabled: false
+            download:
+              enabled: false
+            media_player:
+              enabled: false
+            display_mode:
+              enabled: false
+            iris:
+              enabled: false
+            live:
+              enabled: false
+          button_size: 55
+      - type: tile
+        entity: sensor.day_night
+        name: BACK
+        icon: fa6-solid:backward-fast
+        hide_state: true
+        vertical: true
+        tap_action:
+          action: navigate
+          navigation_path: /lovelace/home
+        icon_tap_action:
+          action: navigate
+          navigation_path: /lovelace/home
+        features_position: bottom

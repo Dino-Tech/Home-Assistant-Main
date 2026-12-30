@@ -40,6 +40,16 @@
           passes by along the public street or across the street without ever
           touching our driveway, lawn, walkway, or black mailbox.
           {{ 'NOTE: The mailbox door sensor just triggered — specifically report any person or vehicle near or interacting with the black mailbox on the right curb or walking to/from it.' if is_mailbox_trigger else '' }}
+    - continue_on_error: true
+      action: camera.snapshot
+      target:
+        entity_id: camera.go2rtc_streams_front_yard
+      data:
+        filename: /config/media/{{ snapshot_file }}
+    - alias: Wait for any in-flight clip recording to finish before starting a new one
+      wait_template: "{{ is_state('script.record_motion_clip', 'off') }}"
+      timeout: "00:00:12"
+      continue_on_timeout: true
     - action: script.turn_on
       continue_on_error: true
       target:
@@ -49,12 +59,6 @@
           camera_entity: camera.go2rtc_streams_front_yard
           camera_name: front_yard
           clip_ts: "{{ clip_ts }}"
-    - continue_on_error: true
-      action: camera.snapshot
-      target:
-        entity_id: camera.go2rtc_streams_front_yard
-      data:
-        filename: /config/media/{{ snapshot_file }}
     - delay:
         seconds: 1
     - if:
@@ -228,6 +232,5 @@
               action: script.turn_on
               target:
                 entity_id: script.camera_motion_cast_reset
-  mode: parallel
-  max: 3
+  mode: single
   max_exceeded: silent

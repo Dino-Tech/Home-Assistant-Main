@@ -1,0 +1,194 @@
+# View: Weather  path: /dashboard-test/weather
+type: panel
+path: weather
+title: Weather
+icon: mdi:weather-partly-lightning
+cards:
+  - type: vertical-stack
+    cards:
+      - type: custom:mod-card
+        card:
+          type: custom:swipe-card
+          card_width: 100%
+          parameters:
+            pagination:
+              type: bullets
+              clickable: true
+            effect: coverflow
+            grabCursor: true
+            centeredSlides: true
+            slidesPerView: auto
+            spaceBetween: 8
+            coverflowEffect:
+              rotate: -50
+              stretch: 0
+              depth: 100
+              modifier: 1
+              slideShadows: true
+            cubeEffect:
+              shadow: true
+            loop: false
+          cards:
+            - type: vertical-stack
+              cards:
+                - type: custom:weather-forecast-card
+                  card_mod:
+                    style: |
+                      ha-card {
+                        height: 550px;
+                        padding-top: 80px;
+                      }
+                  show_current: true
+                  show_forecast: true
+                  default_forecast: daily
+                  tap_action:
+                    action: more-info
+                  entity: weather.msn_weather
+                  icons_path: /local/weather_icons/animated/
+                  name: Weather at Home
+                  show_condition_effects:
+                    - lightning
+                    - rain
+                    - sun
+                    - sky
+                  temperature_entity: sensor.outside_recent_temperature
+                  forecast:
+                    mode: chart
+                    show_sun_times: true
+                    extra_attribute: precipitation_probability
+                    hourly_group_size: 1
+                    default_chart_attribute: temperature_and_precipitation
+                    use_color_thresholds: true
+                    show_attribute_selector: true
+                  forecast_action:
+                    tap_action:
+                      action: toggle-forecast
+                  current:
+                    secondary_info_attribute: humidity
+            - type: vertical-stack
+              cards:
+                - type: custom:stack-in-card
+                  card_mod:
+                    style: |
+                      ha-card {
+                        height: 200px;
+                        padding-top: 30px;
+                      }
+                  mode: vertical
+                  cards:
+                    - show_current: false
+                      show_forecast: true
+                      type: weather-forecast
+                      entity: weather.msn_weather
+                      forecast_type: daily
+                      forecast_slots: 6
+                - type: horizontal-stack
+                  cards:
+                    - type: picture-entity
+                      image: https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/smv/GEOCOLOR/GOES19-SMV-GEOCOLOR-600x600.gif
+                      entity: sun.sun
+                      show_state: false
+                      show_name: false
+                      camera_view: auto
+                      aspect_ratio: 16x16
+                      tap_action:
+                        action: none
+                      hold_action:
+                        action: none
+                    - type: picture-entity
+                      image: https://cdn.star.nesdis.noaa.gov/GOES16/ABI/SECTOR/smv/13/GOES16-SMV-13-600x600.gif
+                      entity: sun.sun
+                      show_state: false
+                      show_name: false
+                      camera_view: auto
+                      aspect_ratio: 16x16
+                      tap_action:
+                        action: none
+                      hold_action:
+                        action: none
+                    - type: picture-entity
+                      image: https://cdn.star.nesdis.noaa.gov/GOES19/GLM/SECTOR/smv/EXTENT3/GOES19-SMV-EXTENT3-600x600.gif
+                      entity: sun.sun
+                      show_state: false
+                      show_name: false
+                      camera_view: auto
+                      aspect_ratio: 16x16
+                      tap_action:
+                        action: none
+                      hold_action:
+                        action: none
+            - type: vertical-stack
+              cards:
+                - type: custom:button-card
+                  color_type: blank-card
+                  styles:
+                    card:
+                      - height: 20px
+                - type: horizontal-stack
+                  cards:
+                    - type: picture-entity
+                      image: https://services.swpc.noaa.gov/images/animations/ovation/north/latest.jpg
+                      entity: sun.sun
+                      show_state: false
+                      show_name: false
+                      camera_view: auto
+                      aspect_ratio: 16x16
+                      tap_action:
+                        action: none
+                      hold_action:
+                        action: none
+                    - type: custom:button-card
+                      color_type: blank-card
+                      styles:
+                        card:
+                          - width: 50px
+                    - type: picture-entity
+                      image: https://services.swpc.noaa.gov/images/animations/ovation/south/latest.jpg
+                      entity: sun.sun
+                      show_state: false
+                      show_name: false
+                      camera_view: auto
+                      aspect_ratio: 16x16
+                      tap_action:
+                        action: none
+                      hold_action:
+                        action: none
+        style:
+          swipe-card$: |
+            .swiper-container {
+              margin: 0 0 0 0 !important;
+              padding: 65px 30px 10px 30px !important;
+            }
+            .swiper-pagination-bullets {
+            position: absolute;
+            top: 15px;
+            bottom: inherit !important;
+            width: 100%;
+            }
+            .swiper-pagination-bullets>span {
+            margin: 0px !important;
+            min-width: 100px;
+            min-height: 25px;
+            padding-top: 5px;
+            border-radius: 0;
+            background-color: rgba(10, 10, 10, 0.33); /* Set desired color here */
+            }
+            .swiper-pagination-bullets>span:last-child {
+            border-radius: 0px 10px 10px 0px;
+            }
+            .swiper-pagination-bullets>span:first-child {
+            border-radius: 10px 0 0 10px;
+            }
+            .swiper-pagination-bullets>span:nth-child(1):before {
+              content: "Dark";
+              color: gainsboro /* Change to desired color */
+            }
+            .swiper-pagination-bullets>span:nth-child(2):before {
+              content: "Forecast";
+              color: gainsboro /* Change to desired color */
+            }
+            .swiper-pagination-bullets>span:nth-child(3):before {
+              content: "Aurora";
+              color: gainsboro /* Change to desired color */
+            }
+        alignment: center

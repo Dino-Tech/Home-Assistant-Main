@@ -1,59 +1,202 @@
-﻿- alias: NWS - TTS Announcements
-  id: nws_tts_announcements
-  description: ''
-  triggers:
-  - trigger: state
-    entity_id: sensor.nws_alerts_alerts
-  conditions:
-  - condition: numeric_state
-    entity_id: sensor.nws_alerts_alerts
-    above: 0
-  actions:
-  - repeat:
-      sequence:
-      - variables:
-          alert: '{{ repeat.item }}'
-      - if:
-        - condition: template
-          value_template: '{{ (''Tornado Warning'' in alert.Event) and (alert.Type
-            == ''Alert'') }}'
-        then:
-        - action: script.turn_on
-          entity_id: script.nws_alerts_announce_tornado_warning
-        - delay:
-            minutes: 1
-      for_each: '{{ trigger.to_state.attributes.Alerts | reject(''in'', trigger.from_state.attributes.Alerts)
-        | list() | sort(attribute=''ID'') }}'
-  - repeat:
-      sequence:
-      - variables:
-          alert: '{{ repeat.item }}'
-      - if:
-        - condition: template
-          value_template: '{{ (''Hurricane Warning'' in alert.Event) and (alert.Type
-            == ''Alert'') }}'
-        then:
-        - action: script.turn_on
-          entity_id: script.nws_alerts_announce_hurricane_warning
-        - delay:
-            minutes: 1
-      for_each: '{{ trigger.to_state.attributes.Alerts | reject(''in'', trigger.from_state.attributes.Alerts)
-        | list() | sort(attribute=''ID'') }}'
-  - repeat:
-      sequence:
-      - variables:
-          alert: '{{ repeat.item }}'
-      - if:
-        - condition: template
-          value_template: '{{ (''Severe Thunderstorm Warning'' in alert.Event) and
-            (alert.Type == ''Alert'') }}'
-        then:
-        - action: script.turn_on
-          entity_id: script.nws_alerts_announce_thunderstorm_warning
-        - delay:
-            minutes: 1
-      for_each: '{{ trigger.to_state.attributes.Alerts | reject(''in'', trigger.from_state.attributes.Alerts)
-        | list() | sort(attribute=''ID'') }}'
+- id: nws_tts_announcements
+  alias: NWS - TTS Announcements
+  description: >-
+    Tiered whole-house NWS alert announcements with VTEC/escalation filtering
+    (GPS point mode). Tier 1 (Tornado/Hurricane/Escalated SVW) is 24/7; Tier 2
+    (Standard SVW/Flash Flood) is 06:00-22:00; Tier 3 (Tornado Watch) is gentle
+    daytime heads-up (07:00-21:00) only when house is occupied.
   mode: queued
-  initial_state: true
   max: 10
+  initial_state: true
+  triggers:
+    - trigger: state
+      entity_id: sensor.nws_alerts_alerts
+      not_to:
+        - unavailable
+        - unknown
+  conditions:
+    - condition: numeric_state
+      entity_id: sensor.nws_alerts_alerts
+      above: 0
+    - condition: state
+      entity_id: timer.nws_tts_mute
+      state: idle
+  actions:
+    - variables:
+        to_alerts: >-
+          {{ trigger.to_state.attributes.Alerts | default([], true)
+             if trigger.to_state is not none else [] }}
+        from_alerts: >-
+          {{ trigger.from_state.attributes.Alerts | default([], true)
+             if trigger.from_state is not none else [] }}
+        old_ids: "{{ from_alerts | map(attribute='ID') | list }}"
+        new_alerts: >-
+          {{ to_alerts
+             | rejectattr('ID', 'in', old_ids)
+             | sort(attribute='ID')
+             | list }}
+        prior_vtec_keys: >-
+          {% set ns = namespace(keys=[]) %}
+          {% for a in from_alerts %}
+            {% for v in (a.VTEC | default([], true)) %}
+              {% set p = v.split('.') %}
+              {% if p | length >= 6 %}
+                {% set ns.keys = ns.keys + [p[2:6] | join('.')] %}
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+          {{ ns.keys | unique | list }}
+        prior_escalated_vtecs: >-
+          {% set ns = namespace(keys=[]) %}
+          {% for a in from_alerts %}
+            {% set txt = ((a.Headline | default('', true)) ~ ' ' ~ (a.Description | default('', true))) | upper %}
+            {% if 'TORNADO...OBSERVED' in txt
+                  or 'TORNADO EMERGENCY' in txt
+                  or 'PARTICULARLY DANGEROUS SITUATION' in txt
+                  or 'TORNADO...POSSIBLE' in txt
+                  or 'THUNDERSTORM DAMAGE THREAT...DESTRUCTIVE' in txt %}
+              {% for v in (a.VTEC | default([], true)) %}
+                {% set p = v.split('.') %}
+                {% if p | length >= 6 %}
+                  {% set ns.keys = ns.keys + [p[2:6] | join('.')] %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.keys | unique | list }}
+    - repeat:
+        for_each: "{{ new_alerts }}"
+        sequence:
+          - variables:
+              alert: "{{ repeat.item }}"
+              alert_event: "{{ alert.Event | default('', true) }}"
+              alert_type: "{{ alert.Type | default('', true) }}"
+              alert_text_upper: >-
+                {{ ((alert.Headline | default('', true)) ~ ' ' ~ (alert.Description | default('', true))) | upper }}
+              vtec_list: "{{ alert.VTEC | default([], true) }}"
+              vtec_joined: "{{ vtec_list | join(' ') | upper }}"
+              alert_vtec_keys: >-
+                {% set ns = namespace(keys=[]) %}
+                {% for v in vtec_list %}
+                  {% set p = v.split('.') %}
+                  {% if p | length >= 6 %}
+                    {% set ns.keys = ns.keys + [p[2:6] | join('.')] %}
+                  {% endif %}
+                {% endfor %}
+                {{ ns.keys | unique | list }}
+              is_cancelled: >-
+                {{ alert_type == 'Cancel'
+                   or '.CAN.' in vtec_joined
+                   or '.EXP.' in vtec_joined
+                   or 'HAS BEEN CANCELLED' in alert_text_upper
+                   or 'HAS BEEN CANCELED' in alert_text_upper
+                   or 'WILL BE ALLOWED TO EXPIRE' in alert_text_upper
+                   or 'HAS EXPIRED' in alert_text_upper }}
+              is_escalated: >-
+                {{ 'TORNADO...OBSERVED' in alert_text_upper
+                   or 'TORNADO EMERGENCY' in alert_text_upper
+                   or 'PARTICULARLY DANGEROUS SITUATION' in alert_text_upper
+                   or 'TORNADO...POSSIBLE' in alert_text_upper
+                   or 'THUNDERSTORM DAMAGE THREAT...DESTRUCTIVE' in alert_text_upper }}
+              is_new_event: >-
+                {% if alert_vtec_keys | length > 0 %}
+                  {{ alert_type == 'Alert'
+                     or (alert_vtec_keys | reject('in', prior_vtec_keys) | list | length > 0) }}
+                {% else %}
+                  {{ alert_type == 'Alert' }}
+                {% endif %}
+              is_new_escalation: >-
+                {{ is_escalated
+                   and (alert_vtec_keys | length > 0)
+                   and (alert_vtec_keys | select('in', prior_escalated_vtecs) | list | length == 0) }}
+              should_announce: "{{ (not is_cancelled) and (is_new_event or is_new_escalation) }}"
+          - if:
+              - condition: template
+                value_template: "{{ should_announce }}"
+            then:
+              - choose:
+                  # Tier 1 (24/7): Tornado Warning
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ 'Tornado Warning' in alert_event }}"
+                    sequence:
+                      - action: script.turn_on
+                        continue_on_error: true
+                        target:
+                          entity_id: script.nws_alerts_announce_tornado_warning
+                      - delay:
+                          seconds: 45
+
+                  # Tier 1 (24/7): Hurricane Warning
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ 'Hurricane Warning' in alert_event }}"
+                    sequence:
+                      - action: script.turn_on
+                        continue_on_error: true
+                        target:
+                          entity_id: script.nws_alerts_announce_hurricane_warning
+                      - delay:
+                          seconds: 45
+
+                  # Tier 1 (24/7): Escalated Severe Thunderstorm Warning (Tornado Possible / Destructive)
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ 'Severe Thunderstorm Warning' in alert_event and is_escalated }}"
+                    sequence:
+                      - action: script.turn_on
+                        continue_on_error: true
+                        target:
+                          entity_id: script.nws_alerts_announce_escalated_storm_warning
+                      - delay:
+                          seconds: 45
+
+                  # Tier 2 (06:00-22:00): Standard Severe Thunderstorm Warning
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ 'Severe Thunderstorm Warning' in alert_event }}"
+                      - condition: time
+                        after: "06:00:00"
+                        before: "22:00:00"
+                    sequence:
+                      - action: script.turn_on
+                        continue_on_error: true
+                        target:
+                          entity_id: script.nws_alerts_announce_thunderstorm_warning
+                      - delay:
+                          seconds: 45
+
+                  # Tier 2 (06:00-22:00): Flash Flood Warning
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ 'Flash Flood Warning' in alert_event }}"
+                      - condition: time
+                        after: "06:00:00"
+                        before: "22:00:00"
+                    sequence:
+                      - action: script.turn_on
+                        continue_on_error: true
+                        target:
+                          entity_id: script.nws_alerts_announce_flash_flood_warning
+                      - delay:
+                          seconds: 45
+
+                  # Tier 3 (07:00-21:00, House Occupied, Not Sleep): Gentle Tornado Watch Heads-Up
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ 'Tornado Watch' in alert_event and is_new_event }}"
+                      - condition: time
+                        after: "07:00:00"
+                        before: "21:00:00"
+                      - condition: template
+                        value_template: >-
+                          {{ (is_state('input_boolean.people_home_boolean', 'on')
+                              or is_state('input_select.house_mode', 'guest'))
+                             and not is_state('input_select.house_mode', 'sleep') }}
+                    sequence:
+                      - action: script.turn_on
+                        continue_on_error: true
+                        target:
+                          entity_id: script.nws_alerts_announce_tornado_watch
+                      - delay:
+                          seconds: 20

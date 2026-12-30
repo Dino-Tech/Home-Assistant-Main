@@ -1,0 +1,1029 @@
+# Popup: cameras_popup (source group: 01_security_garage.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: cameras_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 14px 16px 14px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 50% 4%, rgba(0, 229, 255, 0.20), transparent 52%),
+            radial-gradient(circle at 86% 92%, rgba(168, 85, 247, 0.14), rgba(6, 10, 20, 0.98) 68%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.50) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.24), inset 0 0 28px rgba(0, 229, 255, 0.06) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. CAMERAS COMMAND HEADER HUD ──
+      - type: custom:button-card
+        entity: input_select.camera_hud_view
+        triggers_update:
+          - input_select.camera_hud_view
+          - binary_sensor.driveway_motion
+          - binary_sensor.front_yard_motion
+          - binary_sensor.front_door_motion
+          - binary_sensor.front_porch_motion
+          - binary_sensor.garage_motion_sensors
+          - binary_sensor.back_motion
+          - binary_sensor.backyard_cam2_motion
+          - binary_sensor.backyard_camera_motion
+          - binary_sensor.entryway_motion
+          - binary_sensor.den_motion_sensors
+          - binary_sensor.kitchen_motion_sensors
+          - binary_sensor.night_6_motion
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - overflow: visible
+            - padding: 0 0 12px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const cur = entity?.state || 'driveway';
+              const meta = {
+                driveway:  { label: 'DRIVEWAY',   idx: 1  },
+                frontyard: { label: 'FRONT YARD', idx: 2  },
+                porch:     { label: 'PORCH',      idx: 3  },
+                garage:    { label: 'GARAGE',     idx: 4  },
+                patio:     { label: 'PATIO',      idx: 5  },
+                backyard:  { label: 'BACKYARD',   idx: 6  },
+                entryway:  { label: 'ENTRYWAY',   idx: 7  },
+                den:       { label: 'DEN',        idx: 8  },
+                kitchen:   { label: 'KITCHEN',    idx: 9  },
+                hallway:   { label: 'HALLWAY',    idx: 10 },
+                rambo:     { label: 'RAMBO',      idx: 11 }
+              };
+              const m = meta[cur] || meta.driveway;
+              const zones = [
+                states['binary_sensor.driveway_motion']?.state === 'on',
+                states['binary_sensor.front_yard_motion']?.state === 'on',
+                states['binary_sensor.front_door_motion']?.state === 'on' || states['binary_sensor.front_porch_motion']?.state === 'on',
+                states['binary_sensor.garage_motion_sensors']?.state === 'on',
+                states['binary_sensor.back_motion']?.state === 'on' || states['binary_sensor.backyard_cam2_motion']?.state === 'on',
+                states['binary_sensor.backyard_camera_motion']?.state === 'on',
+                states['binary_sensor.entryway_motion']?.state === 'on',
+                states['binary_sensor.den_motion_sensors']?.state === 'on',
+                states['binary_sensor.kitchen_motion_sensors']?.state === 'on',
+                states['binary_sensor.night_6_motion']?.state === 'on'
+              ];
+              const activeMotion = zones.filter(Boolean).length;
+              const motColor = activeMotion > 0 ? '#ff9f1c' : '#39ff14';
+              const motText = activeMotion > 0 ? `${activeMotion} MOTION` : 'ALL CLEAR';
+              const pill = (color, text) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; background:${color}1a; border:1.5px solid ${color}75; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; letter-spacing:0.6px; color:${color}; white-space:nowrap; box-shadow:0 0 10px ${color}24;">
+                  <span style="width:6px; height:6px; border-radius:50%; background:${color}; box-shadow:0 0 7px ${color};"></span>
+                  ${text}
+                </div>
+              `;
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:9px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:cctv" style="--mdc-icon-size:22px; color:#00e5ff; filter:drop-shadow(0 0 8px #00e5ff);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15.5px; font-weight:800; letter-spacing:1.6px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.68); white-space:nowrap;">
+                      CAMERAS &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:nowrap; width:100%;">
+                    ${pill('#00e5ff', m.label)}
+                    ${pill(motColor, motText)}
+                    ${pill('#7dd3fc', `CAM ${m.idx}/11`)}
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 2. LIVE VIEWPORT (STRICTLY 1 WEBRTC STREAM MOUNTED VIA STATE-SWITCH) ──
+      - type: custom:state-switch
+        entity: input_select.camera_hud_view
+        default: driveway
+        states:
+          driveway:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.driveway_cam_0
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          frontyard:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.go2rtc_streams_front_yard
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          porch:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.go2rtc_streams_front_door
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          garage:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.garage_cam_0
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          patio:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.patio_camera
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          backyard:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.backyard_camera
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          entryway:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.go2rtc_streams_entryway_cam_0
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          den:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.den_cam_0
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          kitchen:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.go2rtc_streams_kitchen_cam_0
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          hallway:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.go2rtc_streams_hallway_cam_0
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+          rambo:
+            type: picture-glance
+            camera_view: live
+            entities: []
+            camera_image: camera.go2rtc_streams_rambo_cam
+            uix:
+              style: |
+                ha-card { border-radius: 16px !important; border: 1.5px solid rgba(0, 229, 255, 0.62) !important; box-shadow: 0 0 20px rgba(0, 229, 255, 0.26) !important; overflow: hidden !important; }
+
+      # ── 3. SPACER ──
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 12px
+
+      # ── 4. CYCLE BAR (PREV · LIVE HINT · NEXT) ──
+      - type: custom:layout-card
+        layout_type: custom:grid-layout
+        layout:
+          grid-template-columns: 86px 1fr 86px
+          grid-gap: 8px
+          margin: 0
+        cards:
+          - type: custom:button-card
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_previous
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                cycle: true
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:44px; border-radius:13px; background:rgba(10,20,36,0.90); border:1.5px solid rgba(0,229,255,0.52); box-shadow:0 0 10px rgba(0,229,255,0.16); display:flex; align-items:center; justify-content:center; gap:3px; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:#7dd3fc;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:chevron-left" style="--mdc-icon-size:18px; color:#00e5ff;"></ha-icon>
+                      </span>
+                      PREV
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: none
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"m"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                m:
+                  - width: 100%
+            custom_fields:
+              m: |
+                [[[
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:44px; border-radius:13px; background:rgba(8,16,30,0.86); border:1px solid rgba(125,211,252,0.28); display:flex; align-items:center; justify-content:center; padding:0 8px; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.6px; color:#94a3b8; white-space:nowrap;">
+                      TAP VIDEO: FULLSCREEN
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_next
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                cycle: true
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:44px; border-radius:13px; background:rgba(10,20,36,0.90); border:1.5px solid rgba(0,229,255,0.52); box-shadow:0 0 10px rgba(0,229,255,0.16); display:flex; align-items:center; justify-content:center; gap:3px; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:#7dd3fc;">
+                      NEXT
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:chevron-right" style="--mdc-icon-size:18px; color:#00e5ff;"></ha-icon>
+                      </span>
+                    </div>`;
+                ]]]
+
+      # ── 5. EXTERIOR SECTION LABEL ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - overflow: visible
+            - padding: 15px 2px 8px 2px
+          grid:
+            - grid-template-areas: '"l"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            l:
+              - width: 100%
+        custom_fields:
+          l: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:1.3px; color:#00e5ff; text-shadow:0 0 8px rgba(0,229,255,0.48);">EXTERIOR PERIMETER</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#64748b;">6 FEEDS</span>
+                </div>`;
+            ]]]
+
+      # ── 6. EXTERIOR CAMERAS 3×2 GRID (UNCLIPPED) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: camera.driveway_cam_0
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.driveway_motion
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: driveway
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'driveway';
+                  const mot = states['binary_sensor.driveway_motion']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:road-variant" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">DRIVEWAY</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: camera.go2rtc_streams_front_yard
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.front_yard_motion
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: frontyard
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'frontyard';
+                  const mot = states['binary_sensor.front_yard_motion']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:home-flood" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">FRONT YARD</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: camera.go2rtc_streams_front_door
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.front_door_motion
+              - binary_sensor.front_porch_motion
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: porch
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'porch';
+                  const mot = states['binary_sensor.front_door_motion']?.state === 'on' || states['binary_sensor.front_porch_motion']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:doorbell-video" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">PORCH</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: camera.garage_cam_0
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.garage_motion_sensors
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: garage
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'garage';
+                  const mot = states['binary_sensor.garage_motion_sensors']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:garage-variant" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">GARAGE</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: camera.patio_camera
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.back_motion
+              - binary_sensor.backyard_cam2_motion
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: patio
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'patio';
+                  const mot = states['binary_sensor.back_motion']?.state === 'on' || states['binary_sensor.backyard_cam2_motion']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:patio-heater" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">PATIO</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: camera.backyard_camera
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.backyard_camera_motion
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: backyard
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'backyard';
+                  const mot = states['binary_sensor.backyard_camera_motion']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:pine-tree" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">BACKYARD</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+      # ── 7. INTERIOR SECTION LABEL ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - overflow: visible
+            - padding: 15px 2px 8px 2px
+          grid:
+            - grid-template-areas: '"l"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            l:
+              - width: 100%
+        custom_fields:
+          l: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:1.3px; color:#c084fc; text-shadow:0 0 8px rgba(192,132,252,0.48);">INTERIOR ZONES &amp; CLIPS</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#64748b;">5 FEEDS</span>
+                </div>`;
+            ]]]
+
+      # ── 8. INTERIOR CAMERAS + CLIPS 3×2 GRID (UNCLIPPED) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: camera.go2rtc_streams_entryway_cam_0
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.entryway_motion
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: entryway
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'entryway';
+                  const mot = states['binary_sensor.entryway_motion']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:door-open" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">ENTRYWAY</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: camera.den_cam_0
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.den_motion_sensors
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: den
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'den';
+                  const mot = states['binary_sensor.den_motion_sensors']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:sofa" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">DEN</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: camera.go2rtc_streams_kitchen_cam_0
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.kitchen_motion_sensors
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: kitchen
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'kitchen';
+                  const mot = states['binary_sensor.kitchen_motion_sensors']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:stove" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">KITCHEN</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: camera.go2rtc_streams_hallway_cam_0
+            triggers_update:
+              - input_select.camera_hud_view
+              - binary_sensor.night_6_motion
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: hallway
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'hallway';
+                  const mot = states['binary_sensor.night_6_motion']?.state === 'on';
+                  const col = active ? '#00e5ff' : (mot ? '#ff9f1c' : '#94a3b8');
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : (mot ? 'linear-gradient(135deg, rgba(255,159,28,0.22), rgba(20,16,12,0.95))' : 'rgba(11,18,32,0.90)');
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : (mot ? 'rgba(255,159,28,0.84)' : 'rgba(148,163,184,0.32)');
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : (mot ? '0 0 14px rgba(255,159,28,0.30)' : 'none');
+                  const sub = active ? (mot ? 'LIVE · MOTION' : '• LIVE') : (mot ? '• MOTION' : 'READY');
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="m3s:hallway" style="--mdc-icon-size:24px; color:${col}; ${active || mot ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${active ? '#e0f2fe' : (mot ? '#fde68a' : '#e2e8f0')}; white-space:nowrap;">HALLWAY</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: camera.go2rtc_streams_rambo_cam
+            triggers_update:
+              - input_select.camera_hud_view
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.camera_hud_view
+              data:
+                option: rambo
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const active = states['input_select.camera_hud_view']?.state === 'rambo';
+                  const col = active ? '#00e5ff' : '#94a3b8';
+                  const bg = active ? 'linear-gradient(135deg, rgba(0,229,255,0.22), rgba(10,20,38,0.95))' : 'rgba(11,18,32,0.90)';
+                  const bdr = active ? 'rgba(0,229,255,0.90)' : 'rgba(148,163,184,0.32)';
+                  const shd = active ? '0 0 14px rgba(0,229,255,0.34), inset 0 0 12px rgba(0,229,255,0.12)' : 'none';
+                  const sub = active ? '• LIVE' : 'READY';
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="fa6-solid:dog" style="--mdc-icon-size:22px; color:${col}; ${active ? `filter:drop-shadow(0 0 7px ${col});` : ''}"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${active ? '#e0f2fe' : '#e2e8f0'}; white-space:nowrap;">RAMBO</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                  </div>`;
+                ]]]
+
+          - type: custom:button-card
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: motion_clips_popup
+            hold_action:
+              action: navigate
+              navigation_path: /dashboard-test/streams
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+                - padding: 0
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  return `<div style="box-sizing:border-box; width:100%; height:76px; border-radius:14px; background:linear-gradient(135deg, rgba(168,85,247,0.24), rgba(16,12,32,0.96)); border:1.5px solid rgba(192,132,252,0.78); box-shadow:0 0 12px rgba(168,85,247,0.28); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px 4px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:filmstrip-box-multiple" style="--mdc-icon-size:24px; color:#e879f9; filter:drop-shadow(0 0 7px #e879f9);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:#f5d0fe; white-space:nowrap;">CLIPS</span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:8px; font-weight:700; color:#c084fc; white-space:nowrap;">HOLD: STREAMS</span>
+                  </div>`;
+                ]]]

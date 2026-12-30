@@ -1,0 +1,52 @@
+# View: Return Home  path: /dashboard-mass/massplayer
+type: panel
+path: massplayer
+title: Return Home
+icon: m3o:media-output
+subview: true
+cards:
+  - type: custom:mass-player-card
+    entities:
+      - media_player.everywhere_music_assistant
+      - media_player.front_group
+      - media_player.kitchen_displays_music_assistant
+      - media_player.garage_speakers_5
+      - media_player.bedroom_stereo
+      - media_player.office_display_music_assistant
+      - media_player.den_ceiling_speakers
+    expressive_scheme: content
+    panel: true
+    sync_player_across_dashboard: true
+    media_browser:
+      default_enqueue_mode: play_now_clear_queue
+      favorites:
+        podcasts:
+          enabled: false
+        audiobooks:
+          enabled: false
+        albums:
+          enabled: false
+      recommendations:
+        providers:
+          - ""
+      hide:
+        play_now_clear_queue_button: false
+        add_to_queue_button: false
+      recents:
+        album:
+          enabled: false
+        audiobooks:
+          enabled: false
+        podcasts:
+          enabled: false
+    expressive: true
+    download_local: true
+    uix:
+      style: |
+        ha-card {
+          --mass-player-card-height: calc(
+            100dvh - var(--header-height, 56px) - var(--navbar-height, 4em)
+            - var(--safe-area-inset-top, var(--app-safe-area-inset-top, env(safe-area-inset-top, 0px)))
+            - var(--safe-area-inset-bottom, var(--app-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))
+          ) !important;
+        }

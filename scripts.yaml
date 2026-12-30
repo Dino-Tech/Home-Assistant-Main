@@ -7,100 +7,213 @@ change_screen:
       option: mobile3
 nws_alerts_announce_hurricane_warning:
   alias: NWS Alerts Announce Hurricane Warning
+  mode: single
   sequence:
-  - action: music_assistant.play_announcement
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere_music_assistant
-    data:
-      tts_entity_id: tts.home_assistant_cloud
-      message: Attention! Attention! The National Weather Service Has issued a hurricane
-        warning for our area.
-      announce_volume: 90
-      use_pre_announce: false
-  - delay: 00:00:05
-  - action: media_player.play_media
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere_music_assistant
-    data:
-      media_content_id: media-source://media_source/local/www_nws_alert_tone.mp3
-      media_content_type: audio/mpeg
-  - delay: 00:00:15
-  - action: music_assistant.play_announcement
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere_music_assistant
-    data:
-      tts_entity_id: tts.home_assistant_cloud
-      message: Attention! Attention! The National Weather Service Has issued a hurricane
-        warning for our area.
-      announce_volume: 90
-      use_pre_announce: false
+  - variables:
+      alert_msg: >-
+        Attention! Attention! The National Weather Service has issued a
+        Hurricane Warning for our area. Take immediate precautions.
+        Repeating: A Hurricane Warning is in effect for our area.
+      tone_url: http://192.168.1.134:8123/local/audio/notifications/nws_alert_tone.mp3
+  - parallel:
+    - action: music_assistant.play_announcement
+      continue_on_error: true
+      target:
+        entity_id: media_player.everywhere_music_assistant
+      data:
+        tts_entity_id: tts.home_assistant_cloud
+        message: '{{ alert_msg }}'
+        announce_volume: 90
+        use_pre_announce: true
+        pre_announce_url: '{{ tone_url }}'
+    - if:
+      - condition: template
+        value_template: "{{ states('media_player.bedroom_stereo') not in ['unavailable', 'unknown'] }}"
+      then:
+      - action: music_assistant.play_announcement
+        continue_on_error: true
+        target:
+          entity_id: media_player.bedroom_stereo
+        data:
+          tts_entity_id: tts.home_assistant_cloud
+          message: '{{ alert_msg }}'
+          announce_volume: 90
+          use_pre_announce: true
+          pre_announce_url: '{{ tone_url }}'
 nws_alerts_announce_tornado_warning:
   alias: NWS Alerts Announce Tornado Warning
+  mode: single
   sequence:
-  - action: music_assistant.play_announcement
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere_music_assistant
-    data:
-      tts_entity_id: tts.home_assistant_cloud
-      message: Attention! Attention! The National Weather Service Has issued a tornado
-        warning for our area.
-      announce_volume: 90
-      use_pre_announce: false
-  - delay: 00:00:05
-  - action: media_player.play_media
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere_music_assistant
-    data:
-      media_content_id: media-source://media_source/local/www_nws_alert_tone.mp3
-      media_content_type: audio/mpeg
-  - delay: 00:00:15
-  - action: music_assistant.play_announcement
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere_music_assistant
-    data:
-      tts_entity_id: tts.home_assistant_cloud
-      message: Attention! Attention! The National Weather Service Has issued a tornado
-        warning for our area.
-      announce_volume: 90
-      use_pre_announce: false
+  - variables:
+      alert_msg: >-
+        Attention! Attention! The National Weather Service has issued a
+        Tornado Warning for our area. Take shelter immediately.
+        Repeating: A Tornado Warning is in effect for our area. Take shelter
+        immediately.
+      tone_url: http://192.168.1.134:8123/local/audio/notifications/nws_alert_tone.mp3
+  - parallel:
+    - action: music_assistant.play_announcement
+      continue_on_error: true
+      target:
+        entity_id: media_player.everywhere_music_assistant
+      data:
+        tts_entity_id: tts.home_assistant_cloud
+        message: '{{ alert_msg }}'
+        announce_volume: 90
+        use_pre_announce: true
+        pre_announce_url: '{{ tone_url }}'
+    - if:
+      - condition: template
+        value_template: "{{ states('media_player.bedroom_stereo') not in ['unavailable', 'unknown'] }}"
+      then:
+      - action: music_assistant.play_announcement
+        continue_on_error: true
+        target:
+          entity_id: media_player.bedroom_stereo
+        data:
+          tts_entity_id: tts.home_assistant_cloud
+          message: '{{ alert_msg }}'
+          announce_volume: 90
+          use_pre_announce: true
+          pre_announce_url: '{{ tone_url }}'
+nws_alerts_announce_escalated_storm_warning:
+  alias: NWS Alerts Announce Escalated Severe Thunderstorm Warning
+  mode: single
+  sequence:
+  - variables:
+      alert_msg: >-
+        Attention! Attention! The National Weather Service has issued a
+        dangerous Severe Thunderstorm Warning for our area with tornado
+        possible or destructive winds. Take shelter immediately.
+        Repeating: A dangerous Severe Thunderstorm Warning is in effect for
+        our area.
+      tone_url: http://192.168.1.134:8123/local/audio/notifications/nws_alert_tone.mp3
+  - parallel:
+    - action: music_assistant.play_announcement
+      continue_on_error: true
+      target:
+        entity_id: media_player.everywhere_music_assistant
+      data:
+        tts_entity_id: tts.home_assistant_cloud
+        message: '{{ alert_msg }}'
+        announce_volume: 90
+        use_pre_announce: true
+        pre_announce_url: '{{ tone_url }}'
+    - if:
+      - condition: template
+        value_template: "{{ states('media_player.bedroom_stereo') not in ['unavailable', 'unknown'] }}"
+      then:
+      - action: music_assistant.play_announcement
+        continue_on_error: true
+        target:
+          entity_id: media_player.bedroom_stereo
+        data:
+          tts_entity_id: tts.home_assistant_cloud
+          message: '{{ alert_msg }}'
+          announce_volume: 90
+          use_pre_announce: true
+          pre_announce_url: '{{ tone_url }}'
 nws_alerts_announce_thunderstorm_warning:
   alias: NWS Alerts Announce Thunderstorm Warning
+  mode: single
   sequence:
-  - action: music_assistant.play_announcement
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere_music_assistant
-    data:
-      tts_entity_id: tts.home_assistant_cloud
-      message: Attention! Attention! The National Weather Service Has issued a severe
-        thunderstorm warning for our area.
-      announce_volume: 90
-      use_pre_announce: false
-  - delay: 00:00:05
-  - action: media_player.play_media
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere_music_assistant
-    data:
-      media_content_id: media-source://media_source/local/www_nws_alert_tone.mp3
-      media_content_type: audio/mpeg
-  - delay: 00:00:15
-  - action: music_assistant.play_announcement
-    continue_on_error: true
-    target:
-      entity_id: media_player.everywhere_music_assistant
-    data:
-      tts_entity_id: tts.home_assistant_cloud
-      message: Attention!,,,Attention!,,,The National Weather Service Has issued a
-        severe thunderstorm warning for our area.
-      announce_volume: 90
-      use_pre_announce: false
+  - variables:
+      alert_msg: >-
+        Attention! Attention! The National Weather Service has issued a
+        Severe Thunderstorm Warning for our area.
+        Repeating: A Severe Thunderstorm Warning is in effect for our area.
+      tone_url: http://192.168.1.134:8123/local/audio/notifications/nws_alert_tone.mp3
+  - parallel:
+    - action: music_assistant.play_announcement
+      continue_on_error: true
+      target:
+        entity_id: media_player.everywhere_music_assistant
+      data:
+        tts_entity_id: tts.home_assistant_cloud
+        message: '{{ alert_msg }}'
+        announce_volume: 90
+        use_pre_announce: true
+        pre_announce_url: '{{ tone_url }}'
+    - if:
+      - condition: template
+        value_template: "{{ states('media_player.bedroom_stereo') not in ['unavailable', 'unknown'] }}"
+      then:
+      - action: music_assistant.play_announcement
+        continue_on_error: true
+        target:
+          entity_id: media_player.bedroom_stereo
+        data:
+          tts_entity_id: tts.home_assistant_cloud
+          message: '{{ alert_msg }}'
+          announce_volume: 90
+          use_pre_announce: true
+          pre_announce_url: '{{ tone_url }}'
+nws_alerts_announce_flash_flood_warning:
+  alias: NWS Alerts Announce Flash Flood Warning
+  mode: single
+  sequence:
+  - variables:
+      alert_msg: >-
+        Attention! Attention! The National Weather Service has issued a
+        Flash Flood Warning for our area.
+        Repeating: A Flash Flood Warning is in effect for our area.
+      tone_url: http://192.168.1.134:8123/local/audio/notifications/nws_alert_tone.mp3
+  - parallel:
+    - action: music_assistant.play_announcement
+      continue_on_error: true
+      target:
+        entity_id: media_player.everywhere_music_assistant
+      data:
+        tts_entity_id: tts.home_assistant_cloud
+        message: '{{ alert_msg }}'
+        announce_volume: 90
+        use_pre_announce: true
+        pre_announce_url: '{{ tone_url }}'
+    - if:
+      - condition: template
+        value_template: "{{ states('media_player.bedroom_stereo') not in ['unavailable', 'unknown'] }}"
+      then:
+      - action: music_assistant.play_announcement
+        continue_on_error: true
+        target:
+          entity_id: media_player.bedroom_stereo
+        data:
+          tts_entity_id: tts.home_assistant_cloud
+          message: '{{ alert_msg }}'
+          announce_volume: 90
+          use_pre_announce: true
+          pre_announce_url: '{{ tone_url }}'
+nws_alerts_announce_tornado_watch:
+  alias: NWS Alerts Announce Tornado Watch
+  mode: single
+  sequence:
+  - variables:
+      alert_msg: >-
+        Weather heads-up. The National Weather Service has issued a Tornado
+        Watch for our area. Stay weather aware.
+  - parallel:
+    - action: music_assistant.play_announcement
+      continue_on_error: true
+      target:
+        entity_id: media_player.everywhere_music_assistant
+      data:
+        tts_entity_id: tts.home_assistant_cloud
+        message: '{{ alert_msg }}'
+        announce_volume: 45
+        use_pre_announce: false
+    - if:
+      - condition: template
+        value_template: "{{ states('media_player.bedroom_stereo') not in ['unavailable', 'unknown'] }}"
+      then:
+      - action: music_assistant.play_announcement
+        continue_on_error: true
+        target:
+          entity_id: media_player.bedroom_stereo
+        data:
+          tts_entity_id: tts.home_assistant_cloud
+          message: '{{ alert_msg }}'
+          announce_volume: 45
+          use_pre_announce: false
 alarm_clock_test:
   alias: alarm clock test
   description: Gradually brighten lights 15 minutes before alarm
@@ -186,40 +299,35 @@ voice_google_search:
       text: '{{ query }}'
     response_variable: primary_result
   - variables:
-      primary_speech: >-
-        {%- set r = primary_result.response if (primary_result is defined and primary_result is mapping and primary_result.response is defined) else {} -%}
-        {%- set rtype = r.response_type | default('') -%}
-        {%- set s = r.speech.plain.speech | default('') | trim if (r.speech is defined and r.speech.plain is defined) else '' -%}
-        {%- if rtype != 'error' and s | length > 0 and 'sorry, i had a problem' not in (s | lower) -%}
-          {{ s }}
-        {%- endif -%}
+      primary_speech: "{%- set r = primary_result.response if (primary_result is defined
+        and primary_result is mapping and primary_result.response is defined) else
+        {} -%} {%- set rtype = r.response_type | default('') -%} {%- set s = r.speech.plain.speech
+        | default('') | trim if (r.speech is defined and r.speech.plain is defined)
+        else '' -%} {%- if rtype != 'error' and s | length > 0 and 'sorry, i had a
+        problem' not in (s | lower) -%}\n  {{ s }}\n{%- endif -%}"
   - if:
     - condition: template
-      value_template: "{{ primary_speech | trim == '' }}"
+      value_template: '{{ primary_speech | trim == '''' }}'
     then:
     - action: conversation.process
       continue_on_error: true
       metadata: {}
       data:
         agent_id: conversation.chatgpt_2
-        text: 'Answer this web search query concisely in plain text with no markdown: {{ query }}'
+        text: 'Answer this web search query concisely in plain text with no markdown:
+          {{ query }}'
       response_variable: fallback_result
   - variables:
-      fallback_speech: >-
-        {%- set r = fallback_result.response if (fallback_result is defined and fallback_result is mapping and fallback_result.response is defined) else {} -%}
-        {%- set rtype = r.response_type | default('') -%}
-        {%- set s = r.speech.plain.speech | default('') | trim if (r.speech is defined and r.speech.plain is defined) else '' -%}
-        {%- if rtype != 'error' and s | length > 0 and 'sorry, i had a problem' not in (s | lower) -%}
-          {{ s }}
-        {%- endif -%}
-      final_speech: >-
-        {%- if primary_speech | trim != '' -%}
-          {{ primary_speech | trim }}
-        {%- elif fallback_speech | trim != '' -%}
-          {{ fallback_speech | trim }}
-        {%- else -%}
-          Web search is temporarily unavailable. Please try again in a moment.
-        {%- endif -%}
+      fallback_speech: "{%- set r = fallback_result.response if (fallback_result is
+        defined and fallback_result is mapping and fallback_result.response is defined)
+        else {} -%} {%- set rtype = r.response_type | default('') -%} {%- set s =
+        r.speech.plain.speech | default('') | trim if (r.speech is defined and r.speech.plain
+        is defined) else '' -%} {%- if rtype != 'error' and s | length > 0 and 'sorry,
+        i had a problem' not in (s | lower) -%}\n  {{ s }}\n{%- endif -%}"
+      final_speech: "{%- if primary_speech | trim != '' -%}\n  {{ primary_speech |
+        trim }}\n{%- elif fallback_speech | trim != '' -%}\n  {{ fallback_speech |
+        trim }}\n{%- else -%}\n  Web search is temporarily unavailable. Please try
+        again in a moment.\n{%- endif -%}"
       result:
         response: '{{ final_speech }}'
   - stop: ''
@@ -298,32 +406,22 @@ tts_daily_msg_donna:
       entity_id: '{{ calendar_entity }}'
     response_variable: events_response
   - variables:
-      ai_instructions: >-
-        Current Time: {{ now().strftime("%A, %B %d, %I:%M %p") }}
-        Current Weather: {{ current_condition }}, {{ current_humidity }}% Humidity. Current Air Quality (AQI): {{ current_aqi }}
-        Active NWS Weather Alerts: {%- if active_alerts_count > 0 and active_alerts_data is iterable %}
-          {%- for alert in active_alerts_data %}
-          - {{ alert.Event }}: {{ alert.Headline }}
-          {%- endfor %}
-        {%- else %}
-          None
-        {%- endif %}
-        Forecast next 3 hours: {%- if forecast_list | length > 0 %}
-          {%- for f in forecast_list %}
-          - {{ as_timestamp(f.datetime) | timestamp_custom('%I %p') }}: {{ f.condition }}, {{ f.temperature }} degrees.
-          {%- endfor %}
-        {%- else %}
-          (Weather forecast data is temporarily unavailable, please mention current weather only)
-        {%- endif %}
-        Calendar for next 24h: {%- set agenda = (events_response | items | first)[1] if events_response is defined else {'events': []} %} {%- if agenda.events %}
-          {%- for event in agenda.events %}
-          - {{ event.summary }} at {{ as_timestamp(event.start) | timestamp_custom('%I:%M %p') }}
-          {%- endfor %}
-        {%- else %}
-          - No upcoming events.
-        {%- endif %}
-        {{ prompt }}
-        Output only plain text to be spoken, with no markdown, asterisks, or hashtags.
+      ai_instructions: "Current Time: {{ now().strftime(\"%A, %B %d, %I:%M %p\") }}
+        Current Weather: {{ current_condition }}, {{ current_humidity }}% Humidity.
+        Current Air Quality (AQI): {{ current_aqi }} Active NWS Weather Alerts: {%-
+        if active_alerts_count > 0 and active_alerts_data is iterable %}\n  {%- for
+        alert in active_alerts_data %}\n  - {{ alert.Event }}: {{ alert.Headline }}\n
+        \ {%- endfor %}\n{%- else %}\n  None\n{%- endif %} Forecast next 3 hours:
+        {%- if forecast_list | length > 0 %}\n  {%- for f in forecast_list %}\n  -
+        {{ as_timestamp(f.datetime) | timestamp_custom('%I %p') }}: {{ f.condition
+        }}, {{ f.temperature }} degrees.\n  {%- endfor %}\n{%- else %}\n  (Weather
+        forecast data is temporarily unavailable, please mention current weather only)\n{%-
+        endif %} Calendar for next 24h: {%- set agenda = (events_response | items
+        | first)[1] if events_response is defined else {'events': []} %} {%- if agenda.events
+        %}\n  {%- for event in agenda.events %}\n  - {{ event.summary }} at {{ as_timestamp(event.start)
+        | timestamp_custom('%I:%M %p') }}\n  {%- endfor %}\n{%- else %}\n  - No upcoming
+        events.\n{%- endif %} {{ prompt }} Output only plain text to be spoken, with
+        no markdown, asterisks, or hashtags."
   - alias: Generate Daily Briefing (OpenAI Primary)
     action: ai_task.generate_data
     continue_on_error: true
@@ -333,21 +431,20 @@ tts_daily_msg_donna:
       instructions: '{{ ai_instructions }}'
     response_variable: ai_primary
   - if:
-      - condition: template
-        value_template: >-
-          {{ not (ai_primary is defined and ai_primary.data is defined
-             and (ai_primary.data | string | trim | length) > 20
-             and 'sorry, i had a problem' not in (ai_primary.data | string | lower)
-             and '"error"' not in (ai_primary.data | string | lower)) }}
+    - condition: template
+      value_template: "{{ not (ai_primary is defined and ai_primary.data is defined\n
+        \  and (ai_primary.data | string | trim | length) > 20\n   and 'sorry, i had
+        a problem' not in (ai_primary.data | string | lower)\n   and '\"error\"' not
+        in (ai_primary.data | string | lower)) }}"
     then:
-      - alias: Generate Daily Briefing (Gemini Fallback)
-        action: ai_task.generate_data
-        continue_on_error: true
-        data:
-          entity_id: ai_task.google_ai_task
-          task_name: Donna Daily Morning Briefing
-          instructions: '{{ ai_instructions }}'
-        response_variable: ai_fallback
+    - alias: Generate Daily Briefing (Gemini Fallback)
+      action: ai_task.generate_data
+      continue_on_error: true
+      data:
+        entity_id: ai_task.google_ai_task
+        task_name: Donna Daily Morning Briefing
+        instructions: '{{ ai_instructions }}'
+      response_variable: ai_fallback
   - alias: Send notification
     action: music_assistant.play_announcement
     continue_on_error: true
@@ -357,40 +454,32 @@ tts_daily_msg_donna:
       tts_entity_id: tts.home_assistant_cloud
       announce_volume: 25
       use_pre_announce: false
-      message: >-
-        {% set primary_ok = ai_primary is defined and ai_primary.data is defined
-           and (ai_primary.data | string | trim | length) > 20
-           and 'sorry, i had a problem' not in (ai_primary.data | string | lower)
-           and '"error"' not in (ai_primary.data | string | lower) %}
-        {% set fallback_ok = ai_fallback is defined and ai_fallback.data is defined
-           and (ai_fallback.data | string | trim | length) > 20
-           and 'sorry, i had a problem' not in (ai_fallback.data | string | lower)
-           and '"error"' not in (ai_fallback.data | string | lower) %}
-        {% if primary_ok %}
-          {{ ai_primary.data | string | replace('*', '') | replace('#', '') | trim }}
-        {% elif fallback_ok %}
-          {{ ai_fallback.data | string | replace('*', '') | replace('#', '') | trim }}
-        {% else %}
-          {% set temp = state_attr(weather_entity, 'temperature') %}
-          {% set agenda = (events_response | items | first)[1] if events_response is defined else {'events': []} %}
-          Good morning, Donna! It is {{ now().strftime('%A, %B %-d at %-I:%M %p') }}.
-          {% if current_condition not in ['unavailable', 'unknown', 'none'] %}
-            Currently in Madisonville it is {{ temp ~ ' degrees and ' if temp is not none else '' }}{{ current_condition }}, with {{ current_humidity }} percent humidity{% if current_aqi not in ['unavailable', 'unknown', 'none'] %} and an air quality index of {{ current_aqi }}{% endif %}.
-          {% endif %}
-          {% if active_alerts_count > 0 and active_alerts_data is iterable %}
-            Active weather alert: {{ active_alerts_data | map(attribute='Event') | join(', ') }}.
-          {% endif %}
-          {% if agenda.events %}
-            Your first event is {{ agenda.events[0].summary }} at {{ as_timestamp(agenda.events[0].start) | timestamp_custom('%-I:%M %p') }}.
-          {% else %}
-            Your schedule looks clear today.
-          {% endif %}
-          {% if verse_ref != 'unavailable' %}
-            Today's verse is {{ verse_ref }}. May you have a blessed and joyful day!
-          {% else %}
-            Have a blessed and wonderful day!
-          {% endif %}
-        {% endif %}
+      message: "{% set primary_ok = ai_primary is defined and ai_primary.data is defined\n
+        \  and (ai_primary.data | string | trim | length) > 20\n   and 'sorry, i had
+        a problem' not in (ai_primary.data | string | lower)\n   and '\"error\"' not
+        in (ai_primary.data | string | lower) %}\n{% set fallback_ok = ai_fallback
+        is defined and ai_fallback.data is defined\n   and (ai_fallback.data | string
+        | trim | length) > 20\n   and 'sorry, i had a problem' not in (ai_fallback.data
+        | string | lower)\n   and '\"error\"' not in (ai_fallback.data | string |
+        lower) %}\n{% if primary_ok %}\n  {{ ai_primary.data | string | replace('*',
+        '') | replace('#', '') | trim }}\n{% elif fallback_ok %}\n  {{ ai_fallback.data
+        | string | replace('*', '') | replace('#', '') | trim }}\n{% else %}\n  {%
+        set temp = state_attr(weather_entity, 'temperature') %}\n  {% set agenda =
+        (events_response | items | first)[1] if events_response is defined else {'events':
+        []} %}\n  Good morning, Donna! It is {{ now().strftime('%A, %B %-d at %-I:%M
+        %p') }}.\n  {% if current_condition not in ['unavailable', 'unknown', 'none']
+        %}\n    Currently in Madisonville it is {{ temp ~ ' degrees and ' if temp
+        is not none else '' }}{{ current_condition }}, with {{ current_humidity }}
+        percent humidity{% if current_aqi not in ['unavailable', 'unknown', 'none']
+        %} and an air quality index of {{ current_aqi }}{% endif %}.\n  {% endif %}\n
+        \ {% if active_alerts_count > 0 and active_alerts_data is iterable %}\n    Active
+        weather alert: {{ active_alerts_data | map(attribute='Event') | join(', ')
+        }}.\n  {% endif %}\n  {% if agenda.events %}\n    Your first event is {{ agenda.events[0].summary
+        }} at {{ as_timestamp(agenda.events[0].start) | timestamp_custom('%-I:%M %p')
+        }}.\n  {% else %}\n    Your schedule looks clear today.\n  {% endif %}\n  {%
+        if verse_ref != 'unavailable' %}\n    Today's verse is {{ verse_ref }}. May
+        you have a blessed and joyful day!\n  {% else %}\n    Have a blessed and wonderful
+        day!\n  {% endif %}\n{% endif %}"
   description: ''
 tts_alerts_mailbox:
   alias: tts alerts mailbox
@@ -428,8 +517,8 @@ good_night:
   sequence:
   - action: script.tts_bedtime_msg_darren
     continue_on_error: true
-  - wait_template: '{{ not is_state(''media_player.office_display_music_assistant'', ''playing'')
-      }}'
+  - wait_template: '{{ not is_state(''media_player.office_display_music_assistant'',
+      ''playing'') }}'
     timeout: 00:01:00
     continue_on_timeout: true
   - parallel:
@@ -455,10 +544,15 @@ good_night:
         - input_boolean.sports_updates
         - input_boolean.radar_updates
         - switch.subwoofer
-    - action: media_player.media_stop
-      continue_on_error: true
-      target:
-        entity_id: media_player.ensuite_tv_3_music_assistant
+        - light.foyer_accent_lights
+    - if:
+      - condition: template
+        value_template: "{{ states('media_player.ensuite_tv_3_music_assistant') in ['playing', 'paused', 'buffering'] }}"
+      then:
+      - action: media_player.media_stop
+        continue_on_error: true
+        target:
+          entity_id: media_player.ensuite_tv_3_music_assistant
     - action: alarm_control_panel.alarm_arm_night
       continue_on_error: true
       target:
@@ -482,13 +576,36 @@ good_night:
       continue_on_error: true
       data:
         command: turn off den tv
-    - action: lock.lock
-      continue_on_error: true
-      target:
-        entity_id:
-        - lock.front_door
-        - lock.side_door
-        - lock.back_door
+    - alias: Sequential YoLink Outdoor Plugs & Locks (prevent Hub LoRa collisions)
+      sequence:
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: switch.outdoor_energy_plug_1
+      - delay:
+          seconds: 2
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: switch.outdoor_energy_plug_2
+      - delay:
+          seconds: 2
+      - action: lock.lock
+        continue_on_error: true
+        target:
+          entity_id: lock.front_door
+      - delay:
+          seconds: 2
+      - action: lock.lock
+        continue_on_error: true
+        target:
+          entity_id: lock.side_door
+      - delay:
+          seconds: 2
+      - action: lock.lock
+        continue_on_error: true
+        target:
+          entity_id: lock.back_door
     - action: climate.set_fan_mode
       target:
         entity_id: climate.kitchen_minisplit
@@ -580,6 +697,8 @@ morning:
         - switch.den_nightlight_plugs
         - switch.keurig_coffee_maker
         - switch.office_work_bench_zb
+        - switch.subwoofer
+        - light.foyer_accent_lights
     - action: google_assistant_sdk.send_text_command
       continue_on_error: true
       data:
@@ -1030,11 +1149,11 @@ darrens_wake_up:
       entity_id: media_player.office_display_music_assistant
     data:
       media:
-        media_content_id: library://track/1783
+        media_content_id: library://track/1800
         media_content_type: music
         metadata:
-          title: Dante Bowe - joyful
-          thumbnail: https://cdn-images.dzcdn.net/images/cover/80199b9a3e113930ea75433214306d24/500x500-000000-80-0-0.jpg
+          title: for King & Country - Amen
+          thumbnail: https://cdn-images.dzcdn.net/images/cover/b08c2a69c14fed1ecb331ee0231a2c3b/264x264-000000-80-0-0.jpg
           media_class: track
           children_media_class:
           navigateIds:
@@ -1212,20 +1331,16 @@ restart_ha:
     target:
       entity_id: input_select.video_wallpaper
   - action: browser_mod.navigate
+    continue_on_error: true
     data:
       path: /lovelace/screen
   - delay: 00:00:03
-  - action: browser_mod.navigate
-    data:
-      path: /lovelace/newtab?kiosk
-      browser_id:
-      - d75a5595-2777b7c8
-  - delay: 00:00:01
-  - action: browser_mod.navigate
-    data:
-      path: /lovelace/newtab
-      browser_id:
-      - browser_ac9b7f58_cfbfe785
+  - action: button.press
+    continue_on_error: true
+    target:
+      entity_id:
+      - button.main_kiosk_load_start_url
+      - button.ensuite_kiosk_load_start_url
   - delay: 00:00:06
   - action: homeassistant.restart
 reboot_cameras:
@@ -1293,48 +1408,67 @@ alarm_disarm:
   alias: alarm disarm
   sequence:
   - action: alarm_control_panel.alarm_disarm
-    entity_id: alarm_control_panel.alarmo
     data:
       code: '{{ states(''input_text.secure_code'') }}'
+    target:
+      entity_id: alarm_control_panel.alarmo
   - action: switch.turn_off
-    entity_id:
-    - switch.noonlight_switch
-    - siren.alarm_panel_siren
+    continue_on_error: true
+    target:
+      entity_id: switch.noonlight_switch
+  - action: siren.turn_off
+    continue_on_error: true
+    target:
+      entity_id: siren.alarm_panel_siren
   - action: light.turn_off
     continue_on_error: true
-    entity_id:
-    - light.every_light
-    - light.outside_lights
+    target:
+      entity_id:
+      - light.every_light
+      - light.outside_lights
   - action: notify.pixels_and_den_tv
+    continue_on_error: true
     data:
       message: Alarm canceled at {{ states('sensor.time_12_hour_am_pm') }}
-  - delay: 3
+  - delay:
+      seconds: 3
   - action: light.turn_on
     continue_on_error: true
-    entity_id:
-    - light.sofa_lamp
-    - light.under_cabinet_lights
+    target:
+      entity_id:
+      - light.sofa_lamp
+      - light.under_cabinet_lights
   - action: input_boolean.turn_off
-    entity_id: input_boolean.alarm_disarm_switch
+    target:
+      entity_id: input_boolean.alarm_disarm_switch
 alarmo_disarm:
   alias: alarmo disarm
   sequence:
   - action: alarm_control_panel.alarm_disarm
-    entity_id: alarm_control_panel.alarmo
     data:
       code: '{{ states(''input_text.secure_code'') }}'
+    target:
+      entity_id: alarm_control_panel.alarmo
   - action: switch.turn_off
-    entity_id:
-    - switch.noonlight_switch
-    - siren.alarm_panel_siren
+    continue_on_error: true
+    target:
+      entity_id: switch.noonlight_switch
+  - action: siren.turn_off
+    continue_on_error: true
+    target:
+      entity_id: siren.alarm_panel_siren
   - action: light.turn_off
-    entity_id:
-    - light.alarm_triggered_lights
+    continue_on_error: true
+    target:
+      entity_id:
+      - light.alarm_triggered_lights
   - action: notify.pixels_and_den_tv
+    continue_on_error: true
     data:
       message: Alarm disarmed at {{ states('sensor.time_12_hour_am_pm') }}
   - action: input_boolean.turn_off
-    entity_id: input_boolean.alarm_disarm_switch
+    target:
+      entity_id: input_boolean.alarm_disarm_switch
 cfe_off:
   alias: cfe_off
   sequence:
@@ -1449,23 +1583,15 @@ tts_daily_msg_darren:
         reflection on its meaning.{% else %}Please share an encouraging thought to
         start the day.{% endif %}\nSound natural. Do not mention \"Home Assistant\",
         technical data formats, or \"0 alerts\"."
-  - action: media_player.clear_playlist
-    continue_on_error: true
-    target:
-      entity_id: media_player.office_display_music_assistant
-    data: {}
-  - action: switch.turn_off
-    continue_on_error: true
-    target:
-      entity_id: switch.air_cleaner
-  - action: light.turn_on
+  - alias: Start Office Floor Lights Brightening
+    action: light.turn_on
     continue_on_error: true
     target:
       entity_id: light.office_floor_lights_zb_group
     data:
       brightness: 17
-      color_temp_kelvin: 2200
-      transition: 3
+      color_temp_kelvin: 2202
+      transition: 4
   - alias: Fetch Weather Forecast
     action: weather.get_forecasts
     continue_on_error: true
@@ -1491,38 +1617,27 @@ tts_daily_msg_darren:
       entity_id: '{{ calendar_entity }}'
     response_variable: events_response
   - variables:
-      ai_instructions: >-
-        Current Time: {{ now().strftime("%A, %B %d, %I:%M %p") }}
-        Current Weather: {{ current_condition }}, {{ current_humidity }}% Humidity. Current Air Quality (AQI): {{ current_aqi }}
-        {% if tide_is_flood == 'True' %}Tide Data (FLOOD CONDITION): {% set tide_state = states(tide_entity) %} {% if tide_state not in ['unavailable', 'unknown', 'none'] %}
-          Next High Tide: {{ as_timestamp(tide_state) | timestamp_custom('%I:%M %p') }}
-          Height: {{ state_attr(tide_entity, 'height') | default('unknown') }} feet
-        {% else %}
-          Tide data unavailable.
-        {% endif %}{% endif %}
-        Active NWS Weather Alerts: {%- if active_alerts_count > 0 and active_alerts_data is iterable %}
-          {%- for alert in active_alerts_data %}
-          - {{ alert.Event }}: {{ alert.Headline }}
-          {%- endfor %}
-        {%- else %}
-          None
-        {%- endif %}
-        Forecast next 3 hours: {%- if forecast_list | length > 0 %}
-          {%- for f in forecast_list %}
-          - {{ as_timestamp(f.datetime) | timestamp_custom('%I %p') }}: {{ f.condition }}, {{ f.temperature }} degrees.
-          {%- endfor %}
-        {%- else %}
-          (Weather forecast data is temporarily unavailable, please mention current weather only)
-        {%- endif %}
-        Calendar for next 24h: {%- set agenda = (events_response | items | first)[1] if events_response is defined else {'events': []} %} {%- if agenda.events %}
-          {%- for event in agenda.events %}
-          - {{ event.summary }} at {{ as_timestamp(event.start) | timestamp_custom('%I:%M %p') }}
-          {%- endfor %}
-        {%- else %}
-          - No upcoming events.
-        {%- endif %}
-        {{ prompt }}
-        Output only plain text to be spoken, with no markdown, asterisks, or hashtags.
+      ai_instructions: "Current Time: {{ now().strftime(\"%A, %B %d, %I:%M %p\") }}
+        Current Weather: {{ current_condition }}, {{ current_humidity }}% Humidity.
+        Current Air Quality (AQI): {{ current_aqi }} {% if tide_is_flood == 'True'
+        %}Tide Data (FLOOD CONDITION): {% set tide_state = states(tide_entity) %}
+        {% if tide_state not in ['unavailable', 'unknown', 'none'] %}\n  Next High
+        Tide: {{ as_timestamp(tide_state) | timestamp_custom('%I:%M %p') }}\n  Height:
+        {{ state_attr(tide_entity, 'height') | default('unknown') }} feet\n{% else
+        %}\n  Tide data unavailable.\n{% endif %}{% endif %} Active NWS Weather Alerts:
+        {%- if active_alerts_count > 0 and active_alerts_data is iterable %}\n  {%-
+        for alert in active_alerts_data %}\n  - {{ alert.Event }}: {{ alert.Headline
+        }}\n  {%- endfor %}\n{%- else %}\n  None\n{%- endif %} Forecast next 3 hours:
+        {%- if forecast_list | length > 0 %}\n  {%- for f in forecast_list %}\n  -
+        {{ as_timestamp(f.datetime) | timestamp_custom('%I %p') }}: {{ f.condition
+        }}, {{ f.temperature }} degrees.\n  {%- endfor %}\n{%- else %}\n  (Weather
+        forecast data is temporarily unavailable, please mention current weather only)\n{%-
+        endif %} Calendar for next 24h: {%- set agenda = (events_response | items
+        | first)[1] if events_response is defined else {'events': []} %} {%- if agenda.events
+        %}\n  {%- for event in agenda.events %}\n  - {{ event.summary }} at {{ as_timestamp(event.start)
+        | timestamp_custom('%I:%M %p') }}\n  {%- endfor %}\n{%- else %}\n  - No upcoming
+        events.\n{%- endif %} {{ prompt }} Output only plain text to be spoken, with
+        no markdown, asterisks, or hashtags."
   - alias: Generate Daily Briefing (OpenAI Primary)
     action: ai_task.generate_data
     continue_on_error: true
@@ -1532,33 +1647,45 @@ tts_daily_msg_darren:
       instructions: '{{ ai_instructions }}'
     response_variable: ai_primary
   - if:
-      - condition: template
-        value_template: >-
-          {{ not (ai_primary is defined and ai_primary.data is defined
-             and (ai_primary.data | string | trim | length) > 20
-             and 'sorry, i had a problem' not in (ai_primary.data | string | lower)
-             and '"error"' not in (ai_primary.data | string | lower)) }}
+    - condition: template
+      value_template: "{{ not (ai_primary is defined and ai_primary.data is defined\n
+        \  and (ai_primary.data | string | trim | length) > 20\n   and 'sorry, i had
+        a problem' not in (ai_primary.data | string | lower)\n   and '\"error\"' not
+        in (ai_primary.data | string | lower)) }}"
     then:
-      - alias: Generate Daily Briefing (Gemini Fallback)
-        action: ai_task.generate_data
-        continue_on_error: true
-        data:
-          entity_id: ai_task.google_ai_task
-          task_name: Darren Daily Morning Briefing
-          instructions: '{{ ai_instructions }}'
-        response_variable: ai_fallback
-  - repeat:
-      count: 9
+    - alias: Generate Daily Briefing (Gemini Fallback)
+      action: ai_task.generate_data
+      continue_on_error: true
+      data:
+        entity_id: ai_task.google_ai_task
+        task_name: Darren Daily Morning Briefing
+        instructions: '{{ ai_instructions }}'
+      response_variable: ai_fallback
+  - alias: Brighten Office Floor Lights to Max
+    repeat:
+      count: 14
       sequence:
-      - delay: 00:00:03
       - action: light.turn_on
         continue_on_error: true
         target:
           entity_id: light.office_floor_lights_zb_group
         data:
           brightness: '{{ ((repeat.index + 1) * 17) | int }}'
-          color_temp_kelvin: '{{ (2000 + ((repeat.index + 1) * 200)) | int }}'
-          transition: 3
+          color_temp_kelvin: '{{ (2202 + ((repeat.index * 1798) / 14)) | round(0)
+            | int }}'
+          transition: 4
+      - delay: 00:00:04
+  - alias: Clear Office Display Playlist Before TTS
+    action: media_player.clear_playlist
+    continue_on_error: true
+    target:
+      entity_id: media_player.office_display_music_assistant
+    data: {}
+  - alias: Turn Off Air Cleaner Before TTS
+    action: switch.turn_off
+    continue_on_error: true
+    target:
+      entity_id: switch.air_cleaner
   - alias: Send notification
     action: music_assistant.play_announcement
     continue_on_error: true
@@ -1568,48 +1695,41 @@ tts_daily_msg_darren:
       tts_entity_id: tts.home_assistant_cloud
       announce_volume: 55
       use_pre_announce: false
-      message: >-
-        {% set primary_ok = ai_primary is defined and ai_primary.data is defined
-           and (ai_primary.data | string | trim | length) > 20
-           and 'sorry, i had a problem' not in (ai_primary.data | string | lower)
-           and '"error"' not in (ai_primary.data | string | lower) %}
-        {% set fallback_ok = ai_fallback is defined and ai_fallback.data is defined
-           and (ai_fallback.data | string | trim | length) > 20
-           and 'sorry, i had a problem' not in (ai_fallback.data | string | lower)
-           and '"error"' not in (ai_fallback.data | string | lower) %}
-        {% if primary_ok %}
-          {{ ai_primary.data | string | replace('*', '') | replace('#', '') | trim }}
-        {% elif fallback_ok %}
-          {{ ai_fallback.data | string | replace('*', '') | replace('#', '') | trim }}
-        {% else %}
-          {% set temp = state_attr(weather_entity, 'temperature') %}
-          {% set agenda = (events_response | items | first)[1] if events_response is defined else {'events': []} %}
-          Good morning, Darren! It is {{ now().strftime('%A, %B %-d at %-I:%M %p') }}.
-          {% if current_condition not in ['unavailable', 'unknown', 'none'] %}
-            Currently in Madisonville it is {{ temp ~ ' degrees and ' if temp is not none else '' }}{{ current_condition }}, with {{ current_humidity }} percent humidity{% if current_aqi not in ['unavailable', 'unknown', 'none'] %} and an air quality index of {{ current_aqi }}{% endif %}.
-          {% endif %}
-          {% if active_alerts_count > 0 and active_alerts_data is iterable %}
-            Active weather alert: {{ active_alerts_data | map(attribute='Event') | join(', ') }}.
-          {% endif %}
-          {% if agenda.events %}
-            Your first event is {{ agenda.events[0].summary }} at {{ as_timestamp(agenda.events[0].start) | timestamp_custom('%-I:%M %p') }}.
-          {% else %}
-            Your morning is open with no scheduled events.
-          {% endif %}
-          {% if verse_ref != 'unavailable' %}
-            Today's verse is {{ verse_ref }}. Have a great morning!
-          {% else %}
-            Have a great morning!
-          {% endif %}
-        {% endif %}
+      message: "{% set primary_ok = ai_primary is defined and ai_primary.data is defined\n
+        \  and (ai_primary.data | string | trim | length) > 20\n   and 'sorry, i had
+        a problem' not in (ai_primary.data | string | lower)\n   and '\"error\"' not
+        in (ai_primary.data | string | lower) %}\n{% set fallback_ok = ai_fallback
+        is defined and ai_fallback.data is defined\n   and (ai_fallback.data | string
+        | trim | length) > 20\n   and 'sorry, i had a problem' not in (ai_fallback.data
+        | string | lower)\n   and '\"error\"' not in (ai_fallback.data | string |
+        lower) %}\n{% if primary_ok %}\n  {{ ai_primary.data | string | replace('*',
+        '') | replace('#', '') | trim }}\n{% elif fallback_ok %}\n  {{ ai_fallback.data
+        | string | replace('*', '') | replace('#', '') | trim }}\n{% else %}\n  {%
+        set temp = state_attr(weather_entity, 'temperature') %}\n  {% set agenda =
+        (events_response | items | first)[1] if events_response is defined else {'events':
+        []} %}\n  Good morning, Darren! It is {{ now().strftime('%A, %B %-d at %-I:%M
+        %p') }}.\n  {% if current_condition not in ['unavailable', 'unknown', 'none']
+        %}\n    Currently in Madisonville it is {{ temp ~ ' degrees and ' if temp
+        is not none else '' }}{{ current_condition }}, with {{ current_humidity }}
+        percent humidity{% if current_aqi not in ['unavailable', 'unknown', 'none']
+        %} and an air quality index of {{ current_aqi }}{% endif %}.\n  {% endif %}\n
+        \ {% if active_alerts_count > 0 and active_alerts_data is iterable %}\n    Active
+        weather alert: {{ active_alerts_data | map(attribute='Event') | join(', ')
+        }}.\n  {% endif %}\n  {% if agenda.events %}\n    Your first event is {{ agenda.events[0].summary
+        }} at {{ as_timestamp(agenda.events[0].start) | timestamp_custom('%-I:%M %p')
+        }}.\n  {% else %}\n    Your morning is open with no scheduled events.\n  {%
+        endif %}\n  {% if verse_ref != 'unavailable' %}\n    Today's verse is {{ verse_ref
+        }}. Have a great morning!\n  {% else %}\n    Have a great morning!\n  {% endif
+        %}\n{% endif %}"
 tts_bedtime_msg_darren:
   alias: tts bedtime msg darren
   sequence:
   - variables:
       weather_entity: "{% set candidates = [\n  'weather.msn_weather',\n  'weather.home',\n
-        \ 'weather.bayou_gman_s'\n] %}{% set ns = namespace(found=candidates[0])
-        %}{% for entity in candidates %}{% if states(entity) not in ['unavailable',
-        'unknown'] %}{% set ns.found = entity %}{% break %}{% endif %}{% endfor %}{{ ns.found | trim }}"
+        \ 'weather.bayou_gman_s'\n] %}{% set ns = namespace(found=candidates[0]) %}{%
+        for entity in candidates %}{% if states(entity) not in ['unavailable', 'unknown']
+        %}{% set ns.found = entity %}{% break %}{% endif %}{% endfor %}{{ ns.found
+        | trim }}"
   - alias: Fetch Weather Forecast
     continue_on_error: true
     action: weather.get_forecasts
@@ -1628,41 +1748,39 @@ tts_bedtime_msg_darren:
         and entries | length > 0 %}\n  {{ entries[0].title | replace('Verse of the
         Day - ', '') | trim }}\n{% else %}\n  Psalm 4:8\n{% endif %}"
       alarm_state: '{{ states(alarm_entity) }}'
-      clean_state: "{{ alarm_state | replace(' CST ', ' ') | replace(' CDT ', ' ') }}"
-      alarm_ts: "{% set dt = strptime(clean_state, '%a %b %d %H:%M:%S %Y', none) %}{{ as_timestamp(dt, default=0) }}"
-      alarm_time_spoken: "{% set dt = strptime(clean_state, '%a %b %d %H:%M:%S %Y', none) %}{{ dt.strftime('%-I:%M %p') if dt else '' }}"
-      alarm_forecast_text: >-
-        {% set ns = namespace(forecast_text='unavailable') %}
-        {% if hourly_forecast is defined and weather_entity in hourly_forecast %}
-          {% set forecasts = hourly_forecast[weather_entity].forecast %}
-          {% if alarm_ts | float(0) > 0 %}
-            {% for f in forecasts %}
-              {% set f_ts = as_timestamp(f.datetime) %}
-              {% if f_ts <= (alarm_ts | float) < (f_ts + 3600) %}
-                {% set ns.forecast_text = f.condition ~ ' with a temperature of ' ~ f.temperature ~ ' degrees' %}
-              {% endif %}
-            {% endfor %}
-          {% endif %}
-        {% endif %}
-        {{ ns.forecast_text }}
-      current_alerts: >-
-        {% set alert_ns = namespace(list=[]) %}
-        {% set active_alerts = state_attr(nws_entity, 'Alerts') %}
-        {% if active_alerts %}
-          {% for alert in active_alerts %}
-            {% set alert_ns.list = alert_ns.list + [alert.Event] %}
-          {% endfor %}
-        {% endif %}
-        {{ alert_ns.list }}
-      ai_instructions: >-
-        You are Darren's comforting bedtime assistant. Generate a short, spoken message to help him wind down.
-        **IMPORTANT INSTRUCTION:** - Do NOT use markdown formatting (no asterisks, no bolding, no hashtags). - Output only plain text to be spoken. - Do not mention alerts or hazardous conditions if there are none.
-        **Tone:** Soft, quiet, soothing, and intimate. Speak slowly.
-        **Content:** 1. **Current:** Weather right now is {{ current_temp }} degrees and {{ current_condition }}.
-        2. **Alerts:** {% if current_alerts | length > 0 %}WARN HIM: The following weather alerts are currently active for the area: {{ current_alerts | join(', ') }}.{% endif %}
-        3. **Wake Up:** - Alarm is at: {{ alarm_state }}. {% if alarm_forecast_text != 'unavailable' %}- Weather at alarm time: {{ alarm_forecast_text }}. If there are hazardous conditions, warn him.{% else %}- Weather then is unavailable, but right now it is {{ current_condition }}.{% endif %}
-        4. **Verse:** Today's verse is "{{ verse_ref }}". Please share this passage and offer a brief, soothing reflection on its meaning.
-        5. **Closing:** Short, warm Christian goodnight blessing.
+      clean_state: '{{ alarm_state | replace('' CST '', '' '') | replace('' CDT '',
+        '' '') }}'
+      alarm_ts: '{% set dt = strptime(clean_state, ''%a %b %d %H:%M:%S %Y'', none)
+        %}{{ as_timestamp(dt, default=0) }}'
+      alarm_time_spoken: '{% set dt = strptime(clean_state, ''%a %b %d %H:%M:%S %Y'',
+        none) %}{{ dt.strftime(''%-I:%M %p'') if dt else '''' }}'
+      alarm_forecast_text: "{% set ns = namespace(forecast_text='unavailable') %}
+        {% if hourly_forecast is defined and weather_entity in hourly_forecast %}\n
+        \ {% set forecasts = hourly_forecast[weather_entity].forecast %}\n  {% if
+        alarm_ts | float(0) > 0 %}\n    {% for f in forecasts %}\n      {% set f_ts
+        = as_timestamp(f.datetime) %}\n      {% if f_ts <= (alarm_ts | float) < (f_ts
+        + 3600) %}\n        {% set ns.forecast_text = f.condition ~ ' with a temperature
+        of ' ~ f.temperature ~ ' degrees' %}\n      {% endif %}\n    {% endfor %}\n
+        \ {% endif %}\n{% endif %} {{ ns.forecast_text }}"
+      current_alerts: "{% set alert_ns = namespace(list=[]) %} {% set active_alerts
+        = state_attr(nws_entity, 'Alerts') %} {% if active_alerts %}\n  {% for alert
+        in active_alerts %}\n    {% set alert_ns.list = alert_ns.list + [alert.Event]
+        %}\n  {% endfor %}\n{% endif %} {{ alert_ns.list }}"
+      ai_instructions: 'You are Darren''s comforting bedtime assistant. Generate a
+        short, spoken message to help him wind down. **IMPORTANT INSTRUCTION:** -
+        Do NOT use markdown formatting (no asterisks, no bolding, no hashtags). -
+        Output only plain text to be spoken. - Do not mention alerts or hazardous
+        conditions if there are none. **Tone:** Soft, quiet, soothing, and intimate.
+        Speak slowly. **Content:** 1. **Current:** Weather right now is {{ current_temp
+        }} degrees and {{ current_condition }}. 2. **Alerts:** {% if current_alerts
+        | length > 0 %}WARN HIM: The following weather alerts are currently active
+        for the area: {{ current_alerts | join('', '') }}.{% endif %} 3. **Wake Up:**
+        - Alarm is at: {{ alarm_state }}. {% if alarm_forecast_text != ''unavailable''
+        %}- Weather at alarm time: {{ alarm_forecast_text }}. If there are hazardous
+        conditions, warn him.{% else %}- Weather then is unavailable, but right now
+        it is {{ current_condition }}.{% endif %} 4. **Verse:** Today''s verse is
+        "{{ verse_ref }}". Please share this passage and offer a brief, soothing reflection
+        on its meaning. 5. **Closing:** Short, warm Christian goodnight blessing.'
   - alias: Generate Bedtime Text (OpenAI Primary)
     action: ai_task.generate_data
     continue_on_error: true
@@ -1672,21 +1790,20 @@ tts_bedtime_msg_darren:
       instructions: '{{ ai_instructions }}'
     response_variable: ai_primary
   - if:
-      - condition: template
-        value_template: >-
-          {{ not (ai_primary is defined and ai_primary.data is defined
-             and (ai_primary.data | string | trim | length) > 20
-             and 'sorry, i had a problem' not in (ai_primary.data | string | lower)
-             and '"error"' not in (ai_primary.data | string | lower)) }}
+    - condition: template
+      value_template: "{{ not (ai_primary is defined and ai_primary.data is defined\n
+        \  and (ai_primary.data | string | trim | length) > 20\n   and 'sorry, i had
+        a problem' not in (ai_primary.data | string | lower)\n   and '\"error\"' not
+        in (ai_primary.data | string | lower)) }}"
     then:
-      - alias: Generate Bedtime Text (Gemini Fallback)
-        action: ai_task.generate_data
-        continue_on_error: true
-        data:
-          entity_id: ai_task.google_ai_task
-          task_name: Darren Bedtime Briefing
-          instructions: '{{ ai_instructions }}'
-        response_variable: ai_fallback
+    - alias: Generate Bedtime Text (Gemini Fallback)
+      action: ai_task.generate_data
+      continue_on_error: true
+      data:
+        entity_id: ai_task.google_ai_task
+        task_name: Darren Bedtime Briefing
+        instructions: '{{ ai_instructions }}'
+      response_variable: ai_fallback
   - alias: Speak Message
     action: music_assistant.play_announcement
     continue_on_error: true
@@ -1696,34 +1813,26 @@ tts_bedtime_msg_darren:
       tts_entity_id: tts.home_assistant_cloud
       announce_volume: 55
       use_pre_announce: false
-      message: >-
-        {% set primary_ok = ai_primary is defined and ai_primary.data is defined
-           and (ai_primary.data | string | trim | length) > 20
-           and 'sorry, i had a problem' not in (ai_primary.data | string | lower)
-           and '"error"' not in (ai_primary.data | string | lower) %}
-        {% set fallback_ok = ai_fallback is defined and ai_fallback.data is defined
-           and (ai_fallback.data | string | trim | length) > 20
-           and 'sorry, i had a problem' not in (ai_fallback.data | string | lower)
-           and '"error"' not in (ai_fallback.data | string | lower) %}
-        {% if primary_ok %}
-          {{ ai_primary.data | string | replace('*', ' ') | replace('#', '') | trim }}
-        {% elif fallback_ok %}
-          {{ ai_fallback.data | string | replace('*', ' ') | replace('#', '') | trim }}
-        {% else %}
-          Goodnight, Darren.
-          {% if current_condition not in ['unavailable', 'unknown', 'none'] %}
-            Outside right now it is {{ current_temp }} degrees and {{ current_condition }}.
-          {% endif %}
-          {% if current_alerts | length > 0 %}
-            Please note there is an active {{ current_alerts | join(', ') }}.
-          {% endif %}
-          {% if alarm_time_spoken %}
-            Your alarm is set for {{ alarm_time_spoken }}{% if alarm_forecast_text != 'unavailable' %}, when the forecast calls for {{ alarm_forecast_text }}{% endif %}.
-          {% else %}
-            No alarm is currently set.
-          {% endif %}
-          Tonight's verse is {{ verse_ref }}. May God grant you peaceful rest and watch over you through the night. Sleep well.
-        {% endif %}
+      message: "{% set primary_ok = ai_primary is defined and ai_primary.data is defined\n
+        \  and (ai_primary.data | string | trim | length) > 20\n   and 'sorry, i had
+        a problem' not in (ai_primary.data | string | lower)\n   and '\"error\"' not
+        in (ai_primary.data | string | lower) %}\n{% set fallback_ok = ai_fallback
+        is defined and ai_fallback.data is defined\n   and (ai_fallback.data | string
+        | trim | length) > 20\n   and 'sorry, i had a problem' not in (ai_fallback.data
+        | string | lower)\n   and '\"error\"' not in (ai_fallback.data | string |
+        lower) %}\n{% if primary_ok %}\n  {{ ai_primary.data | string | replace('*',
+        ' ') | replace('#', '') | trim }}\n{% elif fallback_ok %}\n  {{ ai_fallback.data
+        | string | replace('*', ' ') | replace('#', '') | trim }}\n{% else %}\n  Goodnight,
+        Darren.\n  {% if current_condition not in ['unavailable', 'unknown', 'none']
+        %}\n    Outside right now it is {{ current_temp }} degrees and {{ current_condition
+        }}.\n  {% endif %}\n  {% if current_alerts | length > 0 %}\n    Please note
+        there is an active {{ current_alerts | join(', ') }}.\n  {% endif %}\n  {%
+        if alarm_time_spoken %}\n    Your alarm is set for {{ alarm_time_spoken }}{%
+        if alarm_forecast_text != 'unavailable' %}, when the forecast calls for {{
+        alarm_forecast_text }}{% endif %}.\n  {% else %}\n    No alarm is currently
+        set.\n  {% endif %}\n  Tonight's verse is {{ verse_ref }}. May God grant you
+        peaceful rest and watch over you through the night. Sleep well.\n{% endif
+        %}"
 tts_bedtime_msg_donna:
   alias: tts bedtime msg donna
   description: good night message
@@ -1732,14 +1841,17 @@ tts_bedtime_msg_donna:
   - variables:
       alarm_entity: sensor.donnas_next_alarm
       alarm_state: '{{ states(alarm_entity) }}'
-      clean_state: "{{ alarm_state | replace(' CST ', ' ') | replace(' CDT ', ' ') }}"
-      alarm_time: "{% set dt = strptime(clean_state, '%a %b %d %H:%M:%S %Y', none) %}{{ dt.strftime('%-I:%M %p') if dt else '' }}"
-      ai_instructions: >-
-        You are Donna's warm goodnight assistant. Generate a short spoken bedtime message.
-        IMPORTANT: No markdown, no asterisks, no hashtags, plain text only. Keep it brief and gentle.
-        Tone: Soft, quiet, and soothing.
-        Content: 1. {% if alarm_time %}Tell her that her alarm is set for {{ alarm_time }}.{% else %}Tell her there is no alarm set for tomorrow.{% endif %}
-        2. Offer a warm, random, comforting Christian goodnight blessing or sleep well saying. Vary it each time.
+      clean_state: '{{ alarm_state | replace('' CST '', '' '') | replace('' CDT '',
+        '' '') }}'
+      alarm_time: '{% set dt = strptime(clean_state, ''%a %b %d %H:%M:%S %Y'', none)
+        %}{{ dt.strftime(''%-I:%M %p'') if dt else '''' }}'
+      ai_instructions: 'You are Donna''s warm goodnight assistant. Generate a short
+        spoken bedtime message. IMPORTANT: No markdown, no asterisks, no hashtags,
+        plain text only. Keep it brief and gentle. Tone: Soft, quiet, and soothing.
+        Content: 1. {% if alarm_time %}Tell her that her alarm is set for {{ alarm_time
+        }}.{% else %}Tell her there is no alarm set for tomorrow.{% endif %} 2. Offer
+        a warm, random, comforting Christian goodnight blessing or sleep well saying.
+        Vary it each time.'
   - alias: Generate Bedtime Text (OpenAI Primary)
     action: ai_task.generate_data
     continue_on_error: true
@@ -1749,21 +1861,20 @@ tts_bedtime_msg_donna:
       instructions: '{{ ai_instructions }}'
     response_variable: ai_primary
   - if:
-      - condition: template
-        value_template: >-
-          {{ not (ai_primary is defined and ai_primary.data is defined
-             and (ai_primary.data | string | trim | length) > 15
-             and 'sorry, i had a problem' not in (ai_primary.data | string | lower)
-             and '"error"' not in (ai_primary.data | string | lower)) }}
+    - condition: template
+      value_template: "{{ not (ai_primary is defined and ai_primary.data is defined\n
+        \  and (ai_primary.data | string | trim | length) > 15\n   and 'sorry, i had
+        a problem' not in (ai_primary.data | string | lower)\n   and '\"error\"' not
+        in (ai_primary.data | string | lower)) }}"
     then:
-      - alias: Generate Bedtime Text (Gemini Fallback)
-        action: ai_task.generate_data
-        continue_on_error: true
-        data:
-          entity_id: ai_task.google_ai_task
-          task_name: Donna Bedtime Briefing
-          instructions: '{{ ai_instructions }}'
-        response_variable: ai_fallback
+    - alias: Generate Bedtime Text (Gemini Fallback)
+      action: ai_task.generate_data
+      continue_on_error: true
+      data:
+        entity_id: ai_task.google_ai_task
+        task_name: Donna Bedtime Briefing
+        instructions: '{{ ai_instructions }}'
+      response_variable: ai_fallback
   - alias: Speak Message
     action: music_assistant.play_announcement
     continue_on_error: true
@@ -1773,28 +1884,19 @@ tts_bedtime_msg_donna:
       tts_entity_id: tts.home_assistant_cloud
       announce_volume: 26
       use_pre_announce: false
-      message: >-
-        {% set primary_ok = ai_primary is defined and ai_primary.data is defined
-           and (ai_primary.data | string | trim | length) > 15
-           and 'sorry, i had a problem' not in (ai_primary.data | string | lower)
-           and '"error"' not in (ai_primary.data | string | lower) %}
-        {% set fallback_ok = ai_fallback is defined and ai_fallback.data is defined
-           and (ai_fallback.data | string | trim | length) > 15
-           and 'sorry, i had a problem' not in (ai_fallback.data | string | lower)
-           and '"error"' not in (ai_fallback.data | string | lower) %}
-        {% if primary_ok %}
-          {{ ai_primary.data | string | replace('*', '') | replace('#', '') | trim }}
-        {% elif fallback_ok %}
-          {{ ai_fallback.data | string | replace('*', '') | replace('#', '') | trim }}
-        {% else %}
-          Goodnight, Donna.
-          {% if alarm_time %}
-            Your alarm is set for {{ alarm_time }}.
-          {% else %}
-            There is no alarm set for tomorrow.
-          {% endif %}
-          May God bless your sleep with deep peace and sweet rest tonight.
-        {% endif %}
+      message: "{% set primary_ok = ai_primary is defined and ai_primary.data is defined\n
+        \  and (ai_primary.data | string | trim | length) > 15\n   and 'sorry, i had
+        a problem' not in (ai_primary.data | string | lower)\n   and '\"error\"' not
+        in (ai_primary.data | string | lower) %}\n{% set fallback_ok = ai_fallback
+        is defined and ai_fallback.data is defined\n   and (ai_fallback.data | string
+        | trim | length) > 15\n   and 'sorry, i had a problem' not in (ai_fallback.data
+        | string | lower)\n   and '\"error\"' not in (ai_fallback.data | string |
+        lower) %}\n{% if primary_ok %}\n  {{ ai_primary.data | string | replace('*',
+        '') | replace('#', '') | trim }}\n{% elif fallback_ok %}\n  {{ ai_fallback.data
+        | string | replace('*', '') | replace('#', '') | trim }}\n{% else %}\n  Goodnight,
+        Donna.\n  {% if alarm_time %}\n    Your alarm is set for {{ alarm_time }}.\n
+        \ {% else %}\n    There is no alarm set for tomorrow.\n  {% endif %}\n  May
+        God bless your sleep with deep peace and sweet rest tonight.\n{% endif %}"
 people_away_payload:
   alias: People Away Payload
   mode: single
@@ -1809,18 +1911,24 @@ people_away_payload:
         entity_id: alarm_control_panel.alarmo
       data:
         code: '{{ states(''input_text.secure_code'') }}'
-    - action: lock.lock
-      continue_on_error: true
-      target:
-        entity_id: lock.front_door
-    - action: lock.lock
-      continue_on_error: true
-      target:
-        entity_id: lock.side_door
-    - action: lock.lock
-      continue_on_error: true
-      target:
-        entity_id: lock.back_door
+    - alias: Sequential YoLink Door Locks (prevent Hub LoRa collisions)
+      sequence:
+      - action: lock.lock
+        continue_on_error: true
+        target:
+          entity_id: lock.front_door
+      - delay:
+          seconds: 2
+      - action: lock.lock
+        continue_on_error: true
+        target:
+          entity_id: lock.side_door
+      - delay:
+          seconds: 2
+      - action: lock.lock
+        continue_on_error: true
+        target:
+          entity_id: lock.back_door
     - action: input_boolean.turn_off
       continue_on_error: true
       target:
@@ -1846,14 +1954,15 @@ people_away_payload:
       continue_on_error: true
       target:
         entity_id: switch.main_kiosk_screen
-    - action: switch.turn_off
+    - action: homeassistant.turn_off
       continue_on_error: true
       target:
         entity_id:
         - switch.night_switches
         - switch.den_nightlight_plugs
         - switch.office_work_bench_zb
-        - switch.guest_outlet
+        - switch.subwoofer
+        - light.foyer_accent_lights
     - action: script.nest_set_away
       continue_on_error: true
     - sequence:
@@ -1930,7 +2039,8 @@ people_away_payload:
               browse_entity_id: media_player.kitchen_displays_music_assistant
 arrival_garage_entry:
   alias: 'Arrival: Garage Entry'
-  description: Serializes garage door opening and garage lighting on arrival so simultaneous dual-person arrivals cannot double-toggle the relay.
+  description: Serializes garage door opening and garage lighting on arrival so simultaneous
+    dual-person arrivals cannot double-toggle the relay.
   mode: single
   max_exceeded: silent
   sequence:
@@ -1943,10 +2053,9 @@ arrival_garage_entry:
         entity_id: input_boolean.disable_auto_garage
         state: 'off'
       - condition: template
-        value_template: >-
-          {{ (now() - states.switch.garage_door.last_changed).total_seconds() > 180
-             if states.switch.garage_door is defined and states.switch.garage_door.last_changed is not none
-             else true }}
+        value_template: "{{ (now() - states.switch.garage_door.last_changed).total_seconds()
+          > 180\n   if states.switch.garage_door is defined and states.switch.garage_door.last_changed
+          is not none\n   else true }}"
       sequence:
       - action: light.turn_on
         continue_on_error: true
@@ -1969,15 +2078,15 @@ arrival_garage_entry:
           entity_id: light.garage_lights
 arrival_outside_lights_auto_off:
   alias: 'Arrival: Outside Lights Auto-Off'
-  description: Auto-turns off outside lights after arrival (handles both first-person and staggered second-person night arrivals without blocking welcome actions).
+  description: Auto-turns off outside lights after arrival (handles both first-person
+    and staggered second-person night arrivals without blocking welcome actions).
   mode: restart
-  max_exceeded: silent
   sequence:
   - choose:
     - conditions:
       - condition: time
         after: '22:00:00'
-        before: '07:00:00'
+        before: 07:00:00
       sequence:
       - delay:
           minutes: 7
@@ -1995,9 +2104,9 @@ arrival_outside_lights_auto_off:
         entity_id: light.outside_lights
 arrival_kiosk_refresh:
   alias: 'Arrival: Kiosk Refresh'
-  description: Wakes kiosk screens and reloads dashboards 3 minutes after arrival if the house is still in home mode.
+  description: Wakes kiosk screens and reloads dashboards 3 minutes after arrival
+    if the house is still in home mode.
   mode: restart
-  max_exceeded: silent
   sequence:
   - delay:
       minutes: 3
@@ -2019,13 +2128,12 @@ arrival_kiosk_refresh:
     continue_on_error: true
     target:
       entity_id: light.main_kiosk
-  - action: browser_mod.navigate
+  - action: button.press
     continue_on_error: true
-    data:
-      path: /lovelace/newtab
-      browser_id:
-      - 22de4b5bc46885f8fafdf89c6db80a28
-      - 8ee04fb979f15f78deb7840ab3ca3242
+    target:
+      entity_id:
+      - button.main_kiosk_load_start_url
+      - button.ensuite_kiosk_load_start_url
 system_purge_all_orphaned_entities:
   alias: 'System: Purge All Orphaned Entities'
   icon: mdi:ghost-off
@@ -2161,18 +2269,19 @@ record_motion_clip:
   description: Records a video clip and saves a snapshot
   mode: parallel
   sequence:
-  - action: camera.record
-    target:
-      entity_id: '{{ camera_entity }}'
-    data:
-      filename: /config/media/motion_clips/{{ camera_name }}/{{ clip_ts }}.mp4
-      duration: 9
   - action: camera.snapshot
     continue_on_error: true
     target:
       entity_id: '{{ camera_entity }}'
     data:
       filename: /config/media/motion_clips/{{ camera_name }}/{{ clip_ts }}.jpg
+  - action: camera.record
+    continue_on_error: true
+    target:
+      entity_id: '{{ camera_entity }}'
+    data:
+      filename: /config/media/motion_clips/{{ camera_name }}/{{ clip_ts }}.mp4
+      duration: 9
 analyze_motion_clip:
   alias: Analyze Motion Clip
   description: Analyzes a recorded motion clip with AI and sends a notification
@@ -2180,8 +2289,8 @@ analyze_motion_clip:
   sequence:
   - delay:
       seconds: 2
-  - wait_template: "{{ is_state('script.record_motion_clip', 'off') }}"
-    timeout: "00:01:30"
+  - wait_template: '{{ is_state(''script.record_motion_clip'', ''off'') }}'
+    timeout: 00:01:30
     continue_on_timeout: true
   - delay:
       seconds: 1
@@ -2195,63 +2304,58 @@ analyze_motion_clip:
     data:
       entity_id: ai_task.google_ai_task
       task_name: '{{ notify_title }} Video Analysis'
-      instructions: >-
-        Summarize the events based on a series of images captured at short
-        intervals. Focus only on moving subjects such as people, vehicles, and
+      instructions: 'Summarize the events based on a series of images captured at
+        short intervals. Focus only on moving subjects such as people, vehicles, and
         other active elements. Ignore static objects and scenery. Provide a clear
         and concise account of movements and interactions. Do not mention or imply
-        the existence of images—present the information as if directly observing
-        the events. If no movement is detected, respond with: 'No activity observed.'
-        {{ extra_instructions | default('') }}
+        the existence of images—present the information as if directly observing the
+        events. If no movement is detected, respond with: ''No activity observed.''
+        {{ extra_instructions | default('''') }}'
       attachments:
-      - media_content_id: media-source://media_source/motion_clips/{{ camera_name }}/{{ clip_ts }}.mp4
+      - media_content_id: media-source://media_source/motion_clips/{{ camera_name
+          }}/{{ clip_ts }}.mp4
         media_content_type: video/mp4
     response_variable: video_primary
   - variables:
-      analysis_primary: >-
-        {%- if video_primary is defined and video_primary is mapping and video_primary.data is defined -%}
-          {%- set s = video_primary.data | string | trim -%}
-          {%- set sl = s | lower -%}
-          {%- if s | length > 3 and 'error' not in sl and 'unavailable' not in sl and 'sorry, i' not in sl -%}
-            {{ s }}
-          {%- endif -%}
-        {%- endif -%}
+      analysis_primary: "{%- if video_primary is defined and video_primary is mapping
+        and video_primary.data is defined -%}\n  {%- set s = video_primary.data |
+        string | trim -%}\n  {%- set sl = s | lower -%}\n  {%- if s | length > 3 and
+        'error' not in sl and 'unavailable' not in sl and 'sorry, i' not in sl -%}\n
+        \   {{ s }}\n  {%- endif -%}\n{%- endif -%}"
   - if:
     - condition: template
-      value_template: "{{ analysis_primary | trim == '' }}"
+      value_template: '{{ analysis_primary | trim == '''' }}'
     then:
     - action: ai_task.generate_data
       continue_on_error: true
       data:
         entity_id: ai_task.openai_ai_task
         task_name: '{{ notify_title }} Snapshot Analysis (Fallback)'
-        instructions: >-
-          Summarize the security activity visible in this camera snapshot. Focus only
-          on people, vehicles, animals, and active elements; ignore static scenery.
-          Present a clear, concise 1-2 sentence description as if directly observing
-          the scene. If no relevant activity is present, respond with: 'No activity observed.'
-          {{ extra_instructions | default('') }}
+        instructions: 'Summarize the security activity visible in this camera snapshot.
+          Focus only on people, vehicles, animals, and active elements; ignore static
+          scenery. Present a clear, concise 1-2 sentence description as if directly
+          observing the scene. If no relevant activity is present, respond with: ''No
+          activity observed.'' {{ extra_instructions | default('''') }}'
         attachments:
-        - media_content_id: media-source://media_source/motion_clips/{{ camera_name }}/{{ clip_ts }}.jpg
+        - media_content_id: media-source://media_source/motion_clips/{{ camera_name
+            }}/{{ clip_ts }}.jpg
           media_content_type: image/jpeg
       response_variable: snapshot_fallback
   - variables:
-      analysis_fallback: >-
-        {%- if snapshot_fallback is defined and snapshot_fallback is mapping and snapshot_fallback.data is defined -%}
-          {%- set s = snapshot_fallback.data | string | trim -%}
-          {%- set sl = s | lower -%}
-          {%- if s | length > 3 and 'error' not in sl and 'unavailable' not in sl and 'sorry, i' not in sl -%}
-            {{ s }}
-          {%- endif -%}
-        {%- endif -%}
-      analysis_text: "{{ analysis_primary if (analysis_primary | trim != '') else analysis_fallback }}"
-      analysis_source: "{{ 'Video' if (analysis_primary | trim != '') else ('Snapshot' if (analysis_fallback | trim != '') else '') }}"
+      analysis_fallback: "{%- if snapshot_fallback is defined and snapshot_fallback
+        is mapping and snapshot_fallback.data is defined -%}\n  {%- set s = snapshot_fallback.data
+        | string | trim -%}\n  {%- set sl = s | lower -%}\n  {%- if s | length > 3
+        and 'error' not in sl and 'unavailable' not in sl and 'sorry, i' not in sl
+        -%}\n    {{ s }}\n  {%- endif -%}\n{%- endif -%}"
+      analysis_text: '{{ analysis_primary if (analysis_primary | trim != '''') else
+        analysis_fallback }}'
+      analysis_source: '{{ ''Video'' if (analysis_primary | trim != '''') else (''Snapshot''
+        if (analysis_fallback | trim != '''') else '''') }}'
   - choose:
     - conditions:
       - condition: template
-        value_template: >-
-          {{ analysis_text | trim != '' and
-          'no activity observed' not in (analysis_text | lower | trim) }}
+        value_template: '{{ analysis_text | trim != '''' and ''no activity observed''
+          not in (analysis_text | lower | trim) }}'
       sequence:
       - action: camera.snapshot
         continue_on_error: true
@@ -2303,35 +2407,36 @@ analyze_motion_clip:
               uri: /dashboard-test/motion-clips?disable_km
       - alias: Pixel Deep TTS (Darren)
         if:
-          - condition: state
-            entity_id: input_boolean.silent_mode_darren
-            state: 'off'
-          - condition: template
-            value_template: '{{ enable_tts | default(true) }}'
+        - condition: state
+          entity_id: input_boolean.silent_mode_darren
+          state: 'off'
+        - condition: template
+          value_template: '{{ enable_tts | default(true) }}'
         then:
-          - action: notify.mobile_app_pixel_8_pro
-            continue_on_error: true
+        - action: notify.mobile_app_pixel_8_pro
+          continue_on_error: true
+          data:
+            message: TTS
             data:
-              message: TTS
-              data:
-                ttl: 0
-                priority: high
-                media_stream: alarm_stream_max
-                tts_text: '{{ analysis_text }}'
+              ttl: 0
+              priority: high
+              media_stream: alarm_stream_max
+              tts_text: '{{ analysis_text }}'
     - conditions:
       - condition: template
-        value_template: >-
-          {{ analysis_text | trim != '' and
-          'no activity observed' in (analysis_text | lower | trim) }}
+        value_template: '{{ analysis_text | trim != '''' and ''no activity observed''
+          in (analysis_text | lower | trim) }}'
       sequence:
-      - alias: Clear initial push notification if video showed only street/no activity (Darren)
+      - alias: Clear initial push notification if video showed only street/no activity
+          (Darren)
         action: notify.mobile_app_pixel_8_pro
         continue_on_error: true
         data:
           message: clear_notification
           data:
             tag: '{{ tag }}'
-      - alias: Clear initial push notification if video showed only street/no activity (Donna)
+      - alias: Clear initial push notification if video showed only street/no activity
+          (Donna)
         action: notify.mobile_app_pixel_10a
         continue_on_error: true
         data:
@@ -2347,7 +2452,8 @@ analyze_motion_clip:
         message: AI analysis unavailable — tap to view live stream
         data:
           notification_icon: mdi:cctv
-          image: /media/local/{{ snapshot_file | default('last_snapshot_' ~ camera_name ~ '.jpg') }}
+          image: /media/local/{{ snapshot_file | default('last_snapshot_' ~ camera_name
+            ~ '.jpg') }}
           persistent: true
           color: red
           channel: Cameras
@@ -2368,7 +2474,8 @@ analyze_motion_clip:
         message: AI analysis unavailable — tap to view live stream
         data:
           notification_icon: mdi:cctv
-          image: /media/local/{{ snapshot_file | default('last_snapshot_' ~ camera_name ~ '.jpg') }}
+          image: /media/local/{{ snapshot_file | default('last_snapshot_' ~ camera_name
+            ~ '.jpg') }}
           persistent: true
           color: red
           channel: Cameras
@@ -2383,7 +2490,8 @@ analyze_motion_clip:
             uri: /dashboard-test/motion-clips?disable_km
 camera_motion_cast_reset:
   alias: Camera Motion Cast Reset
-  description: Resets camera_motion_detected and navigates browser_mod back after 4 minutes
+  description: Resets camera_motion_detected and navigates browser_mod back after
+    4 minutes
   mode: restart
   sequence:
   - delay:
@@ -2578,7 +2686,8 @@ den_fan_reverse:
       command: reverse
 den_ceiling_speakers_apply_eq_preset:
   alias: Den Ceiling Speakers Apply EQ Preset
-  description: Pushes a 15-band acoustic curve to the Den Ceiling Speakers (Esparagus Audio Brick / TAS5825M) DSP.
+  description: Pushes a 15-band acoustic curve to the Den Ceiling Speakers (Esparagus
+    Audio Brick / TAS5825M) DSP.
   icon: mdi:equalizer
   mode: restart
   fields:
@@ -2596,132 +2705,277 @@ den_ceiling_speakers_apply_eq_preset:
           - News / Vocal
           - Late Night
   variables:
-    selected_preset: "{{ preset | default(states('input_select.den_ceiling_speakers_eq_preset'), true) }}"
-    eq_options: "{{ state_attr('select.den_ceiling_speakers_eq_mode', 'options') | default(['Off', 'EQ 15 Band'], true) }}"
-    # Live options verified 2026-10-19: ['Off', 'EQ 15 Band']
-    active_eq_option: >-
-      {{ 'EQ 15 Band' if 'EQ 15 Band' in eq_options
-         else (eq_options | reject('in', ['OFF', 'Off', 'off']) | first | default('EQ 15 Band')) }}
+    selected_preset: '{{ preset | default(states(''input_select.den_ceiling_speakers_eq_preset''),
+      true) }}'
+    eq_options: '{{ state_attr(''select.den_ceiling_speakers_eq_mode'', ''options'')
+      | default([''Off'', ''EQ 15 Band''], true) }}'
+    active_eq_option: "{{ 'EQ 15 Band' if 'EQ 15 Band' in eq_options\n   else (eq_options
+      | reject('in', ['OFF', 'Off', 'off']) | first | default('EQ 15 Band')) }}"
     curves:
-      # Band order: 20, 31.5, 50, 80, 125, 200, 315, 500, 800, 1250, 2000, 3150, 5000, 8000, 16000 Hz
-      # Hardware range: -15 to +15 dB, step 1
-      Flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-      Loudness: [15, 13, 13, 4, 2, 0, 3, -1, 0, -1, -2, 0, 2, 5, 5]  # Tuned by ear 2026-10-19
-      Pop: [-1, 1, 3, 4, 3, 0, -1, -1, 0, 2, 3, 3, 3, 2, 1]
-      Rock: [3, 4, 4, 3, 1, -1, -2, -1, 1, 2, 3, 4, 4, 3, 2]
-      News / Vocal: [-6, -5, -4, -2, 0, 2, 3, 4, 4, 4, 3, 2, 0, -2, -3]
-      Late Night: [-6, -5, -3, -1, 0, 1, 2, 2, 2, 1, 0, -1, -2, -3, -4]
-    gains: "{{ curves.get(selected_preset, curves['Flat']) }}"
+      Flat:
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      Loudness:
+      - 15
+      - 13
+      - 13
+      - 4
+      - 2
+      - 0
+      - 3
+      - -1
+      - 0
+      - -1
+      - -2
+      - 0
+      - 2
+      - 5
+      - 5
+      Pop:
+      - -1
+      - 1
+      - 3
+      - 4
+      - 3
+      - 0
+      - -1
+      - -1
+      - 0
+      - 2
+      - 3
+      - 3
+      - 3
+      - 2
+      - 1
+      Rock:
+      - 3
+      - 4
+      - 4
+      - 3
+      - 1
+      - -1
+      - -2
+      - -1
+      - 1
+      - 2
+      - 3
+      - 4
+      - 4
+      - 3
+      - 2
+      News / Vocal:
+      - -6
+      - -5
+      - -4
+      - -2
+      - 0
+      - 2
+      - 3
+      - 4
+      - 4
+      - 4
+      - 3
+      - 2
+      - 0
+      - -2
+      - -3
+      Late Night:
+      - -6
+      - -5
+      - -3
+      - -1
+      - 0
+      - 1
+      - 2
+      - 2
+      - 2
+      - 1
+      - 0
+      - -1
+      - -2
+      - -3
+      - -4
+    gains: '{{ curves.get(selected_preset, curves[''Flat'']) }}'
   sequence:
-  # Keep the dropdown in sync (the sync automation ignores script-originated changes)
   - if:
     - condition: template
-      value_template: "{{ states('input_select.den_ceiling_speakers_eq_preset') != selected_preset }}"
+      value_template: '{{ states(''input_select.den_ceiling_speakers_eq_preset'')
+        != selected_preset }}'
     then:
     - action: input_select.select_option
       continue_on_error: true
       target:
         entity_id: input_select.den_ceiling_speakers_eq_preset
       data:
-        option: "{{ selected_preset }}"
+        option: '{{ selected_preset }}'
   - if:
     - condition: template
-      value_template: "{{ states('select.den_ceiling_speakers_eq_mode') != active_eq_option }}"
+      value_template: '{{ states(''select.den_ceiling_speakers_eq_mode'') != active_eq_option
+        }}'
     then:
     - action: select.select_option
       continue_on_error: true
       target:
         entity_id: select.den_ceiling_speakers_eq_mode
       data:
-        option: "{{ active_eq_option }}"
+        option: '{{ active_eq_option }}'
   - parallel:
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_20hz
       data:
-        value: "{{ gains[0] }}"
+        value: '{{ gains[0] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_31_5hz
       data:
-        value: "{{ gains[1] }}"
+        value: '{{ gains[1] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_50hz
       data:
-        value: "{{ gains[2] }}"
+        value: '{{ gains[2] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_80hz
       data:
-        value: "{{ gains[3] }}"
+        value: '{{ gains[3] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_125hz
       data:
-        value: "{{ gains[4] }}"
+        value: '{{ gains[4] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_200hz
       data:
-        value: "{{ gains[5] }}"
+        value: '{{ gains[5] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_315hz
       data:
-        value: "{{ gains[6] }}"
+        value: '{{ gains[6] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_500hz
       data:
-        value: "{{ gains[7] }}"
+        value: '{{ gains[7] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_800hz
       data:
-        value: "{{ gains[8] }}"
+        value: '{{ gains[8] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_1250hz
       data:
-        value: "{{ gains[9] }}"
+        value: '{{ gains[9] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_2000hz
       data:
-        value: "{{ gains[10] }}"
+        value: '{{ gains[10] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_3150hz
       data:
-        value: "{{ gains[11] }}"
+        value: '{{ gains[11] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_5000hz
       data:
-        value: "{{ gains[12] }}"
+        value: '{{ gains[12] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_8000hz
       data:
-        value: "{{ gains[13] }}"
+        value: '{{ gains[13] }}'
     - action: number.set_value
       continue_on_error: true
       target:
         entity_id: number.den_ceiling_speakers_left_16000hz
       data:
-        value: "{{ gains[14] }}"
+        value: '{{ gains[14] }}'
+climate_step_temp:
+  alias: Climate Step Temperature
+  description: Steps a climate entity target temperature up or down by delta degrees,
+    clamped to min/max and supporting both single and dual setpoint modes.
+  fields:
+    delta:
+      default: 1
+      description: Degrees to add (positive or negative)
+      name: Delta
+      required: false
+      selector:
+        number:
+          max: 10
+          min: -10
+          step: 0.5
+    entity_id:
+      description: Target climate entity
+      name: Climate Entity
+      required: true
+      selector:
+        entity:
+          domain: climate
+  icon: mdi:thermometer-plus
+  mode: queued
+  sequence:
+  - variables:
+      cur_t: '{{ state_attr(entity_id, ''temperature'') | float(state_attr(entity_id,
+        ''current_temperature'') | float(70)) }}'
+      has_range: '{{ state_attr(entity_id, ''target_temp_low'') is not none and state_attr(entity_id,
+        ''target_temp_high'') is not none }}'
+      high_t: '{{ state_attr(entity_id, ''target_temp_high'') | float(74) }}'
+      low_t: '{{ state_attr(entity_id, ''target_temp_low'') | float(66) }}'
+      max_t: '{{ state_attr(entity_id, ''max_temp'') | float(90) }}'
+      min_t: '{{ state_attr(entity_id, ''min_temp'') | float(50) }}'
+      mode: '{{ states(entity_id) }}'
+      step: '{{ delta | float(1) }}'
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ mode == ''heat_cool'' and has_range }}'
+      sequence:
+      - action: climate.set_temperature
+        data:
+          target_temp_high: '{{ [[high_t + step, min_t + 2] | max, max_t] | min }}'
+          target_temp_low: '{{ [[low_t + step, min_t] | max, max_t - 2] | min }}'
+        target:
+          entity_id: '{{ entity_id }}'
+    - conditions:
+      - condition: template
+        value_template: '{{ mode in [''heat'', ''cool'', ''heat_cool''] }}'
+      sequence:
+      - action: climate.set_temperature
+        data:
+          temperature: '{{ [[cur_t + step, min_t] | max, max_t] | min }}'
+        target:
+          entity_id: '{{ entity_id }}'

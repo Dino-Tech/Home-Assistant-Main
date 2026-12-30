@@ -102,21 +102,26 @@
           continue_on_error: true
           target:
             entity_id: switch.main_kiosk_screen
-        - action: light.turn_on
-          continue_on_error: true
-          target:
-            entity_id: light.main_kiosk
+        - if:
+          - condition: template
+            value_template: "{{ states('light.main_kiosk') not in ['unavailable', 'unknown'] }}"
+          then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: light.main_kiosk
         - if:
           - condition: state
             entity_id: input_boolean.camera_motion_detected
             state: 'off'
+          - condition: template
+            value_template: "{{ not (states('sensor.ac9b7f58_cfbfe785_browser_path') | string).startswith('/dashboard-test/kiosk-') }}"
           then:
           - action: browser_mod.navigate
             continue_on_error: true
             data:
-              path: /lovelace/newtab?kiosk
+              path: /dashboard-test/kiosk-den?kiosk
               browser_id:
-              - 22de4b5bc46885f8fafdf89c6db80a28
               - 6077e78a0bccd7ab8ef18e1689611a46
   - wait_for_trigger:
     - trigger: state
@@ -155,15 +160,18 @@
     - conditions: '{{ is_night }}'
       sequence:
       - delay: 15
-      - action: light.turn_off
-        continue_on_error: true
-        target:
-          entity_id: light.main_kiosk
+      - if:
+        - condition: template
+          value_template: "{{ states('light.main_kiosk') not in ['unavailable', 'unknown'] }}"
+        then:
+        - action: light.turn_off
+          continue_on_error: true
+          target:
+            entity_id: light.main_kiosk
     default:
     - action: browser_mod.navigate
       continue_on_error: true
       data:
         path: /lovelace/screen
         browser_id:
-        - 22de4b5bc46885f8fafdf89c6db80a28
         - 6077e78a0bccd7ab8ef18e1689611a46

@@ -1,0 +1,489 @@
+# Popup: donna_location_popup (source group: 02_people_health.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: donna_location_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 14px 14px 14px 14px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 8%, rgba(192, 132, 252, 0.18), rgba(7, 11, 20, 0.96) 64%) !important;
+          border: 1.5px solid rgba(192, 132, 252, 0.52) !important;
+          box-shadow: 0 0 22px rgba(192, 132, 252, 0.26), inset 0 0 28px rgba(192, 132, 252, 0.07) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. ANIMATED RADAR AVATAR & IDENTITY HUD ──
+      - type: custom:button-card
+        entity: person.donna
+        triggers_update:
+          - person.donna
+          - sensor.pixel_10a_wi_fi_connection
+          - sensor.pixel_10a_battery_level
+          - device_tracker.pixel_10a_2
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        extra_styles: |
+          @keyframes gps-spin { to { transform: rotate(360deg); } }
+          @keyframes gps-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.92); } }
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 11px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const st = (entity?.state || 'unknown').toLowerCase();
+              const isHome = st === 'home';
+              const zoneLbl = isHome ? 'HOME' : st.replace(/_/g, ' ').toUpperCase();
+              const zCol = isHome ? '#39ff14' : '#ff9f1c';
+              const pic = entity?.attributes?.entity_picture || '/local/images-lovelace/Donna2new.png';
+
+              const lc = entity?.last_changed ? new Date(entity.last_changed) : null;
+              let dur = '';
+              if (lc && !isNaN(lc.getTime())) {
+                const mins = Math.max(0, Math.floor((Date.now() - lc.getTime()) / 60000));
+                if (mins < 1) dur = 'just now';
+                else if (mins < 60) dur = `${mins}m`;
+                else if (mins < 1440) dur = `${Math.floor(mins / 60)}h ${mins % 60}m`;
+                else dur = `${Math.floor(mins / 1440)}d ${Math.floor((mins % 1440) / 60)}h`;
+              }
+
+              const rawWifi = (states['sensor.pixel_10a_wi_fi_connection']?.state || '').trim();
+              const onWifi = rawWifi && !rawWifi.startsWith('<') && rawWifi !== 'unknown' && rawWifi !== 'unavailable' && rawWifi.toLowerCase() !== 'not connected';
+              const netTxt = onWifi ? rawWifi : 'CELLULAR';
+              const netIco = onWifi ? 'mdi:wifi' : 'mdi:signal-5g';
+              const netCol = onWifi ? '#e879f9' : '#00e5ff';
+
+              const batt = parseInt(states['sensor.pixel_10a_battery_level']?.state, 10);
+              const bCol = isNaN(batt) ? '#94a3b8' : batt < 25 ? '#ff3b5c' : batt < 50 ? '#ff9f1c' : '#39ff14';
+              const bTxt = isNaN(batt) ? '--' : `${batt}%`;
+
+              const pill = (c, ico, t) => `
+                <div style="display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px; background:${c}1a; border:1px solid ${c}66; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.5px; color:${c}; white-space:nowrap;">
+                  <ha-icon icon="${ico}" style="--mdc-icon-size:13px; color:${c};"></ha-icon>
+                  <span>${t}</span>
+                </div>`;
+
+              return `
+                <div style="display:flex; align-items:center; gap:12px; width:100%;">
+                  <div style="position:relative; width:56px; height:56px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+                    <div style="position:absolute; inset:0; border-radius:50%; border:1.5px dashed ${zCol}aa; animation:gps-spin 16s linear infinite; box-shadow:0 0 12px ${zCol}44;"></div>
+                    <img src="${pic}" style="width:46px; height:46px; border-radius:50%; object-fit:cover; border:2px solid ${zCol}; box-shadow:0 0 12px ${zCol}88; display:block;" />
+                    <span style="position:absolute; right:2px; bottom:2px; width:12px; height:12px; border-radius:50%; background:${zCol}; border:2px solid #060b16; box-shadow:0 0 8px ${zCol}; animation:gps-pulse 2s ease-in-out infinite;"></span>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0; flex:1;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px;">
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; letter-spacing:1.6px; color:#e9d5ff; text-shadow:0 0 10px rgba(192,132,252,0.65); white-space:nowrap;">DONNA &bull; GPS HUD</span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:800; color:${zCol}; text-shadow:0 0 7px ${zCol}88; white-space:nowrap;">${zoneLbl}${dur ? ' · ' + dur : ''}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      ${pill(netCol, netIco, netTxt)}
+                      ${pill(bCol, 'mdi:battery', bTxt)}
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 2. LIVE GEOCODED ADDRESS & COORDINATES BANNER ──
+      - type: custom:button-card
+        entity: sensor.pixel_10a_geocoded_location
+        triggers_update:
+          - sensor.pixel_10a_geocoded_location
+          - device_tracker.pixel_10a_2
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - padding: 0
+            - border-radius: 15px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - margin-bottom: 10px
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              const rawAddr = (entity?.state || 'Locating...').replace(/,\s*USA$/i, '');
+              const parts = rawAddr.split(',');
+              const line1 = (parts[0] || rawAddr).trim();
+              const line2 = parts.slice(1).join(',').trim();
+
+              const gps = states['device_tracker.pixel_10a_2']?.attributes || {};
+              const loc = entity?.attributes?.location;
+              const lat = typeof gps.latitude === 'number' ? gps.latitude : (Array.isArray(loc) ? loc[0] : null);
+              const lon = typeof gps.longitude === 'number' ? gps.longitude : (Array.isArray(loc) ? loc[1] : null);
+              const coordTxt = (lat !== null && lon !== null)
+                ? `${Math.abs(lat).toFixed(4)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(4)}°${lon >= 0 ? 'E' : 'W'}`
+                : 'Acquiring satellites...';
+
+              const lu = entity?.last_updated ? new Date(entity.last_updated) : null;
+              let ago = '';
+              if (lu && !isNaN(lu.getTime())) {
+                const m = Math.max(0, Math.floor((Date.now() - lu.getTime()) / 60000));
+                ago = m < 1 ? 'just now' : m < 60 ? `${m}m ago` : `${Math.floor(m / 60)}h ${m % 60}m ago`;
+              }
+
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:10px 12px; border-radius:15px; background:linear-gradient(145deg, rgba(24, 12, 44, 0.90), rgba(5, 10, 22, 0.96)); border:1.5px solid rgba(192, 132, 252, 0.50); box-shadow:inset 0 0 18px rgba(192, 132, 252, 0.09); display:flex; align-items:center; gap:11px;">
+                  <div style="width:38px; height:38px; border-radius:11px; background:rgba(192,132,252,0.16); border:1px solid rgba(192,132,252,0.58); box-shadow:0 0 12px rgba(192,132,252,0.30); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <ha-icon icon="mdi:map-marker-radius" style="--mdc-icon-size:22px; color:#e879f9; filter:drop-shadow(0 0 6px #c084fc);"></ha-icon>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; flex:1;">
+                    <div style="font-size:13.5px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${line1}</div>
+                    ${line2 ? `<div style="font-size:11.5px; font-weight:600; color:#e9d5ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${line2}</div>` : ''}
+                    <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px; margin-top:2px;">
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9px; font-weight:700; letter-spacing:0.4px; color:#d8b4fe; white-space:nowrap;">${coordTxt}</span>
+                      ${ago ? `<span style="font-size:10px; font-weight:700; color:#94a3b8; white-space:nowrap;">${ago}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 3. 3-TILE LIVE MOTION & GPS TELEMETRY STRIP ──
+      - type: grid
+        square: false
+        columns: 3
+        cards:
+          - type: custom:button-card
+            entity: sensor.pixel_10a_detected_activity_formatted
+            triggers_update:
+              - sensor.pixel_10a_detected_activity_formatted
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 10px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const raw = (entity?.state || 'Unknown').trim();
+                  const low = raw.toLowerCase();
+                  let ico = 'mdi:radar';
+                  let col = '#d8b4fe';
+                  if (low.includes('vehicle') || low.includes('driv')) { ico = 'mdi:car-connected'; col = '#ff9f1c'; }
+                  else if (low.includes('walk') || low.includes('foot')) { ico = 'mdi:walk'; col = '#39ff14'; }
+                  else if (low.includes('run')) { ico = 'mdi:run-fast'; col = '#ff3b5c'; }
+                  else if (low.includes('bike') || low.includes('cycl')) { ico = 'mdi:bike'; col = '#00e5ff'; }
+                  else if (low.includes('still')) { ico = 'mdi:human-handsdown'; col = '#e879f9'; }
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:14px; background:linear-gradient(155deg, rgba(22, 12, 42, 0.90), rgba(5, 9, 18, 0.96)); border:1px solid ${col}77; box-shadow:inset 0 0 14px ${col}16; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <ha-icon icon="${ico}" style="--mdc-icon-size:20px; color:${col}; filter:drop-shadow(0 0 5px ${col}88);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${raw.toUpperCase()}</span>
+                      <span style="font-size:9px; font-weight:700; letter-spacing:0.4px; color:#94a3b8;">ACTIVITY</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: device_tracker.pixel_10a_2
+            triggers_update:
+              - device_tracker.pixel_10a_2
+              - person.donna
+              - zone.home
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 10px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const a = entity?.attributes || {};
+                  const hz = states['zone.home']?.attributes || {};
+                  const spdMps = Number(a.speed) || 0;
+                  const mph = Math.round(spdMps * 2.23694);
+                  const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+                  const hdg = typeof a.course === 'number' && a.course > 0 ? dirs[Math.round(a.course / 45) % 8] : '';
+
+                  let distMi = 0;
+                  if (typeof a.latitude === 'number' && typeof a.longitude === 'number' && typeof hz.latitude === 'number') {
+                    const R = 3958.8;
+                    const toR = x => x * Math.PI / 180;
+                    const dLat = toR(a.latitude - hz.latitude);
+                    const dLon = toR(a.longitude - hz.longitude);
+                    const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(hz.latitude)) * Math.cos(toR(a.latitude)) * Math.sin(dLon / 2) ** 2;
+                    distMi = 2 * R * Math.asin(Math.sqrt(h));
+                  }
+
+                  const moving = mph >= 3;
+                  const col = moving ? '#ff9f1c' : (distMi < 0.12 ? '#39ff14' : '#e879f9');
+                  const ico = moving ? 'mdi:speedometer' : 'mdi:home-map-marker';
+                  const val = moving ? `${mph} MPH` : (distMi < 0.12 ? 'AT HOME' : `${distMi.toFixed(1)} MI`);
+                  const lbl = moving ? (hdg ? `HEADING ${hdg}` : 'SPEED') : 'FROM HOME';
+
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:14px; background:linear-gradient(155deg, rgba(16, 18, 38, 0.90), rgba(5, 9, 18, 0.96)); border:1px solid ${col}77; box-shadow:inset 0 0 14px ${col}16; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <ha-icon icon="${ico}" style="--mdc-icon-size:20px; color:${col}; filter:drop-shadow(0 0 5px ${col}88);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; color:${col}; white-space:nowrap;">${val}</span>
+                      <span style="font-size:9px; font-weight:700; letter-spacing:0.4px; color:#94a3b8;">${lbl}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: device_tracker.pixel_10a_2
+            triggers_update:
+              - device_tracker.pixel_10a_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 10px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const acc = Math.round(Number(entity?.attributes?.gps_accuracy));
+                  const valid = !isNaN(acc) && acc > 0;
+                  const col = !valid ? '#94a3b8' : acc <= 35 ? '#39ff14' : acc <= 100 ? '#00e5ff' : '#ff9f1c';
+                  const val = valid ? `±${acc}m` : '--';
+                  const lbl = !valid ? 'GPS LOCK' : acc <= 35 ? 'HIGH LOCK' : acc <= 100 ? 'GPS LOCK' : 'WIDE LOCK';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 5px; border-radius:14px; background:linear-gradient(155deg, rgba(10, 22, 38, 0.90), rgba(5, 9, 18, 0.96)); border:1px solid ${col}77; box-shadow:inset 0 0 14px ${col}16; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <ha-icon icon="mdi:satellite-variant" style="--mdc-icon-size:20px; color:${col}; filter:drop-shadow(0 0 5px ${col}88);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; color:#ffffff; white-space:nowrap;">${val}</span>
+                      <span style="font-size:9px; font-weight:700; letter-spacing:0.4px; color:#94a3b8;">${lbl}</span>
+                    </div>`;
+                ]]]
+
+      # ── 4. TACTICAL DARK NEON LIVE MAP (12H TRAIL) ──
+      - type: map
+        entities:
+          - entity: person.donna
+        theme_mode: dark
+        aspect_ratio: "10:13"
+        hours_to_show: 12
+        auto_fit: true
+        default_zoom: 16
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              border: 1.5px solid rgba(192, 132, 252, 0.56) !important;
+              box-shadow: 0 0 18px rgba(192, 132, 252, 0.22) !important;
+              overflow: hidden !important;
+              margin-bottom: 10px !important;
+            }
+            ha-card::before {
+              display: none !important;
+            }
+
+      # ── 5. 3-BUTTON TACTICAL ACTION DOCK ──
+      - type: grid
+        square: false
+        columns: 3
+        cards:
+          - type: custom:button-card
+            entity: sensor.pixel_10a_geocoded_location
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: notify.mobile_app_pixel_10a
+              data:
+                message: request_location_update
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:44px; padding:0 6px; border-radius:13px; background:linear-gradient(145deg, rgba(192, 132, 252, 0.22), rgba(10, 10, 28, 0.94)); border:1.5px solid rgba(192, 132, 252, 0.68); box-shadow:inset 0 0 14px rgba(192, 132, 252, 0.16); display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <ha-icon icon="mdi:crosshairs-gps" style="--mdc-icon-size:19px; color:#e879f9; filter:drop-shadow(0 0 6px #c084fc);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:800; letter-spacing:0.6px; color:#f3e8ff; white-space:nowrap;">PING GPS</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.pixel_10a_battery_level
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: donna_battery_popup
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const b = parseInt(entity?.state, 10);
+                  const col = isNaN(b) ? '#39ff14' : b < 25 ? '#ff3b5c' : b < 50 ? '#ff9f1c' : '#39ff14';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:44px; padding:0 6px; border-radius:13px; background:linear-gradient(145deg, rgba(10, 24, 34, 0.90), rgba(5, 10, 22, 0.95)); border:1.5px solid ${col}88; box-shadow:inset 0 0 12px ${col}16; display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <ha-icon icon="mdi:battery-charging-high" style="--mdc-icon-size:19px; color:${col}; filter:drop-shadow(0 0 5px ${col}88);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:800; letter-spacing:0.6px; color:#e2e8f0; white-space:nowrap;">BATTERY</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: device_tracker.pixel_10a_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: url
+              url_path: |
+                [[[
+                  const a = entity?.attributes || {};
+                  const loc = states['sensor.pixel_10a_geocoded_location']?.attributes?.location;
+                  const hz = states['zone.home']?.attributes || {};
+                  const lat = typeof a.latitude === 'number' ? a.latitude : (Array.isArray(loc) ? loc[0] : hz.latitude);
+                  const lon = typeof a.longitude === 'number' ? a.longitude : (Array.isArray(loc) ? loc[1] : hz.longitude);
+                  return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+                ]]]
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:44px; padding:0 6px; border-radius:13px; background:linear-gradient(145deg, rgba(8, 26, 44, 0.90), rgba(5, 10, 22, 0.95)); border:1.5px solid rgba(0, 229, 255, 0.58); box-shadow:inset 0 0 12px rgba(0, 229, 255, 0.14); display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <ha-icon icon="mdi:google-maps" style="--mdc-icon-size:19px; color:#00e5ff; filter:drop-shadow(0 0 6px #00e5ff);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:800; letter-spacing:0.6px; color:#e0f2fe; white-space:nowrap;">MAPS</span>
+                    </div>`;
+                ]]]

@@ -1,0 +1,538 @@
+# Popup: sun_moon (source group: 06_environment_celestial.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: sun_moon
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 13px 16px 13px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 18% 6%, rgba(255, 214, 10, 0.14), transparent 44%),
+            radial-gradient(circle at 84% 12%, rgba(192, 132, 252, 0.16), transparent 46%),
+            radial-gradient(circle at 50% 85%, rgba(0, 229, 255, 0.08), rgba(5, 9, 19, 0.98) 70%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.48) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.22), inset 0 0 30px rgba(192, 132, 252, 0.06) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. CELESTIAL COMMAND HEADER HUD ──
+      - type: custom:button-card
+        entity: sun.sun
+        triggers_update:
+          - sun.sun
+          - sensor.daylight
+          - sensor.msn_weather_uv_index
+          - sensor.msn_weather_uv
+          - sensor.msn_weather_moon_illumination
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - padding: 0
+            - margin-bottom: 14px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const isDay = entity?.state === 'above_horizon';
+              const skyIcon = isDay ? 'mdi:weather-sunny' : 'mdi:weather-night';
+              const skyCol = isDay ? '#ffd60a' : '#c084fc';
+              const skyBg = isDay ? 'rgba(255,214,10,0.16)' : 'rgba(192,132,252,0.16)';
+              const skyBdr = isDay ? 'rgba(255,214,10,0.58)' : 'rgba(192,132,252,0.58)';
+              const skyTxt = isDay ? 'DAYLIGHT' : 'NIGHT SKY';
+
+              const rawDay = states['sensor.daylight']?.state || '';
+              let dayTxt = '-- DAY';
+              if (rawDay.includes(':')) {
+                const [hh, mm] = rawDay.split(':');
+                dayTxt = `${parseInt(hh, 10)}h ${mm}m DAY`;
+              } else {
+                const mins = parseInt(states['sensor.msn_weather_daylight']?.state, 10);
+                if (!isNaN(mins)) dayTxt = `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m DAY`;
+              }
+
+              const uv = parseFloat(states['sensor.msn_weather_uv_index']?.state);
+              const uvLbl = (states['sensor.msn_weather_uv']?.state || '').toUpperCase();
+              const uvNum = isNaN(uv) ? 0 : Math.round(uv);
+              let uvCol = '#39ff14', uvBg = 'rgba(57,255,20,0.14)', uvBdr = 'rgba(57,255,20,0.52)';
+              if (uvNum >= 8)      { uvCol = '#ff3b5c'; uvBg = 'rgba(255,59,92,0.18)';  uvBdr = 'rgba(255,59,92,0.62)'; }
+              else if (uvNum >= 6) { uvCol = '#ff9f1c'; uvBg = 'rgba(255,159,28,0.16)'; uvBdr = 'rgba(255,159,28,0.58)'; }
+              else if (uvNum >= 3) { uvCol = '#ffd60a'; uvBg = 'rgba(255,214,10,0.15)'; uvBdr = 'rgba(255,214,10,0.55)'; }
+              const uvTxt = uvLbl && uvLbl !== 'UNKNOWN' && uvLbl !== 'UNAVAILABLE' ? `UV ${uvNum} · ${uvLbl}` : `UV ${uvNum}`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:11px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <ha-icon icon="${skyIcon}" style="--mdc-icon-size:23px; width:auto; flex-shrink:0; color:${skyCol}; filter:drop-shadow(0 0 8px ${skyCol});"></ha-icon>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:800; letter-spacing:1.4px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.65);">SOLAR &amp; LUNAR · NEON HUD</span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px; width:100%;">
+                    <span style="padding:7px 12px; border-radius:999px; background:${skyBg}; border:1.5px solid ${skyBdr}; font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.5px; color:${skyCol}; box-shadow:0 0 12px ${skyBg}; white-space:nowrap;">• ${skyTxt}</span>
+                    <span style="padding:7px 12px; border-radius:999px; background:rgba(0,229,255,0.12); border:1.5px solid rgba(0,229,255,0.48); font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.4px; color:#bae6fd; white-space:nowrap;">${dayTxt}</span>
+                    <span style="padding:7px 12px; border-radius:999px; background:${uvBg}; border:1.5px solid ${uvBdr}; font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.4px; color:${uvCol}; white-space:nowrap;">${uvTxt}</span>
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. NEON HORIZON OBSERVATORY (LIVE SOLAR & LUNAR ARC) ──
+      - type: custom:horizon-card
+        moon: true
+        refresh_period: 60
+        fields:
+          sunrise: true
+          sunset: true
+          dawn: true
+          noon: true
+          dusk: true
+          azimuth: true
+          sun_azimuth: true
+          moon_azimuth: true
+          elevation: true
+          sun_elevation: true
+          moon_elevation: true
+          moonrise: true
+          moonset: true
+          moon_phase: false
+        southern_flip: false
+        moon_phase_rotation: -10
+        language: en
+        time_format: language
+        number_format: language
+        debug_level: 0
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+        uix:
+          style: |
+            :host, :host(.horizon-card-dark) {
+              --hc-primary: #f8fafc !important;
+              --hc-secondary: #7dd3fc !important;
+              --hc-field-name-color: #7dd3fc !important;
+              --hc-field-value-color: #f8fafc !important;
+              --hc-day-color: rgba(255, 214, 10, 0.30) !important;
+              --hc-night-color: rgba(139, 92, 246, 0.32) !important;
+              --hc-accent: rgba(0, 229, 255, 0.58) !important;
+              --hc-lines: rgba(0, 229, 255, 0.58) !important;
+              --hc-sun-color: #ffd60a !important;
+              --hc-moon-color: #e2e8f0 !important;
+              --hc-moon-shadow-color: rgba(10, 16, 32, 0.92) !important;
+              --hc-moon-spot-color: rgba(148, 163, 184, 0.22) !important;
+              --hc-card-padding: 15px 12px 14px 12px !important;
+              --hc-graph-margin: 14px 0 !important;
+              --hc-footer-margin: 4px !important;
+            }
+            ha-card {
+              border-radius: 18px !important;
+              background:
+                radial-gradient(ellipse at 50% 24%, rgba(255, 214, 10, 0.11), rgba(139, 92, 246, 0.10) 46%, rgba(4, 9, 20, 0.96) 78%) !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.44) !important;
+              box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.09), 0 0 14px rgba(0, 229, 255, 0.12) !important;
+              margin-bottom: 14px !important;
+              overflow: hidden !important;
+            }
+            .horizon-card {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+            }
+            .horizon-card-header {
+              margin-top: 2px !important;
+              margin-bottom: 2px !important;
+            }
+            .horizon-card-header .horizon-card-field-value {
+              font-size: 18px !important;
+            }
+            .horizon-card-field-row {
+              margin-top: 14px !important;
+              margin-bottom: 0 !important;
+            }
+            .horizon-card-field-name {
+              font-size: 11px !important;
+              font-weight: 800 !important;
+              letter-spacing: 0.9px !important;
+              text-transform: uppercase !important;
+              color: #7dd3fc !important;
+              margin-bottom: 4px !important;
+            }
+            .horizon-card-field-value {
+              font-size: 15.5px !important;
+              font-weight: 800 !important;
+              line-height: 1.25em !important;
+              color: #ffffff !important;
+              text-shadow: 0 0 8px rgba(0, 229, 255, 0.35) !important;
+            }
+            .horizon-card-sun-value {
+              color: #ffd60a !important;
+              text-shadow: 0 0 8px rgba(255, 214, 10, 0.48) !important;
+            }
+            .horizon-card-moon-value {
+              color: #d8b4fe !important;
+              text-shadow: 0 0 8px rgba(192, 132, 252, 0.48) !important;
+            }
+            .horizon-card-field-value-secondary {
+              font-size: 0.72em !important;
+              color: #94a3b8 !important;
+            }
+            .horizon-card-graph svg {
+              filter: drop-shadow(0 0 7px rgba(0, 229, 255, 0.22));
+            }
+
+      # ── 3. NEON LUNAR OBSERVATORY SPOTLIGHT ──
+      - type: custom:button-card
+        entity: sensor.moon
+        triggers_update:
+          - sensor.moon
+          - sensor.msn_weather_moon_illumination
+          - sensor.msn_weather_moonrise
+          - sensor.msn_weather_moonset
+          - sensor.msn_weather_moon_visible
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - padding: 0
+            - margin-bottom: 14px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+          grid:
+            - grid-template-areas: '"m"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            m:
+              - width: 100%
+        custom_fields:
+          m: |
+            [[[
+              const rawPhase = entity?.state || 'full_moon';
+              const names = {
+                new_moon: 'NEW MOON',
+                waxing_crescent: 'WAXING CRESCENT',
+                first_quarter: 'FIRST QUARTER',
+                waxing_gibbous: 'WAXING GIBBOUS',
+                full_moon: 'FULL MOON',
+                waning_gibbous: 'WANING GIBBOUS',
+                last_quarter: 'LAST QUARTER',
+                waning_crescent: 'WANING CRESCENT'
+              };
+              const phaseName = names[rawPhase] || rawPhase.replace(/_/g, ' ').toUpperCase();
+              const imgPath = `/local/moon_phases/${rawPhase}.png`;
+
+              const illumRaw = parseFloat(states['sensor.msn_weather_moon_illumination']?.state);
+              const illum = isNaN(illumRaw) ? 0 : Math.min(100, Math.max(0, Math.round(illumRaw)));
+              const illumTxt = isNaN(illumRaw) ? '--%' : `${illum}% LIT`;
+
+              const fmtT = (iso) => {
+                if (!iso || iso === 'unknown' || iso === 'unavailable') return '--';
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return '--';
+                return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+              };
+              const mRise = fmtT(states['sensor.msn_weather_moonrise']?.state);
+              const mSet = fmtT(states['sensor.msn_weather_moonset']?.state);
+
+              const visMin = parseInt(states['sensor.msn_weather_moon_visible']?.state, 10);
+              const visTxt = isNaN(visMin) ? '--' : `${Math.floor(visMin / 60)}h ${String(visMin % 60).padStart(2, '0')}m`;
+
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:14px 14px; border-radius:18px; background:linear-gradient(145deg, rgba(28,14,54,0.92), rgba(7,11,24,0.97)); border:1.5px solid rgba(192,132,252,0.54); box-shadow:inset 0 0 22px rgba(192,132,252,0.12), 0 0 14px rgba(192,132,252,0.12); display:flex; align-items:center; gap:14px;">
+                  <div style="position:relative; width:86px; height:86px; flex-shrink:0; border-radius:50%; background:radial-gradient(circle, rgba(192,132,252,0.22), rgba(5,9,20,0.92) 72%); border:1.5px solid rgba(216,180,254,0.50); box-shadow:0 0 18px rgba(192,132,252,0.36); display:flex; align-items:center; justify-content:center; padding:5px; box-sizing:border-box;">
+                    <img src="${imgPath}" style="width:74px; height:74px; border-radius:50%; object-fit:contain; filter:drop-shadow(0 0 8px rgba(216,180,254,0.45)); display:block;" />
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:7px; flex:1; min-width:0; text-align:left;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:1.1px; color:#c084fc;">LUNAR PHASE</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:#e0f2fe; padding:3px 9px; border-radius:999px; background:rgba(192,132,252,0.20); border:1px solid rgba(192,132,252,0.55);">${illumTxt}</span>
+                    </div>
+                    <div style="font-family:'Orbitron', sans-serif; font-size:16.5px; font-weight:800; letter-spacing:0.6px; color:#ffffff; text-shadow:0 0 10px rgba(192,132,252,0.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${phaseName}</div>
+                    <div style="width:100%; height:7px; border-radius:999px; background:rgba(15,23,42,0.92); border:1px solid rgba(192,132,252,0.32); overflow:hidden;">
+                      <div style="width:${Math.max(4, illum)}%; height:100%; border-radius:999px; background:linear-gradient(90deg, #8b5cf6, #d8b4fe, #00e5ff); box-shadow:0 0 8px rgba(216,180,254,0.75);"></div>
+                    </div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:#cbd5e1;">
+                      <span>↑ <b style="color:#d8b4fe;">${mRise}</b></span>
+                      <span>↓ <b style="color:#7dd3fc;">${mSet}</b></span>
+                      <span style="color:#94a3b8;">${visTxt}</span>
+                    </div>
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 4. HOUSE SUNLIGHT INTENSITY HEADER ──
+      - type: custom:button-card
+        entity: sensor.sun_wall_intensity_front
+        triggers_update:
+          - sensor.sun_wall_intensity_left
+          - sensor.sun_wall_intensity_front
+          - sensor.sun_wall_intensity_right
+          - sensor.sun_wall_intensity_back
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - padding: 0
+            - margin-bottom: 10px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+          grid:
+            - grid-template-areas: '"sh"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            sh:
+              - width: 100%
+        custom_fields:
+          sh: |
+            [[[
+              const walls = [
+                { n: 'LEFT',  v: parseFloat(states['sensor.sun_wall_intensity_left']?.state) || 0 },
+                { n: 'FRONT', v: parseFloat(states['sensor.sun_wall_intensity_front']?.state) || 0 },
+                { n: 'RIGHT', v: parseFloat(states['sensor.sun_wall_intensity_right']?.state) || 0 },
+                { n: 'BACK',  v: parseFloat(states['sensor.sun_wall_intensity_back']?.state) || 0 }
+              ];
+              const top = walls.reduce((a, b) => (b.v > a.v ? b : a), walls[0]);
+              const active = top.v > 0;
+              const badgeCol = active ? '#ffd60a' : '#7dd3fc';
+              const badgeBg = active ? 'rgba(255,214,10,0.16)' : 'rgba(0,229,255,0.12)';
+              const badgeBdr = active ? 'rgba(255,214,10,0.56)' : 'rgba(0,229,255,0.44)';
+              const badgeTxt = active ? `PEAK ${top.n} · ${Math.round(top.v)}%` : 'SOLAR NIGHT · 0%';
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:0 2px; width:100%; box-sizing:border-box;">
+                  <div style="display:flex; align-items:center; gap:7px;">
+                    <ha-icon icon="mdi:white-balance-sunny" style="--mdc-icon-size:19px; width:auto; flex-shrink:0; color:#ffd60a; filter:drop-shadow(0 0 6px rgba(255,214,10,0.8));"></ha-icon>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:12px; font-weight:800; letter-spacing:1px; color:#fef08a; text-shadow:0 0 9px rgba(255,214,10,0.42);">HOUSE SUNLIGHT</span>
+                  </div>
+                  <span style="padding:4px 10px; border-radius:999px; background:${badgeBg}; border:1.5px solid ${badgeBdr}; font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.5px; color:${badgeCol}; white-space:nowrap;">${badgeTxt}</span>
+                </div>`;
+            ]]]
+
+      # ── 5. 4-WALL SOLAR EXPOSURE DECK ──
+      - type: grid
+        square: false
+        columns: 4
+        cards:
+          - type: custom:button-card
+            entity: sensor.sun_wall_intensity_left
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const n = isNaN(v) ? 0 : Math.min(100, Math.max(0, Math.round(v)));
+                  const col = n >= 70 ? '#ff9f1c' : n >= 35 ? '#ffd60a' : '#38bdf8';
+                  const bdr = n >= 70 ? 'rgba(255,159,28,0.68)' : n >= 35 ? 'rgba(255,214,10,0.62)' : n > 0 ? 'rgba(56,189,248,0.55)' : 'rgba(0,229,255,0.36)';
+                  const bg1 = n >= 70 ? 'rgba(52,24,8,0.92)' : n >= 35 ? 'rgba(44,34,8,0.92)' : n > 0 ? 'rgba(8,30,48,0.92)' : 'rgba(9,20,38,0.92)';
+                  const barGrad = n > 0 ? 'linear-gradient(90deg, #ffd60a, #ff9f1c)' : 'rgba(0,229,255,0.28)';
+                  const barW = n > 0 ? Math.max(6, n) : 100;
+                  const barOp = n > 0 ? 1 : 0.22;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:112px; padding:11px 7px 10px 7px; border-radius:16px; background:linear-gradient(155deg, ${bg1}, rgba(5,9,19,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 16px ${col}1c, 0 0 10px ${col}10; display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <ha-icon icon="mdi:white-balance-sunny" style="--mdc-icon-size:22px; color:${n > 0 ? col : '#7dd3fc'}; filter:drop-shadow(0 0 6px ${n > 0 ? col : 'rgba(0,229,255,0.65)'});"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:20px; font-weight:800; line-height:1; color:${n > 0 ? '#ffffff' : '#e2e8f0'}; text-shadow:0 0 9px ${n > 0 ? col : 'rgba(0,229,255,0.45)'};">${n}<span style="font-size:10.5px; color:${n > 0 ? col : '#7dd3fc'};">%</span></span>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.94); border:1px solid ${bdr}; overflow:hidden;">
+                        <div style="width:${barW}%; height:100%; border-radius:999px; background:${barGrad}; opacity:${barOp}; box-shadow:0 0 7px ${col};"></div>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.8px; color:${n > 0 ? col : '#7dd3fc'};">LEFT</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.sun_wall_intensity_front
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const n = isNaN(v) ? 0 : Math.min(100, Math.max(0, Math.round(v)));
+                  const col = n >= 70 ? '#ff9f1c' : n >= 35 ? '#ffd60a' : '#38bdf8';
+                  const bdr = n >= 70 ? 'rgba(255,159,28,0.68)' : n >= 35 ? 'rgba(255,214,10,0.62)' : n > 0 ? 'rgba(56,189,248,0.55)' : 'rgba(0,229,255,0.36)';
+                  const bg1 = n >= 70 ? 'rgba(52,24,8,0.92)' : n >= 35 ? 'rgba(44,34,8,0.92)' : n > 0 ? 'rgba(8,30,48,0.92)' : 'rgba(9,20,38,0.92)';
+                  const barGrad = n > 0 ? 'linear-gradient(90deg, #ffd60a, #ff9f1c)' : 'rgba(0,229,255,0.28)';
+                  const barW = n > 0 ? Math.max(6, n) : 100;
+                  const barOp = n > 0 ? 1 : 0.22;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:112px; padding:11px 7px 10px 7px; border-radius:16px; background:linear-gradient(155deg, ${bg1}, rgba(5,9,19,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 16px ${col}1c, 0 0 10px ${col}10; display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <ha-icon icon="mdi:white-balance-sunny" style="--mdc-icon-size:22px; color:${n > 0 ? col : '#7dd3fc'}; filter:drop-shadow(0 0 6px ${n > 0 ? col : 'rgba(0,229,255,0.65)'});"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:20px; font-weight:800; line-height:1; color:${n > 0 ? '#ffffff' : '#e2e8f0'}; text-shadow:0 0 9px ${n > 0 ? col : 'rgba(0,229,255,0.45)'};">${n}<span style="font-size:10.5px; color:${n > 0 ? col : '#7dd3fc'};">%</span></span>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.94); border:1px solid ${bdr}; overflow:hidden;">
+                        <div style="width:${barW}%; height:100%; border-radius:999px; background:${barGrad}; opacity:${barOp}; box-shadow:0 0 7px ${col};"></div>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.8px; color:${n > 0 ? col : '#7dd3fc'};">FRONT</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.sun_wall_intensity_right
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const n = isNaN(v) ? 0 : Math.min(100, Math.max(0, Math.round(v)));
+                  const col = n >= 70 ? '#ff9f1c' : n >= 35 ? '#ffd60a' : '#38bdf8';
+                  const bdr = n >= 70 ? 'rgba(255,159,28,0.68)' : n >= 35 ? 'rgba(255,214,10,0.62)' : n > 0 ? 'rgba(56,189,248,0.55)' : 'rgba(0,229,255,0.36)';
+                  const bg1 = n >= 70 ? 'rgba(52,24,8,0.92)' : n >= 35 ? 'rgba(44,34,8,0.92)' : n > 0 ? 'rgba(8,30,48,0.92)' : 'rgba(9,20,38,0.92)';
+                  const barGrad = n > 0 ? 'linear-gradient(90deg, #ffd60a, #ff9f1c)' : 'rgba(0,229,255,0.28)';
+                  const barW = n > 0 ? Math.max(6, n) : 100;
+                  const barOp = n > 0 ? 1 : 0.22;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:112px; padding:11px 7px 10px 7px; border-radius:16px; background:linear-gradient(155deg, ${bg1}, rgba(5,9,19,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 16px ${col}1c, 0 0 10px ${col}10; display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <ha-icon icon="mdi:white-balance-sunny" style="--mdc-icon-size:22px; color:${n > 0 ? col : '#7dd3fc'}; filter:drop-shadow(0 0 6px ${n > 0 ? col : 'rgba(0,229,255,0.65)'});"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:20px; font-weight:800; line-height:1; color:${n > 0 ? '#ffffff' : '#e2e8f0'}; text-shadow:0 0 9px ${n > 0 ? col : 'rgba(0,229,255,0.45)'};">${n}<span style="font-size:10.5px; color:${n > 0 ? col : '#7dd3fc'};">%</span></span>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.94); border:1px solid ${bdr}; overflow:hidden;">
+                        <div style="width:${barW}%; height:100%; border-radius:999px; background:${barGrad}; opacity:${barOp}; box-shadow:0 0 7px ${col};"></div>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.8px; color:${n > 0 ? col : '#7dd3fc'};">RIGHT</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.sun_wall_intensity_back
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const n = isNaN(v) ? 0 : Math.min(100, Math.max(0, Math.round(v)));
+                  const col = n >= 70 ? '#ff9f1c' : n >= 35 ? '#ffd60a' : '#38bdf8';
+                  const bdr = n >= 70 ? 'rgba(255,159,28,0.68)' : n >= 35 ? 'rgba(255,214,10,0.62)' : n > 0 ? 'rgba(56,189,248,0.55)' : 'rgba(0,229,255,0.36)';
+                  const bg1 = n >= 70 ? 'rgba(52,24,8,0.92)' : n >= 35 ? 'rgba(44,34,8,0.92)' : n > 0 ? 'rgba(8,30,48,0.92)' : 'rgba(9,20,38,0.92)';
+                  const barGrad = n > 0 ? 'linear-gradient(90deg, #ffd60a, #ff9f1c)' : 'rgba(0,229,255,0.28)';
+                  const barW = n > 0 ? Math.max(6, n) : 100;
+                  const barOp = n > 0 ? 1 : 0.22;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:112px; padding:11px 7px 10px 7px; border-radius:16px; background:linear-gradient(155deg, ${bg1}, rgba(5,9,19,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 16px ${col}1c, 0 0 10px ${col}10; display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <ha-icon icon="mdi:white-balance-sunny" style="--mdc-icon-size:22px; color:${n > 0 ? col : '#7dd3fc'}; filter:drop-shadow(0 0 6px ${n > 0 ? col : 'rgba(0,229,255,0.65)'});"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:20px; font-weight:800; line-height:1; color:${n > 0 ? '#ffffff' : '#e2e8f0'}; text-shadow:0 0 9px ${n > 0 ? col : 'rgba(0,229,255,0.45)'};">${n}<span style="font-size:10.5px; color:${n > 0 ? col : '#7dd3fc'};">%</span></span>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.94); border:1px solid ${bdr}; overflow:hidden;">
+                        <div style="width:${barW}%; height:100%; border-radius:999px; background:${barGrad}; opacity:${barOp}; box-shadow:0 0 7px ${col};"></div>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.8px; color:${n > 0 ? col : '#7dd3fc'};">BACK</span>
+                    </div>`;
+                ]]]

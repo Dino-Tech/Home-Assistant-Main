@@ -1,4 +1,4 @@
-﻿- id: auto_bathroom_vent_manager_combined
+- id: auto_bathroom_vent_manager_combined
   alias: '[Auto] Bathroom Vent Manager (Combined)'
   description: Manages bathroom vent based on humidity or a 15-minute timer.
   mode: single
@@ -31,6 +31,9 @@
     - conditions:
       - condition: trigger
         id: humidity_low
+      - condition: state
+        entity_id: input_boolean.termite_swarm
+        state: 'off'
       sequence:
       - action: switch.turn_off
         continue_on_error: true
@@ -42,6 +45,9 @@
       - condition: numeric_state
         entity_id: sensor.bathroom_humidity_2
         below: 59
+      - condition: state
+        entity_id: input_boolean.termite_swarm
+        state: 'off'
       sequence:
       - action: switch.turn_off
         continue_on_error: true

@@ -1,4 +1,4 @@
-﻿- id: '255990513186892'
+- id: '255990513186892'
   alias: 'Lighting: Front Porch Automation'
   description: Handles all front porch motion (Nest, Reolink, Sensor) and door events.
   triggers:
@@ -17,6 +17,9 @@
     entity_id: binary_sensor.front_door_person
     to: 'on'
   conditions:
+  - condition: state
+    entity_id: input_boolean.guest_mode_active
+    state: 'off'
   - condition: or
     conditions:
     - condition: sun
@@ -50,4 +53,3 @@
       - light.front_led_spot
       - light.front_door_floodlight
   mode: restart
-  max_exceeded: silent

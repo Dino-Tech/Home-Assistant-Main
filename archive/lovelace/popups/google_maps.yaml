@@ -1,0 +1,130 @@
+# Popup: google_maps (source group: 02_people_health.yaml)
+# ARCHIVED (unreferenced popup — preserved for reference; not loaded by HA)
+
+- popup_card_id: google_maps
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: custom:stack-in-card
+    mode: vertical
+    cards:
+      - type: custom:google-map-card
+        api_key: !secret google_maps_api
+        owm_api_key: !secret openweathermap_api
+        zoom: 14.5
+        aspect_ratio: "9:16"
+        cameraControl: false
+        zoomControl: false
+        streetViewControl: true
+        streetViewControl_position: LEFT_BOTTOM
+        fullscreenControl: true
+        fullscreenControl_position: RIGHT_CENTER
+        mapTypeControl: true
+        mapTypeControl_position: LEFT_BOTTOM
+        rotateControl: true
+        rotateControl_position: LEFT_CENTER
+        show_traffic_button: true
+        show_traffic_button_position: TOP_LEFT
+        show_weather_button: true
+        show_weather_button_position: TOP_RIGHT
+        show_recenter_button: true
+        show_recenter_button_position: RIGHT_BOTTOM
+        show_datepicker_button: true
+        show_datepicker_button_position: TOP_CENTER
+        show_poi_button: true
+        show_poi_button_position: BOTTOM_CENTER
+        buttons_opacity: 0.7
+        showScale: true
+        keyboardShortcuts: true
+        gesture_handling: greedy
+        marker_clustering: false
+        proximity_clustering: false
+        proximity_radius: 150
+        spiderfy: true
+        show_traffic: false
+        weather_layer: precipitation_new
+        zones:
+          zone.cotk:
+            show: true
+            color: "#3498db"
+            follow: true
+            label_color: "#c4dbf9"
+          zone.donna_s_work:
+            show: true
+            color: "#3498db"
+            follow: true
+            label_color: "#c4dbf9"
+          zone.home:
+            show: true
+            color: "#3498db"
+            follow: true
+            label_color: "#c4dbf9"
+          zone.mom_dad:
+            show: false
+            color: "#3498db"
+            follow: false
+            label_color: "#c4dbf9"
+          zone.mom_dad_2:
+            show: false
+            color: "#3498db"
+            follow: false
+            label_color: "#c4dbf9"
+          zone.monique_s:
+            show: false
+            color: "#3498db"
+            follow: false
+            label_color: "#c4dbf9"
+          zone.ron_s:
+            show: false
+            color: "#3498db"
+            follow: false
+            label_color: "#c4dbf9"
+          zone.scooter_s:
+            show: false
+            color: "#3498db"
+            follow: false
+            label_color: "#c4dbf9"
+        map_type: terrain
+        entities:
+          - entity: person.darren
+            icon_size: 20
+            polyline_color: "#0ced1b"
+            polyline_width: 1
+            icon_color: "#2112f8"
+            background_color: "#ffffff"
+            follow: true
+            hours_to_show: 24
+            history_start_date: null
+            history_end_date: null
+          - entity: person.donna
+            icon_size: 20
+            polyline_color: "#fb04f3"
+            polyline_width: 1
+            icon_color: "#b700db"
+            background_color: "#ffffff"
+            follow: true
+            hours_to_show: 24
+            history_start_date: null
+            history_end_date: null
+        grid_options:
+          columns: full
+
+    uix:
+      style: |
+        ha-card {
+              box-shadow: 0px 0px 2px 1px var(--accent-color);
+              height: 100%;

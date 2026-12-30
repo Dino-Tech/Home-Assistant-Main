@@ -1,0 +1,246 @@
+# Popup: darren_battery_popup (source group: 02_people_health.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: darren_battery_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: Darren's Phone
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 22px 18px 18px 18px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 16%, rgba(0, 212, 255, 0.16), rgba(7, 11, 20, 0.96) 66%) !important;
+          border: 1.5px solid rgba(0, 212, 255, 0.45) !important;
+          box-shadow: 0 0 22px rgba(0, 212, 255, 0.28), inset 0 0 28px rgba(0, 212, 255, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      - type: custom:button-card
+        entity: sensor.pixel_8_pro_battery_level
+        triggers_update:
+          - sensor.pixel_8_pro_battery_level
+          - sensor.pixel_8_pro_battery_state
+          - sensor.pixel_8_pro_charger_type
+          - sensor.pixel_8_pro_battery_health
+          - sensor.pixel_8_pro_battery_cycle_count
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        extra_styles: |
+          @keyframes neonPulse {
+            0%, 100% { filter: drop-shadow(0 0 7px currentColor) drop-shadow(0 0 16px currentColor); opacity: 1; }
+            50% { filter: drop-shadow(0 0 12px currentColor) drop-shadow(0 0 26px currentColor); opacity: 0.88; }
+          }
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hud"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hud:
+              - width: 100%
+        custom_fields:
+          hud: |
+            [[[
+              const pct = Math.max(0, Math.min(100, Number(states['sensor.pixel_8_pro_battery_level']?.state ?? 0)));
+              const rawState = String(states['sensor.pixel_8_pro_battery_state']?.state ?? 'unknown').toLowerCase();
+              const rawCharger = String(states['sensor.pixel_8_pro_charger_type']?.state ?? 'none').toLowerCase();
+              const rawHealth = String(states['sensor.pixel_8_pro_battery_health']?.state ?? 'unknown').toLowerCase();
+              const cycles = states['sensor.pixel_8_pro_battery_cycle_count']?.state ?? '—';
+
+              const isCharging = rawState === 'charging';
+              const color = isCharging ? '#00F0FF'
+                : pct >= 70 ? '#39FF14'
+                : pct >= 40 ? '#00D4FF'
+                : pct >= 20 ? '#FFAA00'
+                : '#FF2D6B';
+
+              const stateLabels = {
+                charging: 'Charging',
+                discharging: 'Discharging',
+                full: 'Full',
+                not_charging: 'Limit Hold'
+              };
+              const chargerLabels = {
+                ac: 'AC Fast',
+                usb: 'USB',
+                wireless: 'Wireless',
+                dock: 'Dock',
+                none: 'Unplugged'
+              };
+              const stateText = stateLabels[rawState] || rawState.replace(/_/g, ' ');
+              const chargerText = chargerLabels[rawCharger] || rawCharger;
+              const healthText = rawHealth.charAt(0).toUpperCase() + rawHealth.slice(1);
+              const healthColor = rawHealth === 'good' ? '#39FF14' : '#FFAA00';
+
+              const badge = isCharging
+                ? `⚡ CHARGING · ${chargerText.toUpperCase()}`
+                : rawState === 'full'
+                  ? '✦ FULLY CHARGED'
+                  : (rawState === 'not_charging' && rawCharger !== 'none')
+                    ? `◈ ${chargerText.toUpperCase()} · HOLD`
+                    : '▼ DISCHARGING';
+
+              const r = 84;
+              const circ = 2 * Math.PI * r;
+              const offset = (circ * (1 - pct / 100)).toFixed(2);
+              const pulseStyle = isCharging ? 'animation: neonPulse 2s ease-in-out infinite;' : `filter: drop-shadow(0 0 8px ${color});`;
+
+              return `
+                <div style="font-family: 'Orbitron', var(--ha-font-family-body), sans-serif; color: #eef6ff; text-align: center; padding: 4px 2px 6px 2px;">
+                  <div style="font-size: 13px; letter-spacing: 2.6px; color: #7cdfff; opacity: 0.9; text-transform: uppercase; text-shadow: 0 0 10px rgba(0,212,255,0.6); margin-bottom: 16px;">
+                    PIXEL 8 PRO &bull; BATTERY HUD
+                  </div>
+
+                  <div style="position: relative; width: 296px; height: 296px; margin: 0 auto 20px auto;">
+                    <svg viewBox="0 0 220 220" style="width: 100%; height: 100%; overflow: visible;">
+                      <circle cx="110" cy="110" r="100" fill="none" stroke="rgba(0,212,255,0.22)" stroke-width="1.5" stroke-dasharray="2 7" />
+                      <circle cx="110" cy="110" r="${r}" fill="none" stroke="rgba(22,34,58,0.9)" stroke-width="14" />
+                      <circle cx="110" cy="110" r="${r}" fill="none" stroke="${color}" stroke-width="14"
+                        stroke-linecap="round"
+                        stroke-dasharray="${circ.toFixed(2)}"
+                        stroke-dashoffset="${offset}"
+                        transform="rotate(-90 110 110)"
+                        style="color: ${color}; transition: stroke-dashoffset 0.7s ease, stroke 0.4s ease; ${pulseStyle}" />
+                    </svg>
+                    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                      <div style="font-size: 64px; font-weight: 700; line-height: 1; color: #ffffff; text-shadow: 0 0 16px ${color}, 0 0 32px ${color}66;">
+                        ${pct}<span style="font-size: 26px; color: ${color}; margin-left: 2px;">%</span>
+                      </div>
+                      <div style="margin-top: 12px; padding: 4px 13px; border-radius: 999px; font-size: 11px; letter-spacing: 1.2px; font-weight: 600; color: ${color}; background: rgba(7,12,24,0.85); border: 1px solid ${color}88; box-shadow: 0 0 10px ${color}44;">
+                        ${badge}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; text-align: left;">
+                    <div style="background: rgba(11,18,34,0.78); border: 1px solid rgba(0,212,255,0.28); border-radius: 14px; padding: 12px 14px; box-shadow: inset 0 0 12px rgba(0,212,255,0.06);">
+                      <div style="font-size: 10px; letter-spacing: 1.6px; color: #6f94b8; text-transform: uppercase;">STATUS</div>
+                      <div style="font-size: 15px; font-weight: 600; color: ${color}; margin-top: 4px; text-shadow: 0 0 8px ${color}66;">${stateText}</div>
+                    </div>
+                    <div style="background: rgba(11,18,34,0.78); border: 1px solid rgba(0,212,255,0.28); border-radius: 14px; padding: 12px 14px; box-shadow: inset 0 0 12px rgba(0,212,255,0.06);">
+                      <div style="font-size: 10px; letter-spacing: 1.6px; color: #6f94b8; text-transform: uppercase;">CHARGER</div>
+                      <div style="font-size: 15px; font-weight: 600; color: #00D4FF; margin-top: 4px; text-shadow: 0 0 8px rgba(0,212,255,0.55);">${chargerText}</div>
+                    </div>
+                    <div style="background: rgba(11,18,34,0.78); border: 1px solid rgba(57,255,20,0.26); border-radius: 14px; padding: 12px 14px; box-shadow: inset 0 0 12px rgba(57,255,20,0.05);">
+                      <div style="font-size: 10px; letter-spacing: 1.6px; color: #6f94b8; text-transform: uppercase;">HEALTH</div>
+                      <div style="font-size: 15px; font-weight: 600; color: ${healthColor}; margin-top: 4px; text-shadow: 0 0 8px ${healthColor}55;">${healthText}</div>
+                    </div>
+                    <div style="background: rgba(11,18,34,0.78); border: 1px solid rgba(180,0,255,0.34); border-radius: 14px; padding: 12px 14px; box-shadow: inset 0 0 12px rgba(180,0,255,0.08);">
+                      <div style="font-size: 10px; letter-spacing: 1.6px; color: #6f94b8; text-transform: uppercase;">CYCLES</div>
+                      <div style="font-size: 15px; font-weight: 600; color: #d580ff; margin-top: 4px; text-shadow: 0 0 8px rgba(180,0,255,0.65);">${cycles}</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+      - type: custom:mini-graph-card
+        name: 24H CHARGE CURVE
+        entities:
+          - entity: sensor.pixel_8_pro_battery_level
+            name: Battery
+        hours_to_show: 24
+        points_per_hour: 4
+        lower_bound: 0
+        upper_bound: 100
+        line_width: 3
+        height: 175
+        animate: true
+        smoothing: true
+        color_thresholds_transition: smooth
+        color_thresholds:
+          - value: 0
+            color: "#FF2D6B"
+          - value: 20
+            color: "#FFAA00"
+          - value: 40
+            color: "#00D4FF"
+          - value: 70
+            color: "#39FF14"
+        show:
+          name: true
+          icon: false
+          state: false
+          extrema: true
+          labels: true
+          fill: fade
+        uix:
+          style: |
+            ha-card {
+              margin-top: 16px !important;
+              background: rgba(10, 16, 30, 0.76) !important;
+              border: 1px solid rgba(0, 212, 255, 0.28) !important;
+              border-radius: 16px !important;
+              box-shadow: inset 0 0 16px rgba(0, 212, 255, 0.08) !important;
+              padding: 12px 12px 8px 12px !important;
+            }
+            .header {
+              margin-bottom: 4px !important;
+            }
+            .name > span {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-size: 11px !important;
+              letter-spacing: 2px !important;
+              color: #7cdfff !important;
+              text-shadow: 0 0 8px rgba(0, 212, 255, 0.55) !important;
+            }
+            .states--secondary {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-size: 12px !important;
+              color: #a9d6ff !important;
+            }
+            .line {
+              filter: drop-shadow(0 0 5px rgba(0, 212, 255, 0.85)) drop-shadow(0 0 10px rgba(57, 255, 20, 0.35)) !important;
+            }

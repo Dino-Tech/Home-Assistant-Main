@@ -1,4 +1,4 @@
-﻿- id: switch_den_fan_cycle_dynamic_state
+- id: switch_den_fan_cycle_dynamic_state
   alias: '[SWITCH] Den Fan cycle (Dynamic with State)'
   description: Cycles den fan using helpers; restores original state on stop.
   triggers:
@@ -14,7 +14,7 @@
       - choose:
         - conditions:
           - condition: state
-            entity_id: fan.den_fan
+            entity_id: fan.den_fan_2
             state: 'on'
           sequence:
           - action: input_text.set_value
@@ -24,7 +24,7 @@
               value: 'on'
         - conditions:
           - condition: state
-            entity_id: fan.den_fan
+            entity_id: fan.den_fan_2
             state: 'off'
           sequence:
           - action: input_text.set_value
@@ -34,7 +34,7 @@
               value: 'off'
           - action: fan.turn_on
             continue_on_error: true
-            entity_id: fan.den_fan
+            entity_id: fan.den_fan_2
         default:
         - action: input_text.set_value
           target:
@@ -43,7 +43,7 @@
             value: 'off'
         - action: fan.turn_on
           continue_on_error: true
-          entity_id: fan.den_fan
+          entity_id: fan.den_fan_2
       - repeat:
           while:
           - condition: state
@@ -55,13 +55,13 @@
                 }}'
           - action: fan.turn_off
             continue_on_error: true
-            entity_id: fan.den_fan
+            entity_id: fan.den_fan_2
           - delay:
               seconds: '{{ states(''input_number.den_fan_cycle_off_time'') | int(90)
                 }}'
           - action: fan.turn_on
             continue_on_error: true
-            entity_id: fan.den_fan
+            entity_id: fan.den_fan_2
     default:
     - choose:
       - conditions:
@@ -71,7 +71,7 @@
         sequence:
         - action: fan.turn_on
           continue_on_error: true
-          entity_id: fan.den_fan
+          entity_id: fan.den_fan_2
       - conditions:
         - condition: state
           entity_id: input_text.den_fan_cycle_initial_state
@@ -79,9 +79,9 @@
         sequence:
         - action: fan.turn_off
           continue_on_error: true
-          entity_id: fan.den_fan
+          entity_id: fan.den_fan_2
       default:
       - action: fan.turn_off
         continue_on_error: true
-        entity_id: fan.den_fan
+        entity_id: fan.den_fan_2
   mode: restart

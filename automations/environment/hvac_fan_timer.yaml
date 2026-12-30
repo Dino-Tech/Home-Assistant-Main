@@ -1,24 +1,86 @@
-﻿- id: '302170975645999164'
+- id: '302170975645999164'
   alias: '[Timer] HVAC Fan Timer'
+  description: Controls Den HVAC fan-only circulation via timer.hvac_fan_timer (15/30/45/60m) and legacy input buttons.
   initial_state: true
   triggers:
-  - trigger: state
-    entity_id: input_button.hvac_15_fan_timer
-    id: '15'
-  - trigger: state
-    entity_id: input_button.hvac_30_fan_timer
-    id: '30'
+    - trigger: state
+      entity_id: input_button.hvac_15_fan_timer
+      id: btn_15
+    - trigger: state
+      entity_id: input_button.hvac_30_fan_timer
+      id: btn_30
+    - trigger: event
+      event_type: timer.started
+      event_data:
+        entity_id: timer.hvac_fan_timer
+      id: fan_on
+    - trigger: event
+      event_type: timer.restarted
+      event_data:
+        entity_id: timer.hvac_fan_timer
+      id: fan_on
+    - trigger: event
+      event_type: timer.finished
+      event_data:
+        entity_id: timer.hvac_fan_timer
+      id: fan_off
+    - trigger: event
+      event_type: timer.cancelled
+      event_data:
+        entity_id: timer.hvac_fan_timer
+      id: fan_off
+    - trigger: state
+      entity_id: climate.den
+      attribute: fan_mode
+      to: 'off'
+      id: sync_cancel
   actions:
-  - action: climate.set_fan_mode
-    data:
-      fan_mode: 'on'
-    target:
-      entity_id: climate.den
-  - delay:
-      minutes: '{{ trigger.id | int }}'
-  - action: climate.set_fan_mode
-    data:
-      fan_mode: 'off'
-    target:
-      entity_id: climate.den
-  mode: restart
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: sync_cancel
+            - condition: state
+              entity_id: timer.hvac_fan_timer
+              state: active
+          sequence:
+            - action: timer.cancel
+              target:
+                entity_id: timer.hvac_fan_timer
+        - conditions:
+            - condition: trigger
+              id: btn_15
+          sequence:
+            - action: timer.start
+              target:
+                entity_id: timer.hvac_fan_timer
+              data:
+                duration: '00:15:00'
+        - conditions:
+            - condition: trigger
+              id: btn_30
+          sequence:
+            - action: timer.start
+              target:
+                entity_id: timer.hvac_fan_timer
+              data:
+                duration: '00:30:00'
+        - conditions:
+            - condition: trigger
+              id: fan_on
+          sequence:
+            - action: climate.set_fan_mode
+              target:
+                entity_id: climate.den
+              data:
+                fan_mode: 'on'
+        - conditions:
+            - condition: trigger
+              id: fan_off
+          sequence:
+            - action: climate.set_fan_mode
+              target:
+                entity_id: climate.den
+              data:
+                fan_mode: 'off'
+  mode: queued
+  max: 10

@@ -1,0 +1,1041 @@
+# Popup: aqi_pollen_popup (source group: 06_environment_celestial.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: aqi_pollen_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  allow_nested_more_info: true
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 14px 16px 14px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 4%, rgba(57, 255, 20, 0.14), rgba(0, 229, 255, 0.08) 38%, rgba(6, 10, 19, 0.98) 74%) !important;
+          border: 1.5px solid rgba(57, 255, 20, 0.48) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.20), 0 0 18px rgba(57, 255, 20, 0.15), inset 0 0 28px rgba(57, 255, 20, 0.05) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. ATMOSPHERIC COMMAND HEADER HUD ──
+      - type: custom:button-card
+        entity: sensor.home_aqi_us_aqi
+        triggers_update:
+          - sensor.home_aqi_us_category
+          - sensor.home_aqi_us_dominant_pollutant
+          - sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - padding: 0
+            - margin-bottom: 14px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const aqi = parseInt(entity?.state, 10);
+              const hasAqi = !isNaN(aqi);
+              let aLbl = 'AQI --', aCol = '#94a3b8', aBg = 'rgba(148,163,184,0.12)', aBdr = 'rgba(148,163,184,0.45)';
+              if (hasAqi) {
+                if (aqi <= 50)       { aLbl = `GOOD ${aqi}`;    aCol = '#39ff14'; aBg = 'rgba(57,255,20,0.14)';   aBdr = 'rgba(57,255,20,0.58)'; }
+                else if (aqi <= 100) { aLbl = `MOD ${aqi}`;     aCol = '#ffd60a'; aBg = 'rgba(255,214,10,0.14)';  aBdr = 'rgba(255,214,10,0.58)'; }
+                else if (aqi <= 150) { aLbl = `SENS ${aqi}`;    aCol = '#ff9f1c'; aBg = 'rgba(255,159,28,0.16)';  aBdr = 'rgba(255,159,28,0.60)'; }
+                else if (aqi <= 200) { aLbl = `UNHLTH ${aqi}`;  aCol = '#ff3b5c'; aBg = 'rgba(255,59,92,0.18)';   aBdr = 'rgba(255,59,92,0.65)'; }
+                else                 { aLbl = `HAZARD ${aqi}`;  aCol = '#e879f9'; aBg = 'rgba(217,70,239,0.18)';  aBdr = 'rgba(217,70,239,0.65)'; }
+              }
+
+              const domRaw = (states['sensor.home_aqi_us_dominant_pollutant']?.state || '').toLowerCase();
+              const domMap = { pm25: 'PM2.5', pm10: 'PM10', o3: 'O₃', no2: 'NO₂', co: 'CO', so2: 'SO₂' };
+              const domTxt = domMap[domRaw] || (domRaw && domRaw !== 'unknown' ? domRaw.toUpperCase() : '--');
+
+              const polEnt = states['sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today'];
+              const polCat = (polEnt?.attributes?.category || 'None').toString();
+              const polKey = polCat.toLowerCase();
+              let pTxt = polCat.toUpperCase(), pCol = '#39ff14', pBg = 'rgba(57,255,20,0.12)', pBdr = 'rgba(57,255,20,0.48)';
+              if (polKey.includes('very high') || polKey.includes('extreme')) { pTxt = 'V.HIGH'; pCol = '#ff3b5c'; pBg = 'rgba(255,59,92,0.16)';  pBdr = 'rgba(255,59,92,0.62)'; }
+              else if (polKey.includes('high'))     { pTxt = 'HIGH';  pCol = '#ff9f1c'; pBg = 'rgba(255,159,28,0.15)'; pBdr = 'rgba(255,159,28,0.58)'; }
+              else if (polKey.includes('moderate')) { pTxt = 'MOD';   pCol = '#ffd60a'; pBg = 'rgba(255,214,10,0.14)'; pBdr = 'rgba(255,214,10,0.55)'; }
+              else if (polKey.includes('very low')) { pTxt = 'V.LOW'; pCol = '#39ff14'; }
+              else if (polKey.includes('low'))      { pTxt = 'LOW';   pCol = '#a3e635'; pBg = 'rgba(163,230,53,0.12)'; pBdr = 'rgba(163,230,53,0.50)'; }
+              else if (polKey === 'none')           { pTxt = 'NONE';  pCol = '#39ff14'; }
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <ha-icon icon="mdi:air-filter" style="--mdc-icon-size:22px; width:auto; flex-shrink:0; color:#39ff14; filter:drop-shadow(0 0 8px rgba(57,255,20,0.85));"></ha-icon>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:800; letter-spacing:1.3px; color:#ecfdf5; text-shadow:0 0 12px rgba(57,255,20,0.55);">AIR & POLLEN · NEON HUD</span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:6px; width:100%;">
+                    <span style="padding:5px 10px; border-radius:999px; background:${aBg}; border:1.5px solid ${aBdr}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.4px; color:${aCol}; box-shadow:0 0 10px ${aBg}; white-space:nowrap;">• ${aLbl}</span>
+                    <span style="padding:5px 10px; border-radius:999px; background:rgba(0,229,255,0.12); border:1.5px solid rgba(0,229,255,0.48); font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.4px; color:#7dd3fc; white-space:nowrap;">DOM ${domTxt}</span>
+                    <span style="padding:5px 10px; border-radius:999px; background:${pBg}; border:1.5px solid ${pBdr}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.4px; color:${pCol}; white-space:nowrap;">POLLEN ${pTxt}</span>
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. DUAL AIR QUALITY HERO DECK (US EPA GAUGE + GOOGLE UAQI 24H SPARKLINE) ──
+      - type: grid
+        square: false
+        columns: 2
+        cards:
+          # LEFT: US EPA AQI ARC GAUGE
+          - type: custom:button-card
+            entity: sensor.home_aqi_us_aqi
+            triggers_update:
+              - sensor.home_aqi_us_category
+              - sensor.aqi_d_1
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const aqi = parseInt(entity?.state, 10);
+                  const has = !isNaN(aqi);
+                  const val = has ? `${aqi}` : '--';
+                  const tom = parseInt(states['sensor.aqi_d_1']?.state, 10);
+                  const tomTxt = isNaN(tom) ? '--' : `${tom}`;
+                  const tomCol = isNaN(tom) ? '#94a3b8' : tom <= 50 ? '#39ff14' : tom <= 100 ? '#ffd60a' : tom <= 150 ? '#ff9f1c' : '#ff3b5c';
+
+                  let cat = 'UNKNOWN', col = '#94a3b8', col2 = '#64748b', bdr = 'rgba(148,163,184,0.45)', bg1 = 'rgba(10,20,34,0.92)';
+                  if (has) {
+                    if (aqi <= 50)       { cat = 'GOOD';       col = '#39ff14'; col2 = '#00e5ff'; bdr = 'rgba(57,255,20,0.58)';  bg1 = 'rgba(7,34,20,0.92)'; }
+                    else if (aqi <= 100) { cat = 'MODERATE';   col = '#ffd60a'; col2 = '#39ff14'; bdr = 'rgba(255,214,10,0.58)'; bg1 = 'rgba(38,32,8,0.92)'; }
+                    else if (aqi <= 150) { cat = 'SENSITIVE';  col = '#ff9f1c'; col2 = '#ffd60a'; bdr = 'rgba(255,159,28,0.60)'; bg1 = 'rgba(46,24,8,0.92)'; }
+                    else if (aqi <= 200) { cat = 'UNHEALTHY';  col = '#ff3b5c'; col2 = '#ff9f1c'; bdr = 'rgba(255,59,92,0.64)';  bg1 = 'rgba(48,10,20,0.92)'; }
+                    else                 { cat = 'HAZARDOUS';  col = '#e879f9'; col2 = '#ff3b5c'; bdr = 'rgba(217,70,239,0.65)'; bg1 = 'rgba(42,10,48,0.92)'; }
+                  }
+
+                  // Piecewise EPA scale fill along 240-deg arc (r=48, length 201.06)
+                  let pct = 0.08;
+                  if (has) {
+                    if (aqi <= 50)       pct = 0.06 + (aqi / 50) * 0.24;
+                    else if (aqi <= 100) pct = 0.30 + ((aqi - 50) / 50) * 0.25;
+                    else if (aqi <= 150) pct = 0.55 + ((aqi - 100) / 50) * 0.20;
+                    else                 pct = Math.min(1, 0.75 + ((aqi - 150) / 150) * 0.25);
+                  }
+                  const dash = (pct * 201.06).toFixed(1);
+                  const ang = (150 + pct * 240) * Math.PI / 180;
+                  const dx = (70 + 48 * Math.cos(ang)).toFixed(1);
+                  const dy = (60 + 48 * Math.sin(ang)).toFixed(1);
+
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:192px; padding:12px 12px 11px 12px; border-radius:18px; background:linear-gradient(155deg, ${bg1}, rgba(5,10,20,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 18px ${col}1a, 0 0 14px ${col}16; display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.7px; color:#e2e8f0;">US EPA AQI</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#94a3b8;">0–500</span>
+                      </div>
+                      <svg width="148" height="104" viewBox="0 0 140 96" style="display:block; margin:-2px 0;">
+                        <defs>
+                          <linearGradient id="aqi_epa_arc_g" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="${col2}"/>
+                            <stop offset="100%" stop-color="${col}"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M 28.4 84 A 48 48 0 1 1 111.6 84" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M 28.4 84 A 48 48 0 1 1 111.6 84" fill="none" stroke="url(#aqi_epa_arc_g)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${dash} 320" style="filter:drop-shadow(0 0 5px ${col});"/>
+                        <circle cx="${dx}" cy="${dy}" r="5.2" fill="#ffffff" stroke="${col}" stroke-width="2.2" style="filter:drop-shadow(0 0 6px ${col});"/>
+                        <text x="70" y="61" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-size="32" font-weight="800" style="filter:drop-shadow(0 0 8px ${col}88);">${val}</text>
+                        <text x="70" y="80" text-anchor="middle" fill="${col}" font-family="Orbitron, sans-serif" font-size="11" font-weight="800" letter-spacing="1">${cat}</text>
+                      </svg>
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%; padding-top:6px; border-top:1px solid rgba(148,163,184,0.16);">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.5px; color:#94a3b8;">TOMORROW</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:${tomCol}; text-shadow:0 0 6px ${tomCol}66;">AQI ${tomTxt}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # RIGHT: GOOGLE UAQI SCORE + LIVE 24H FORECAST SPARKLINE
+          - type: custom:button-card
+            entity: sensor.google_aqi_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const cur = parseInt(entity?.state, 10);
+                  const has = !isNaN(cur);
+                  const val = has ? `${cur}` : '--';
+                  const rawCat = (entity?.attributes?.category || '').toLowerCase();
+                  let cat = 'LIVE', col = '#00e5ff', bdr = 'rgba(0,229,255,0.55)';
+                  if (has) {
+                    if (cur >= 80 || rawCat.includes('excellent'))     { cat = 'EXCELLENT'; col = '#39ff14'; bdr = 'rgba(0,229,255,0.56)'; }
+                    else if (cur >= 60 || rawCat.includes('good'))     { cat = 'GOOD';      col = '#00e5ff'; bdr = 'rgba(0,229,255,0.56)'; }
+                    else if (cur >= 40 || rawCat.includes('moderate')) { cat = 'MODERATE';  col = '#ffd60a'; bdr = 'rgba(255,214,10,0.56)'; }
+                    else if (cur >= 20 || rawCat.includes('low'))      { cat = 'LOW';       col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.58)'; }
+                    else                                               { cat = 'POOR';      col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.64)'; }
+                  }
+
+                  const fc = Array.isArray(entity?.attributes?.forecast) ? entity.attributes.forecast : [];
+                  const pts = [];
+                  if (has) pts.push(cur);
+                  for (const item of fc) {
+                    const n = Number(item?.aqi);
+                    if (!isNaN(n)) pts.push(n);
+                  }
+
+                  const minV = pts.length ? Math.min(...pts) : null;
+                  const maxV = pts.length ? Math.max(...pts) : null;
+                  const rangeTxt = minV !== null ? `${minV}–${maxV}` : '--';
+
+                  const domRaw = (entity?.attributes?.dominant_pollutant || '').toLowerCase();
+                  const domMap = { pm25: 'PM2.5', pm10: 'PM10', o3: 'O₃', no2: 'NO₂', co: 'CO', so2: 'SO₂' };
+                  const domTxt = domMap[domRaw] || (domRaw ? domRaw.toUpperCase() : '--');
+
+                  let svgChart = `<div style="height:76px; display:flex; align-items:center; justify-content:center; font-family:'Orbitron',sans-serif; font-size:10px; color:#64748b;">NO 24H FORECAST</div>`;
+                  if (pts.length >= 2) {
+                    const padMin = Math.max(0, Math.min(minV - 5, maxV - 22));
+                    const padMax = Math.min(100, Math.max(maxV + 4, padMin + 22));
+                    const span = Math.max(1, padMax - padMin);
+                    const W = 180, H = 74, x0 = 6, x1 = 174, yTop = 10, yBot = 58;
+                    const coords = pts.map((v, i) => {
+                      const x = x0 + (i / (pts.length - 1)) * (x1 - x0);
+                      const y = yBot - ((v - padMin) / span) * (yBot - yTop);
+                      return [x, y];
+                    });
+                    const linePts = coords.map(c => `${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+                    const areaPts = `${x0},${yBot} ${linePts} ${x1},${yBot}`;
+                    const first = coords[0], last = coords[coords.length - 1];
+                    svgChart = `
+                      <svg width="100%" height="76" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="display:block;">
+                        <defs>
+                          <linearGradient id="aqi_uaqi_area_g" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.36"/>
+                            <stop offset="100%" stop-color="#00e5ff" stop-opacity="0.02"/>
+                          </linearGradient>
+                          <linearGradient id="aqi_uaqi_line_g" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="${col}"/>
+                            <stop offset="100%" stop-color="#00e5ff"/>
+                          </linearGradient>
+                        </defs>
+                        <line x1="6" y1="16" x2="174" y2="16" stroke="rgba(148,163,184,0.14)" stroke-width="0.9" stroke-dasharray="2 3"/>
+                        <line x1="6" y1="37" x2="174" y2="37" stroke="rgba(148,163,184,0.14)" stroke-width="0.9" stroke-dasharray="2 3"/>
+                        <line x1="6" y1="58" x2="174" y2="58" stroke="rgba(148,163,184,0.22)" stroke-width="0.9"/>
+                        <polygon points="${areaPts}" fill="url(#aqi_uaqi_area_g)"/>
+                        <polyline points="${linePts}" fill="none" stroke="url(#aqi_uaqi_line_g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px rgba(0,229,255,0.75));"/>
+                        <circle cx="${first[0].toFixed(1)}" cy="${first[1].toFixed(1)}" r="3.6" fill="#ffffff" stroke="${col}" stroke-width="1.8"/>
+                        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.8" fill="#00e5ff"/>
+                        <text x="6" y="71" fill="#94a3b8" font-family="Orbitron, sans-serif" font-size="8.5" font-weight="700">NOW</text>
+                        <text x="90" y="71" text-anchor="middle" fill="#94a3b8" font-family="Orbitron, sans-serif" font-size="8.5" font-weight="700">+12H</text>
+                        <text x="174" y="71" text-anchor="end" fill="#94a3b8" font-family="Orbitron, sans-serif" font-size="8.5" font-weight="700">+24H</text>
+                      </svg>`;
+                  }
+
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:192px; padding:12px 12px 11px 12px; border-radius:18px; background:linear-gradient(155deg, rgba(6,26,44,0.92), rgba(5,10,20,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 18px rgba(0,229,255,0.11), 0 0 14px rgba(0,229,255,0.10); display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.5px; color:#7dd3fc;">GOOGLE UAQI</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:#94a3b8;">/100</span>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:2px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:27px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 8px ${col}88;">${val}</span>
+                        <span style="padding:3px 8px; border-radius:999px; background:${col}1f; border:1px solid ${col}88; font-family:'Orbitron', sans-serif; font-size:9px; font-weight:800; color:${col}; letter-spacing:0.4px;">${cat}</span>
+                      </div>
+                      <div style="width:100%; margin:2px 0;">${svgChart}</div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%; padding-top:6px; border-top:1px solid rgba(148,163,184,0.16);">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#94a3b8;">24H <span style="color:#e0f2fe;">${rangeTxt}</span></span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; color:#00e5ff;">DOM ${domTxt}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+      # ── 3. ATMOSPHERIC POLLUTANTS SECTION BAR ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - padding: 0
+            - margin-bottom: 9px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"bar"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            bar:
+              - width: 100%
+        custom_fields:
+          bar: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%; padding:0 2px;">
+                  <div style="display:flex; align-items:center; gap:7px;">
+                    <ha-icon icon="mdi:molecule" style="--mdc-icon-size:18px; width:auto; flex-shrink:0; color:#00e5ff; filter:drop-shadow(0 0 6px rgba(0,229,255,0.8));"></ha-icon>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:12px; font-weight:800; letter-spacing:1px; color:#e0f2fe;">POLLUTANT MATRIX</span>
+                  </div>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; letter-spacing:0.5px; color:#94a3b8;">TAP FOR HISTORY</span>
+                </div>`;
+            ]]]
+
+      # ── 4. 6-POLLUTANT MOLECULAR MATRIX (3×2 GRID) ──
+      - type: grid
+        square: false
+        columns: 3
+        cards:
+          # PM2.5
+          - type: custom:button-card
+            entity: sensor.home_pm2_5
+            triggers_update:
+              - sensor.home_aqi_us_dominant_pollutant
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 2px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const val = isNaN(v) ? '--' : v.toFixed(v < 10 ? 2 : 1);
+                  const isDom = (states['sensor.home_aqi_us_dominant_pollutant']?.state || '').toLowerCase() === 'pm25';
+                  const pct = isNaN(v) ? 0 : Math.min(100, Math.max(10, Math.round((v / 55.4) * 100)));
+                  let col = '#39ff14', bdr = isDom ? 'rgba(57,255,20,0.74)' : 'rgba(0,229,255,0.40)';
+                  if (!isNaN(v)) {
+                    if (v > 55.4)      { col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.70)'; }
+                    else if (v > 35.4) { col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.65)'; }
+                    else if (v > 12.0) { col = '#ffd60a'; bdr = 'rgba(255,214,10,0.60)'; }
+                  }
+                  const badge = isDom
+                    ? `<span style="padding:2px 6px; border-radius:999px; background:${col}28; border:1px solid ${col}; font-family:'Orbitron',sans-serif; font-size:7.5px; font-weight:800; color:${col};">DOM</span>`
+                    : `<span style="width:7px; height:7px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span>`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:96px; padding:10px 9px 9px 9px; border-radius:16px; background:linear-gradient(155deg, rgba(8,22,38,0.92), rgba(5,9,18,0.96)); border:1.5px solid ${bdr}; box-shadow:${isDom ? `0 0 12px ${col}24, inset 0 0 12px ${col}12` : 'inset 0 0 10px rgba(0,229,255,0.06)'}; display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#e2e8f0;">PM2.5</span>
+                        ${badge}
+                      </div>
+                      <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 8px ${col}66;">${val}</span>
+                        <span style="font-size:10px; font-weight:700; color:${col}; letter-spacing:0.3px;">μg/m³</span>
+                      </div>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.92); overflow:hidden;">
+                        <div style="width:${pct}%; height:100%; border-radius:999px; background:${col}; box-shadow:0 0 6px ${col};"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # PM10
+          - type: custom:button-card
+            entity: sensor.home_pm10
+            triggers_update:
+              - sensor.home_aqi_us_dominant_pollutant
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 2px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const val = isNaN(v) ? '--' : v.toFixed(v < 10 ? 2 : 1);
+                  const isDom = (states['sensor.home_aqi_us_dominant_pollutant']?.state || '').toLowerCase() === 'pm10';
+                  const pct = isNaN(v) ? 0 : Math.min(100, Math.max(10, Math.round((v / 154) * 100)));
+                  let col = '#39ff14', bdr = isDom ? 'rgba(57,255,20,0.74)' : 'rgba(0,229,255,0.40)';
+                  if (!isNaN(v)) {
+                    if (v > 254)      { col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.70)'; }
+                    else if (v > 154) { col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.65)'; }
+                    else if (v > 54)  { col = '#ffd60a'; bdr = 'rgba(255,214,10,0.60)'; }
+                  }
+                  const badge = isDom
+                    ? `<span style="padding:2px 6px; border-radius:999px; background:${col}28; border:1px solid ${col}; font-family:'Orbitron',sans-serif; font-size:7.5px; font-weight:800; color:${col};">DOM</span>`
+                    : `<span style="width:7px; height:7px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span>`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:96px; padding:10px 9px 9px 9px; border-radius:16px; background:linear-gradient(155deg, rgba(8,22,38,0.92), rgba(5,9,18,0.96)); border:1.5px solid ${bdr}; box-shadow:${isDom ? `0 0 12px ${col}24, inset 0 0 12px ${col}12` : 'inset 0 0 10px rgba(0,229,255,0.06)'}; display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#e2e8f0;">PM10</span>
+                        ${badge}
+                      </div>
+                      <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 8px ${col}66;">${val}</span>
+                        <span style="font-size:10px; font-weight:700; color:${col}; letter-spacing:0.3px;">μg/m³</span>
+                      </div>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.92); overflow:hidden;">
+                        <div style="width:${pct}%; height:100%; border-radius:999px; background:${col}; box-shadow:0 0 6px ${col};"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # OZONE (O3)
+          - type: custom:button-card
+            entity: sensor.home_ozone
+            triggers_update:
+              - sensor.home_aqi_us_dominant_pollutant
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 2px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const val = isNaN(v) ? '--' : v.toFixed(1);
+                  const isDom = (states['sensor.home_aqi_us_dominant_pollutant']?.state || '').toLowerCase() === 'o3';
+                  const pct = isNaN(v) ? 0 : Math.min(100, Math.max(10, Math.round((v / 85) * 100)));
+                  let col = '#00e5ff', bdr = isDom ? 'rgba(0,229,255,0.75)' : 'rgba(0,229,255,0.40)';
+                  if (!isNaN(v)) {
+                    if (v > 85)      { col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.70)'; }
+                    else if (v > 70) { col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.65)'; }
+                    else if (v > 54) { col = '#ffd60a'; bdr = 'rgba(255,214,10,0.60)'; }
+                    else             { col = '#39ff14'; }
+                  }
+                  const badge = isDom
+                    ? `<span style="padding:2px 6px; border-radius:999px; background:${col}28; border:1px solid ${col}; font-family:'Orbitron',sans-serif; font-size:7.5px; font-weight:800; color:${col};">DOM</span>`
+                    : `<span style="width:7px; height:7px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span>`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:96px; padding:10px 9px 9px 9px; border-radius:16px; background:linear-gradient(155deg, rgba(8,22,38,0.92), rgba(5,9,18,0.96)); border:1.5px solid ${bdr}; box-shadow:${isDom ? `0 0 12px ${col}24, inset 0 0 12px ${col}12` : 'inset 0 0 10px rgba(0,229,255,0.06)'}; display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#e2e8f0;">OZONE O₃</span>
+                        ${badge}
+                      </div>
+                      <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 8px ${col}66;">${val}</span>
+                        <span style="font-size:10px; font-weight:700; color:${col}; letter-spacing:0.3px;">ppb</span>
+                      </div>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.92); overflow:hidden;">
+                        <div style="width:${pct}%; height:100%; border-radius:999px; background:${col}; box-shadow:0 0 6px ${col};"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # NITROGEN DIOXIDE (NO2)
+          - type: custom:button-card
+            entity: sensor.home_nitrogen_dioxide
+            triggers_update:
+              - sensor.home_aqi_us_dominant_pollutant
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const val = isNaN(v) ? '--' : v.toFixed(v < 10 ? 2 : 1);
+                  const isDom = (states['sensor.home_aqi_us_dominant_pollutant']?.state || '').toLowerCase() === 'no2';
+                  const pct = isNaN(v) ? 0 : Math.min(100, Math.max(10, Math.round((v / 100) * 100)));
+                  let col = '#39ff14', bdr = isDom ? 'rgba(57,255,20,0.74)' : 'rgba(0,229,255,0.40)';
+                  if (!isNaN(v)) {
+                    if (v > 360)      { col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.70)'; }
+                    else if (v > 100) { col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.65)'; }
+                    else if (v > 53)  { col = '#ffd60a'; bdr = 'rgba(255,214,10,0.60)'; }
+                  }
+                  const badge = isDom
+                    ? `<span style="padding:2px 6px; border-radius:999px; background:${col}28; border:1px solid ${col}; font-family:'Orbitron',sans-serif; font-size:7.5px; font-weight:800; color:${col};">DOM</span>`
+                    : `<span style="width:7px; height:7px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span>`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:96px; padding:10px 9px 9px 9px; border-radius:16px; background:linear-gradient(155deg, rgba(8,22,38,0.92), rgba(5,9,18,0.96)); border:1.5px solid ${bdr}; box-shadow:${isDom ? `0 0 12px ${col}24, inset 0 0 12px ${col}12` : 'inset 0 0 10px rgba(0,229,255,0.06)'}; display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#e2e8f0;">NO₂</span>
+                        ${badge}
+                      </div>
+                      <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 8px ${col}66;">${val}</span>
+                        <span style="font-size:10px; font-weight:700; color:${col}; letter-spacing:0.3px;">ppb</span>
+                      </div>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.92); overflow:hidden;">
+                        <div style="width:${pct}%; height:100%; border-radius:999px; background:${col}; box-shadow:0 0 6px ${col};"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # CARBON MONOXIDE (CO)
+          - type: custom:button-card
+            entity: sensor.home_carbon_monoxide
+            triggers_update:
+              - sensor.home_aqi_us_dominant_pollutant
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const val = isNaN(v) ? '--' : v.toFixed(2);
+                  const isDom = (states['sensor.home_aqi_us_dominant_pollutant']?.state || '').toLowerCase() === 'co';
+                  const pct = isNaN(v) ? 0 : Math.min(100, Math.max(10, Math.round((v / 9.4) * 100)));
+                  let col = '#39ff14', bdr = isDom ? 'rgba(57,255,20,0.74)' : 'rgba(0,229,255,0.40)';
+                  if (!isNaN(v)) {
+                    if (v > 12.4)     { col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.70)'; }
+                    else if (v > 9.4) { col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.65)'; }
+                    else if (v > 4.4) { col = '#ffd60a'; bdr = 'rgba(255,214,10,0.60)'; }
+                  }
+                  const badge = isDom
+                    ? `<span style="padding:2px 6px; border-radius:999px; background:${col}28; border:1px solid ${col}; font-family:'Orbitron',sans-serif; font-size:7.5px; font-weight:800; color:${col};">DOM</span>`
+                    : `<span style="width:7px; height:7px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span>`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:96px; padding:10px 9px 9px 9px; border-radius:16px; background:linear-gradient(155deg, rgba(8,22,38,0.92), rgba(5,9,18,0.96)); border:1.5px solid ${bdr}; box-shadow:${isDom ? `0 0 12px ${col}24, inset 0 0 12px ${col}12` : 'inset 0 0 10px rgba(0,229,255,0.06)'}; display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#e2e8f0;">CO</span>
+                        ${badge}
+                      </div>
+                      <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 8px ${col}66;">${val}</span>
+                        <span style="font-size:10px; font-weight:700; color:${col}; letter-spacing:0.3px;">ppm</span>
+                      </div>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.92); overflow:hidden;">
+                        <div style="width:${pct}%; height:100%; border-radius:999px; background:${col}; box-shadow:0 0 6px ${col};"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # SULPHUR DIOXIDE (SO2)
+          - type: custom:button-card
+            entity: sensor.home_sulphur_dioxide
+            triggers_update:
+              - sensor.home_aqi_us_dominant_pollutant
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const val = isNaN(v) ? '--' : v.toFixed(v < 10 ? 2 : 1);
+                  const isDom = (states['sensor.home_aqi_us_dominant_pollutant']?.state || '').toLowerCase() === 'so2';
+                  const pct = isNaN(v) ? 0 : Math.min(100, Math.max(10, Math.round((v / 75) * 100)));
+                  let col = '#39ff14', bdr = isDom ? 'rgba(57,255,20,0.74)' : 'rgba(0,229,255,0.40)';
+                  if (!isNaN(v)) {
+                    if (v > 185)     { col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.70)'; }
+                    else if (v > 75) { col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.65)'; }
+                    else if (v > 35) { col = '#ffd60a'; bdr = 'rgba(255,214,10,0.60)'; }
+                  }
+                  const badge = isDom
+                    ? `<span style="padding:2px 6px; border-radius:999px; background:${col}28; border:1px solid ${col}; font-family:'Orbitron',sans-serif; font-size:7.5px; font-weight:800; color:${col};">DOM</span>`
+                    : `<span style="width:7px; height:7px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col};"></span>`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:96px; padding:10px 9px 9px 9px; border-radius:16px; background:linear-gradient(155deg, rgba(8,22,38,0.92), rgba(5,9,18,0.96)); border:1.5px solid ${bdr}; box-shadow:${isDom ? `0 0 12px ${col}24, inset 0 0 12px ${col}12` : 'inset 0 0 10px rgba(0,229,255,0.06)'}; display:flex; flex-direction:column; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#e2e8f0;">SO₂</span>
+                        ${badge}
+                      </div>
+                      <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 8px ${col}66;">${val}</span>
+                        <span style="font-size:10px; font-weight:700; color:${col}; letter-spacing:0.3px;">ppb</span>
+                      </div>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.92); overflow:hidden;">
+                        <div style="width:${pct}%; height:100%; border-radius:999px; background:${col}; box-shadow:0 0 6px ${col};"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+      # ── 5. POLLEN & ALLERGENS SECTION BAR ──
+      - type: custom:button-card
+        entity: sensor.pollen_levels_pollen_types_30_418239_90_175324_top_pollen_types_today
+        triggers_update:
+          - sensor.pollen_info_30_418239_90_175324_last_updated
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - padding: 0
+            - margin-bottom: 9px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"bar"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            bar:
+              - width: 100%
+        custom_fields:
+          bar: |
+            [[[
+              const topRaw = entity?.state;
+              const topTxt = (topRaw && topRaw !== 'unknown' && topRaw !== 'unavailable') ? topRaw.toUpperCase() : 'NONE';
+              const updIso = states['sensor.pollen_info_30_418239_90_175324_last_updated']?.state;
+              let updTxt = '';
+              if (updIso && updIso !== 'unknown' && updIso !== 'unavailable') {
+                const d = new Date(updIso);
+                if (!isNaN(d.getTime())) {
+                  updTxt = ' · ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                }
+              }
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%; padding:0 2px;">
+                  <div style="display:flex; align-items:center; gap:7px;">
+                    <ha-icon icon="mdi:flower-pollen" style="--mdc-icon-size:18px; width:auto; flex-shrink:0; color:#39ff14; filter:drop-shadow(0 0 6px rgba(57,255,20,0.8));"></ha-icon>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:12px; font-weight:800; letter-spacing:0.9px; color:#bbf7d0;">POLLEN & ALLERGENS</span>
+                  </div>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.3px; color:#86efac;">TOP: ${topTxt}<span style="color:#94a3b8;">${updTxt}</span></span>
+                </div>`;
+            ]]]
+
+      # ── 6. 3-COLUMN POLLEN TYPE DECK (TREE / GRASS / WEED) ──
+      - type: grid
+        square: false
+        columns: 3
+        cards:
+          # TREE POLLEN
+          - type: custom:button-card
+            entity: sensor.tree
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 10px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const st = entity?.state;
+                  const num = parseInt(st, 10);
+                  const has = st && st !== 'unknown' && st !== 'unavailable' && !isNaN(num);
+                  const rawCat = entity?.attributes?.category;
+                  const catStr = has ? (rawCat || 'None').toString() : 'Off Season';
+                  const key = catStr.toLowerCase();
+                  let lbl = catStr.toUpperCase(), col = '#64748b', bdr = 'rgba(100,116,139,0.38)', bg1 = 'rgba(10,18,32,0.88)', lvl = 0;
+                  if (has) {
+                    lvl = Math.max(0, Math.min(5, num));
+                    if (lvl >= 5 || key.includes('very high'))   { lbl = 'V. HIGH'; col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.70)';  bg1 = 'rgba(48,10,20,0.92)'; }
+                    else if (lvl === 4 || key.includes('high'))  { lbl = 'HIGH';    col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.65)'; bg1 = 'rgba(46,24,8,0.92)'; }
+                    else if (lvl === 3 || key.includes('mod'))   { lbl = 'MODERATE';col = '#ffd60a'; bdr = 'rgba(255,214,10,0.60)'; bg1 = 'rgba(38,32,8,0.92)'; }
+                    else if (lvl === 2 || key === 'low')         { lbl = 'LOW';     col = '#a3e635'; bdr = 'rgba(163,230,53,0.54)'; bg1 = 'rgba(18,34,12,0.92)'; }
+                    else if (lvl === 1 || key.includes('very low')){ lbl = 'V. LOW';col = '#39ff14'; bdr = 'rgba(57,255,20,0.52)';  bg1 = 'rgba(8,34,20,0.92)'; }
+                    else                                         { lbl = 'NONE';    col = '#39ff14'; bdr = 'rgba(57,255,20,0.48)';  bg1 = 'rgba(8,30,22,0.92)'; }
+                  } else {
+                    lbl = 'OFF SEASON';
+                  }
+                  const segCols = ['#39ff14', '#a3e635', '#ffd60a', '#ff9f1c', '#ff3b5c'];
+                  const bars = segCols.map((sc, i) => {
+                    const on = has && (i + 1) <= lvl;
+                    return `<div style="flex:1; height:6px; border-radius:999px; background:${on ? sc : 'rgba(148,163,184,0.16)'}; box-shadow:${on ? `0 0 6px ${sc}` : 'none'};"></div>`;
+                  }).join('');
+                  const score = has ? `${lvl}/5` : '—';
+                  const lblSize = lbl.length > 8 ? '11px' : '13px';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:108px; padding:11px 9px 10px 9px; border-radius:16px; background:linear-gradient(155deg, ${bg1}, rgba(5,10,20,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 14px ${col}14; display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <div style="display:flex; align-items:center; gap:5px;">
+                          <ha-icon icon="mdi:tree" style="--mdc-icon-size:19px; width:auto; flex-shrink:0; color:${col}; filter:${has ? `drop-shadow(0 0 5px ${col}99)` : 'none'};"></ha-icon>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#f1f5f9;">TREE</span>
+                        </div>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${col};">${score}</span>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:${lblSize}; font-weight:800; letter-spacing:0.5px; color:${has ? col : '#cbd5e1'}; text-shadow:${has ? `0 0 8px ${col}66` : 'none'}; white-space:nowrap;">${lbl}</span>
+                      <div style="display:flex; gap:4px; width:100%;">${bars}</div>
+                    </div>`;
+                ]]]
+
+          # GRASS POLLEN
+          - type: custom:button-card
+            entity: sensor.grass
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 10px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const st = entity?.state;
+                  const num = parseInt(st, 10);
+                  const has = st && st !== 'unknown' && st !== 'unavailable' && !isNaN(num);
+                  const rawCat = entity?.attributes?.category;
+                  const catStr = has ? (rawCat || 'None').toString() : 'Off Season';
+                  const key = catStr.toLowerCase();
+                  let lbl = catStr.toUpperCase(), col = '#64748b', bdr = 'rgba(100,116,139,0.38)', bg1 = 'rgba(10,18,32,0.88)', lvl = 0;
+                  if (has) {
+                    lvl = Math.max(0, Math.min(5, num));
+                    if (lvl >= 5 || key.includes('very high'))   { lbl = 'V. HIGH'; col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.70)';  bg1 = 'rgba(48,10,20,0.92)'; }
+                    else if (lvl === 4 || key.includes('high'))  { lbl = 'HIGH';    col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.65)'; bg1 = 'rgba(46,24,8,0.92)'; }
+                    else if (lvl === 3 || key.includes('mod'))   { lbl = 'MODERATE';col = '#ffd60a'; bdr = 'rgba(255,214,10,0.60)'; bg1 = 'rgba(38,32,8,0.92)'; }
+                    else if (lvl === 2 || key === 'low')         { lbl = 'LOW';     col = '#a3e635'; bdr = 'rgba(163,230,53,0.54)'; bg1 = 'rgba(18,34,12,0.92)'; }
+                    else if (lvl === 1 || key.includes('very low')){ lbl = 'V. LOW';col = '#39ff14'; bdr = 'rgba(57,255,20,0.52)';  bg1 = 'rgba(8,34,20,0.92)'; }
+                    else                                         { lbl = 'NONE';    col = '#39ff14'; bdr = 'rgba(57,255,20,0.48)';  bg1 = 'rgba(8,30,22,0.92)'; }
+                  } else {
+                    lbl = 'OFF SEASON';
+                  }
+                  const segCols = ['#39ff14', '#a3e635', '#ffd60a', '#ff9f1c', '#ff3b5c'];
+                  const bars = segCols.map((sc, i) => {
+                    const on = has && (i + 1) <= lvl;
+                    return `<div style="flex:1; height:6px; border-radius:999px; background:${on ? sc : 'rgba(148,163,184,0.16)'}; box-shadow:${on ? `0 0 6px ${sc}` : 'none'};"></div>`;
+                  }).join('');
+                  const score = has ? `${lvl}/5` : '—';
+                  const lblSize = lbl.length > 8 ? '11px' : '13px';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:108px; padding:11px 9px 10px 9px; border-radius:16px; background:linear-gradient(155deg, ${bg1}, rgba(5,10,20,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 14px ${col}14; display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <div style="display:flex; align-items:center; gap:5px;">
+                          <ha-icon icon="mdi:grass" style="--mdc-icon-size:19px; width:auto; flex-shrink:0; color:${col}; filter:${has ? `drop-shadow(0 0 5px ${col}99)` : 'none'};"></ha-icon>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#f1f5f9;">GRASS</span>
+                        </div>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${col};">${score}</span>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:${lblSize}; font-weight:800; letter-spacing:0.4px; color:${has ? col : '#cbd5e1'}; text-shadow:${has ? `0 0 8px ${col}66` : 'none'}; white-space:nowrap;">${lbl}</span>
+                      <div style="display:flex; gap:4px; width:100%;">${bars}</div>
+                    </div>`;
+                ]]]
+
+          # WEED POLLEN
+          - type: custom:button-card
+            entity: sensor.weed
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - margin-bottom: 10px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const st = entity?.state;
+                  const num = parseInt(st, 10);
+                  const has = st && st !== 'unknown' && st !== 'unavailable' && !isNaN(num);
+                  const rawCat = entity?.attributes?.category;
+                  const catStr = has ? (rawCat || 'None').toString() : 'Off Season';
+                  const key = catStr.toLowerCase();
+                  let lbl = catStr.toUpperCase(), col = '#64748b', bdr = 'rgba(100,116,139,0.38)', bg1 = 'rgba(10,18,32,0.88)', lvl = 0;
+                  if (has) {
+                    lvl = Math.max(0, Math.min(5, num));
+                    if (lvl >= 5 || key.includes('very high'))   { lbl = 'V. HIGH'; col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.70)';  bg1 = 'rgba(48,10,20,0.92)'; }
+                    else if (lvl === 4 || key.includes('high'))  { lbl = 'HIGH';    col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.65)'; bg1 = 'rgba(46,24,8,0.92)'; }
+                    else if (lvl === 3 || key.includes('mod'))   { lbl = 'MODERATE';col = '#ffd60a'; bdr = 'rgba(255,214,10,0.60)'; bg1 = 'rgba(38,32,8,0.92)'; }
+                    else if (lvl === 2 || key === 'low')         { lbl = 'LOW';     col = '#a3e635'; bdr = 'rgba(163,230,53,0.54)'; bg1 = 'rgba(18,34,12,0.92)'; }
+                    else if (lvl === 1 || key.includes('very low')){ lbl = 'V. LOW';col = '#39ff14'; bdr = 'rgba(57,255,20,0.52)';  bg1 = 'rgba(8,34,20,0.92)'; }
+                    else                                         { lbl = 'NONE';    col = '#39ff14'; bdr = 'rgba(57,255,20,0.48)';  bg1 = 'rgba(8,30,22,0.92)'; }
+                  } else {
+                    lbl = 'OFF SEASON';
+                  }
+                  const segCols = ['#39ff14', '#a3e635', '#ffd60a', '#ff9f1c', '#ff3b5c'];
+                  const bars = segCols.map((sc, i) => {
+                    const on = has && (i + 1) <= lvl;
+                    return `<div style="flex:1; height:6px; border-radius:999px; background:${on ? sc : 'rgba(148,163,184,0.16)'}; box-shadow:${on ? `0 0 6px ${sc}` : 'none'};"></div>`;
+                  }).join('');
+                  const score = has ? `${lvl}/5` : '—';
+                  const lblSize = lbl.length > 8 ? '11px' : '13px';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:108px; padding:11px 9px 10px 9px; border-radius:16px; background:linear-gradient(155deg, ${bg1}, rgba(5,10,20,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 14px ${col}14; display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                        <div style="display:flex; align-items:center; gap:5px;">
+                          <ha-icon icon="mdi:flower-pollen-outline" style="--mdc-icon-size:19px; width:auto; flex-shrink:0; color:${col}; filter:${has ? `drop-shadow(0 0 5px ${col}99)` : 'none'};"></ha-icon>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.5px; color:#f1f5f9;">WEED</span>
+                        </div>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${col};">${score}</span>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:${lblSize}; font-weight:800; letter-spacing:0.4px; color:${has ? col : '#cbd5e1'}; text-shadow:${has ? `0 0 8px ${col}66` : 'none'}; white-space:nowrap;">${lbl}</span>
+                      <div style="display:flex; gap:4px; width:100%;">${bars}</div>
+                    </div>`;
+                ]]]
+
+      # ── 7. 3-DAY POLLEN OUTLOOK & HEALTH ADVISORY STRIP ──
+      - type: custom:button-card
+        entity: sensor.pollen_levels_pollen_types_30_418239_90_175324_overall_pollen_risk_today
+        triggers_update:
+          - sensor.tree
+          - sensor.grass
+          - sensor.weed
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - padding: 0
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+              - white-space: normal
+              - overflow: visible
+        custom_fields:
+          c: |
+            [[[
+              const a = entity?.attributes || {};
+              const fc = Array.isArray(a.forecast) ? a.forecast : [];
+              const colFor = (val, cat) => {
+                const n = parseInt(val, 10);
+                const k = (cat || '').toLowerCase();
+                if (n >= 5 || k.includes('very high')) return '#ff3b5c';
+                if (n === 4 || k.includes('high')) return '#ff9f1c';
+                if (n === 3 || k.includes('mod')) return '#ffd60a';
+                if (n === 2 || k === 'low') return '#a3e635';
+                return '#39ff14';
+              };
+              const shortCat = (cat) => {
+                const k = (cat || 'None').toLowerCase();
+                if (k.includes('very high')) return 'V.HIGH';
+                if (k.includes('high')) return 'HIGH';
+                if (k.includes('mod')) return 'MOD';
+                if (k.includes('very low')) return 'V.LOW';
+                if (k.includes('low')) return 'LOW';
+                return 'NONE';
+              };
+              const dayName = (dateStr, fallback) => {
+                if (!dateStr) return fallback;
+                const d = new Date(`${dateStr}T12:00:00`);
+                return isNaN(d.getTime()) ? fallback : d.toLocaleDateString([], { weekday: 'short' }).toUpperCase();
+              };
+
+              const d0v = entity?.state ?? '0', d0c = a.category || 'None';
+              const d1v = a.tomorrow_value ?? fc[0]?.value ?? '0', d1c = a.tomorrow_category || fc[0]?.category || 'None';
+              const d2v = a.d2_value ?? fc[1]?.value ?? '0', d2c = a.d2_category || fc[1]?.category || 'None';
+              const d2Lbl = dayName(fc[1]?.date, '+2D');
+
+              const pill = (lbl, val, cat) => {
+                const c = colFor(val, cat);
+                return `<div style="flex:1; min-width:0; padding:6px 7px; border-radius:11px; background:${c}14; border:1px solid ${c}55; display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                  <span style="font-family:'Orbitron',sans-serif; font-size:9.5px; font-weight:700; color:#cbd5e1; white-space:nowrap;">${lbl}</span>
+                  <span style="font-family:'Orbitron',sans-serif; font-size:10px; font-weight:800; color:${c}; white-space:nowrap;">${shortCat(cat)}·${val}</span>
+                </div>`;
+              };
+
+              const advice =
+                states['sensor.tree']?.attributes?.advice?.[0] ||
+                states['sensor.grass']?.attributes?.advice?.[0] ||
+                states['sensor.weed']?.attributes?.advice?.[0] ||
+                a.description ||
+                'Pollen levels are low right now. Great day to enjoy the outdoors.';
+
+              const mainCol = colFor(d0v, d0c);
+              const ico = parseInt(d0v, 10) >= 3 ? 'mdi:alert-circle-outline' : 'mdi:shield-check';
+
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:12px 12px; border-radius:16px; background:linear-gradient(155deg, rgba(8,24,34,0.92), rgba(5,10,20,0.96)); border:1.5px solid rgba(57,255,20,0.38); box-shadow:inset 0 0 14px rgba(57,255,20,0.06); display:flex; flex-direction:column; gap:10px; text-align:left; white-space:normal;">
+                  <div style="display:flex; gap:7px; width:100%;">
+                    ${pill('TODAY', d0v, d0c)}
+                    ${pill('TOM', d1v, d1c)}
+                    ${pill(d2Lbl, d2v, d2c)}
+                  </div>
+                  <div style="display:flex; align-items:flex-start; gap:8px; width:100%;">
+                    <ha-icon icon="${ico}" style="--mdc-icon-size:20px; width:auto; flex-shrink:0; margin-top:1px; color:${mainCol}; filter:drop-shadow(0 0 5px ${mainCol}88);"></ha-icon>
+                    <span style="flex:1; min-width:0; font-size:12.5px; line-height:1.4; font-weight:500; color:#e2e8f0; text-align:left; white-space:normal; word-break:break-word;">${advice}</span>
+                  </div>
+                </div>`;
+            ]]]

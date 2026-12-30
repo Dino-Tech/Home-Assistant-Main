@@ -1,0 +1,22 @@
+- alias: NWS - Start 2 Hour TTS Mute
+  id: nws_start_2_hour_tts_mute
+  description: 'Starts a 2-hour timer to mute NWS TTS and halts any active announcements.'
+  triggers:
+  - trigger: state
+    entity_id: input_button.nws_alert_2_hour_stop
+  conditions: []
+  actions:
+  - action: timer.start
+    target:
+      entity_id: timer.nws_tts_mute
+    continue_on_error: true
+  - action: script.turn_off
+    target:
+      entity_id:
+        - script.nws_alerts_announce_tornado_warning
+        - script.nws_alerts_announce_hurricane_warning
+        - script.nws_alerts_announce_escalated_storm_warning
+        - script.nws_alerts_announce_thunderstorm_warning
+        - script.nws_alerts_announce_flash_flood_warning
+        - script.nws_alerts_announce_tornado_watch
+    continue_on_error: true

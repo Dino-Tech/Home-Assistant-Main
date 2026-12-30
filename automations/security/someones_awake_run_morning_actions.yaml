@@ -10,17 +10,26 @@
       entity_id: input_boolean.donna_is_awake
       trigger: state
   actions:
-    - wait_for_trigger:
-        - from: "off"
-          to: "on"
+    - if:
+        - condition: state
           entity_id:
             - binary_sensor.den_main_motion
-          trigger: state
-        - from: "off"
-          to: "on"
-          entity_id:
             - binary_sensor.kitchen_motion_sensors
-          trigger: state
+          state: "off"
+      then:
+        - wait_for_trigger:
+            - from: "off"
+              to: "on"
+              entity_id:
+                - binary_sensor.den_main_motion
+              trigger: state
+            - from: "off"
+              to: "on"
+              entity_id:
+                - binary_sensor.kitchen_motion_sensors
+              trigger: state
+          timeout: "01:00:00"
+          continue_on_timeout: true
     - action: script.morning
   conditions:
     - condition: state
@@ -28,7 +37,7 @@
       state: "off"
     - before: '11:00:00'
       condition: time
-      after: '06:00:00'
+      after: '05:00:00'
     - condition: state
       entity_id: group.person_group
       state: home

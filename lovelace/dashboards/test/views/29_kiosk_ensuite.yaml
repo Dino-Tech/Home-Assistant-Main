@@ -1,0 +1,722 @@
+# View: Kiosk Ensuite (3D Home Twin)  path: /dashboard-test/kiosk-ensuite
+type: panel
+path: kiosk-ensuite
+title: Ensuite Kiosk 3D
+icon: mdi:home-floor-a
+cards:
+  - type: custom:neon-home-twin-card
+    title: "NEW LIFE · NEON TWIN"
+    accent: "#00e5ff"
+    default_mode: floorplan
+    honeycomb_size: 360
+    cameras_path: /dashboard-test/kiosk-cams
+    music_path: /dashboard-test/kiosk-music
+    weather_path: /dashboard-test/kiosk-weather
+    calendar_path: /dashboard-test/kiosk-calendar
+    screensaver_path: /lovelace/screen
+    camera_select_entity: input_select.camera_hud_view
+    alarm_entity: alarm_control_panel.alarmo
+    garage_entity: cover.garage_door
+    garage_contact: binary_sensor.garage_door_sensor_zb
+    weather_entity: weather.bayou_gman_s
+    outdoor_temp_entity: sensor.outside_recent_temperature
+    exterior_lights_group: light.outside_lights
+    exterior_lights:
+      - entity: light.front_flood_lights_switch_0
+        name: Front Flood Lights
+      - entity: light.front_led_spot
+        name: Front LED Spot
+      - entity: light.porch_light_mini
+        name: Porch Light
+      - entity: light.side_door_light_2
+        name: Side Door Light
+      - entity: light.back_floodlights_2
+        name: Back Floodlights
+      - entity: light.patio_fan_light
+        name: Patio Fan Light
+      - entity: light.patio_led_lights
+        name: Patio LED Lights
+    interior_extra_lights:
+      - entity: light.attic_lights
+        name: ATTIC
+    climates:
+      - entity: climate.den
+        name: Den Thermostat
+      - entity: climate.kitchen_minisplit
+        name: Kitchen Mini-Split
+    media_players:
+      - media_player.everywhere_music_assistant
+      - media_player.front_group
+      - media_player.kitchen_displays_music_assistant
+      - media_player.garage_speakers_5
+      - media_player.bedroom_stereo
+      - media_player.office_display_music_assistant
+      - media_player.den_ceiling_speakers
+    exterior_motion_entities:
+      - binary_sensor.side_motion_sensor
+      - binary_sensor.driveway_motion
+      - binary_sensor.front_yard_motion
+      - binary_sensor.porch_motion_sensor
+      - binary_sensor.front_door_motion
+      - binary_sensor.back_motion
+      - binary_sensor.backyard_camera_motion
+    safety_sensors:
+      - binary_sensor.main_valve_moisture
+      - binary_sensor.water_heater_leak_sensor
+      - binary_sensor.washer_leak_sensor
+      - binary_sensor.hvac_leak_sensor
+      - binary_sensor.kitchen_sink_leak_sensor
+      - binary_sensor.dishwasher_leak_sensor
+      - binary_sensor.bathroom_leak_sensor
+      - binary_sensor.ensuite_toilet_leak_sensor
+      - binary_sensor.darrens_vanity_leak_sensor
+      - binary_sensor.donnas_vanity_leak_sensor
+      - binary_sensor.bedroom_smoke_detected
+      - binary_sensor.guest_room_smoke_detected
+      - binary_sensor.office_smoke_detected
+      - binary_sensor.laundry_smoke_detected
+      - binary_sensor.nest_protect_hallway_smoke_status
+      - binary_sensor.nest_protect_kitchen_smoke_status
+      - binary_sensor.nest_protect_garage_smoke_status
+    locks:
+      - id: front
+        name: Front Door
+        short: FRONT
+        entity: lock.front_door
+        contact: binary_sensor.front_door
+        fp_x: 53.2
+        fp_y: 78.5
+      - id: side
+        name: Side Door
+        short: SIDE
+        entity: lock.side_door
+        contact: binary_sensor.side_door_bt
+        fp_x: 78.8
+        fp_y: 52.0
+      - id: back
+        name: Back Door
+        short: BACK
+        entity: lock.back_door
+        contact: binary_sensor.back_door1
+        fp_x: 52.5
+        fp_y: 28.5
+    this_room:
+      name: ENSUITE
+      light: light.ensuite_lights
+      fan: fan.ensuite_vent_2
+      climate: climate.den
+      temp: sensor.ensuite_temperature_2
+      humidity: sensor.ensuite_humidity_2
+    floorplan:
+      image_off: /local/images-lovelace/tablet_twin/floorplan_off.jpg
+      image_on: /local/images-lovelace/tablet_twin/floorplan_on.jpg
+      garage_badge:
+        x: 79.5
+        y: 74.0
+      cameras:
+        - id: fp_patio_cam
+          name: Patio Cam
+          icon: mdi:cctv
+          camera_option: patio
+          motion:
+            - binary_sensor.back_motion
+            - binary_sensor.backyard_cam2_motion
+          x: 44.8
+          y: 24.0
+        - id: fp_den_cam
+          name: Den Cam
+          icon: mdi:cctv
+          camera_option: den
+          x: 43.8
+          y: 30.8
+        - id: fp_rambo_cam
+          name: Rambo Cam
+          icon: mdi:cctv
+          camera_option: rambo
+          x: 44.0
+          y: 44.8
+        - id: fp_hallway_cam
+          name: Hallway Cam
+          icon: mdi:cctv
+          camera_option: hallway
+          motion: binary_sensor.hallway_camera_motion
+          x: 31.2
+          y: 51.5
+        - id: fp_kitchen_cam
+          name: Kitchen Cam
+          icon: mdi:cctv
+          camera_option: kitchen
+          x: 70.6
+          y: 40.5
+        - id: fp_entryway_cam
+          name: Entryway Cam
+          icon: mdi:cctv
+          camera_option: entryway
+          motion: binary_sensor.entryway_motion
+          x: 74.6
+          y: 46.2
+        - id: fp_garage_cam
+          name: Garage Cam
+          icon: mdi:cctv
+          camera_option: garage
+          motion: binary_sensor.garage_motion_sensors
+          x: 59.0
+          y: 72.8
+      rooms:
+        - id: ensuite
+          name: ENSUITE
+          x: 32.0
+          y: 16.5
+          polygon: "27,8 43,8 43,16 39,16 39,19 35.5,19 35.5,28 27,28"
+          light: light.ensuite_lights
+          lights:
+            - light.jacuzzi_downlight
+            - light.vanity_right
+            - light.left_vanity
+            - light.shower_light
+          temp: sensor.ensuite_temperature_2
+          motion: binary_sensor.ensuite_motion_sensors
+          fan: fan.ensuite_vent_2
+          honeycomb:
+            - name: R VANITY
+              entity: light.vanity_right
+              icon: mdi:vanity-light
+            - name: L VANITY
+              entity: light.left_vanity
+              icon: mdi:vanity-light
+            - name: SHOWER
+              entity: light.shower_light
+              icon: mdi:shower-head
+            - name: JACUZZI
+              entity: light.jacuzzi_downlight
+              icon: mdi:hot-tub
+            - name: FAN
+              entity: fan.ensuite_fan
+              icon: mdi:fan
+            - name: WC VENT
+              entity: switch.wc_vent
+              icon: mdi:air-filter
+        - id: master_closet
+          name: CLOSET
+          x: 39.2
+          y: 23.0
+          polygon: "35.5,15.5 43,15.5 42.5,28 35,28"
+          light: light.master_closet
+          lights:
+            - light.master_closet
+        - id: bedroom
+          name: MASTER
+          x: 33.8
+          y: 39.5
+          polygon: "27,28 42.5,28 42.0,49 34,49 34,47 25.5,47"
+          light: light.bedroom_lights
+          lights:
+            - light.bedroom_lights
+          extra_lights:
+            - light.wiz_rgbww_tunable_82d732
+          temp: sensor.bedroom_temperature_2
+          motion: binary_sensor.bedroom_motion_sensors
+          bed: binary_sensor.bed_occupancy_sensor
+          fan: fan.bedroom_fan
+          honeycomb:
+            - name: CEILING
+              entity: light.bedroom_ceiling
+              icon: mdi:ceiling-light
+            - name: DONNA
+              entity: light.donnas_light
+              icon: mdi:lamp
+            - name: DARREN
+              entity: light.darrens_nightstand_light
+              icon: mdi:lamp
+            - name: MOOD
+              entity: light.mood_lights
+              icon: mdi:candle
+            - name: STRIP
+              entity: light.wiz_rgbww_tunable_82d732
+              icon: mdi:led-strip-variant
+            - name: BED FAN
+              entity: fan.bedroom_fan
+              icon: mdi:ceiling-fan
+        - id: hallway
+          name: HALL
+          x: 37.5
+          y: 51.0
+          polygon: "31,48 42,48 42,55 31,55"
+          light: light.hallway_light
+          lights:
+            - light.hallway_light
+          extra_lights:
+            - light.night_light_6
+          temp: sensor.night_6_temp
+          motion: binary_sensor.night_6_motion
+          fan: fan.hallway_fan
+          honeycomb:
+            - name: HALL LT
+              entity: light.hallway_light
+              icon: mdi:ceiling-light
+            - name: HALL FAN
+              entity: fan.hallway_fan
+              icon: mdi:fan
+            - name: NIGHT LT
+              entity: light.night_light_6
+              icon: mdi:lightbulb-night-outline
+            - name: HALL CAM
+              type: camera
+              camera_option: hallway
+              motion: binary_sensor.hallway_camera_motion
+              icon: mdi:cctv
+            - name: TEMP
+              type: sensor
+              entity: sensor.night_6_temp
+              icon: mdi:thermometer
+            - name: HUMIDITY
+              type: sensor
+              entity: sensor.night_6_humidity
+              icon: mdi:water-percent
+        - id: bathroom
+          name: BATH 2
+          x: 24.5
+          y: 52.5
+          polygon: "19,48 32,48 32,57 18.5,57"
+          light: light.bathroom_lights
+          lights:
+            - light.bathroom_lights
+          temp: sensor.bathroom_temperature_2
+          motion: binary_sensor.bathroom_motion
+          honeycomb:
+            - name: MIRROR
+              entity: light.bathroom_mirror
+              icon: mdi:mirror
+            - name: BATHTUB
+              entity: light.bathtub_light
+              icon: mdi:bathtub-outline
+            - name: NIGHT LT
+              entity: switch.bathroom_night_light
+              icon: mdi:lightbulb-night-outline
+            - name: VENT
+              entity: switch.bathroom_vent
+              icon: mdi:fan
+            - name: SPEAKER
+              type: media
+              entity: media_player.bathroom_speaker_2_music_assistant
+              icon: mdi:speaker
+            - name: CLIMATE
+              type: sensor
+              entity: sensor.bathroom_temperature_2
+              secondary_entity: sensor.bathroom_humidity_2
+              icon: mdi:thermometer
+        - id: office
+          name: OFFICE
+          x: 24.0
+          y: 70.0
+          polygon: "18.5,57 32.5,57 32.5,83 15.8,83"
+          light: light.office_lights
+          lights:
+            - light.office_lights
+          extra_lights:
+            - light.desk_light
+          temp: sensor.office_temperature_2
+          motion: binary_sensor.office_motion_sensors
+          fan: fan.office_fan
+          honeycomb:
+            - name: CEILING
+              entity: light.office_ceiling_dimmer
+              icon: mdi:ceiling-light
+            - name: DESK
+              entity: light.desk_light
+              icon: mdi:desk-lamp
+            - name: FLOOR LTS
+              entity: light.office_floor_lights_zb_group
+              icon: mdi:floor-lamp
+            - name: READING
+              entity: light.reading_lamp_zb
+              icon: mdi:lamp
+            - name: FAN
+              entity: fan.office_fan
+              icon: mdi:ceiling-fan
+            - name: AIR CLEAN
+              entity: switch.air_cleaner
+              icon: mdi:air-purifier
+        - id: guest_room
+          name: GUEST
+          x: 40.8
+          y: 64.0
+          polygon: "32.5,54.5 49,54.5 49,73 32.5,73"
+          light: light.guest_ceiling_lights
+          lights:
+            - light.guest_ceiling_lights
+          extra_lights:
+            - light.guest_night_lights
+          temp: sensor.guest_room_temperature
+          motion: binary_sensor.guest_room_motion
+          fan: fan.guest_fan
+          honeycomb:
+            - name: CEILING
+              entity: light.guest_ceiling_lights
+              icon: mdi:ceiling-light
+            - name: DIMMER
+              entity: light.ha2_guest_dimmer
+              icon: mdi:lightbulb-on-outline
+            - name: NIGHT LTS
+              entity: light.guest_night_lights
+              icon: mdi:lightbulb-night-outline
+            - name: GUEST FAN
+              entity: fan.guest_fan
+              icon: mdi:ceiling-fan
+            - name: TEMP
+              type: sensor
+              entity: sensor.guest_room_temperature
+              icon: mdi:thermometer
+            - name: HUMIDITY
+              type: sensor
+              entity: sensor.guest_room_humidity
+              icon: mdi:water-percent
+        - id: foyer
+          name: FOYER
+          x: 53.2
+          y: 65.5
+          polygon: "49,56 57.5,56 57.5,85 48.5,85"
+          light: light.foyer_lights
+          lights:
+            - light.foyer_lights
+          extra_lights:
+            - light.foyer_accent_lights
+            - light.porch_light_mini
+          motion: binary_sensor.foyer_motion_sensors
+          honeycomb:
+            - name: FOYER LT
+              entity: light.foyer_dimmer
+              icon: mdi:ceiling-light
+            - name: ACCENT
+              entity: light.foyer_accent_lights
+              icon: mdi:wall-sconce-flat
+            - name: PORCH LT
+              entity: light.porch_light_mini
+              icon: mdi:outdoor-lamp
+            - name: FRONT
+              type: lock
+              entity: lock.front_door
+              contact: binary_sensor.front_door
+              icon: mdi:lock
+            - name: TEMP
+              type: sensor
+              entity: sensor.slim_multi_sensor_pir_door_temperature_illumination_air_temperature
+              icon: mdi:thermometer
+            - name: MOTION
+              type: sensor
+              entity: binary_sensor.foyer_motion_sensors
+              icon: mdi:motion-sensor
+        - id: den
+          name: DEN
+          x: 51.2
+          y: 44.5
+          polygon: "42.5,28 57.5,28 61.5,39 61.5,55 57.5,55 57.5,59 49.5,59 49.5,54.5 42,54.5"
+          light: light.den_lights
+          lights:
+            - light.den_ceiling_light
+            - light.fireplace_lights
+            - light.sofa_lamp
+            - light.den_night_lights_zb_group
+          temp: sensor.den_temperature
+          motion: binary_sensor.den_motion_sensors
+          fan: fan.den_fan_2
+          honeycomb:
+            - name: CEILING
+              entity: light.den_ceiling_light
+              icon: mdi:ceiling-light
+            - name: FIREPLACE
+              entity: light.fireplace_lights
+              icon: mdi:fireplace
+            - name: SOFA
+              entity: light.sofa_lamp
+              icon: mdi:floor-lamp
+            - name: NIGHT LTS
+              entity: light.den_night_lights_zb_group
+              icon: mdi:lightbulb-night-outline
+            - name: TV WLEDS
+              entity: light.den_tv_wleds
+              icon: mdi:led-strip-variant
+            - name: DEN FAN
+              entity: fan.den_fan_2
+              icon: mdi:ceiling-fan
+        - id: patio
+          name: PATIO
+          x: 50.0
+          y: 20.5
+          polygon: "43,15 57,15 57,28 43,28"
+          light: light.patio_fan_light
+          lights:
+            - light.patio_fan_light
+          extra_lights:
+            - light.patio_led_lights
+            - light.back_floodlights_2
+          temp: sensor.patio_temperature_2
+          motion: binary_sensor.back_motion
+          fan: fan.patio_fan
+          honeycomb:
+            - name: FAN LT
+              entity: light.patio_fan_light
+              icon: mdi:ceiling-fan-light
+            - name: PATIO LEDS
+              entity: light.patio_led_lights
+              icon: mdi:led-strip-variant
+            - name: BACK FLOOD
+              entity: light.back_floodlights_2
+              icon: mdi:spotlight-beam
+            - name: PATIO FAN
+              entity: fan.patio_fan
+              icon: mdi:ceiling-fan
+            - name: FOUNTAIN
+              entity: switch.patio_fountain_plug
+              icon: mdi:fountain
+            - name: MISTER
+              entity: switch.patio_mister_2
+              icon: mdi:spray
+        - id: kitchen
+          name: KITCHEN
+          x: 67.5
+          y: 33.0
+          polygon: "57,16 65.5,16 68.5,22 75.5,22 77.5,44 61.5,44 61.5,38 57,33"
+          light: light.kitchen_lights
+          lights:
+            - light.kitchen_lights
+          extra_lights:
+            - light.cabinet_lights_zw
+          temp: sensor.kitchen_temperature_2
+          motion: binary_sensor.kitchen_motion_sensors
+          honeycomb:
+            - name: MAIN
+              entity: light.kitchen_ceiling_lights_2
+              icon: mdi:ceiling-light
+            - name: SINK
+              entity: light.sink_light
+              icon: mdi:faucet
+            - name: TABLE
+              entity: light.table_light
+              icon: mdi:chandelier
+            - name: CABINETS
+              entity: light.cabinet_lights_zw
+              icon: mdi:countertop-outline
+            - name: CAB LEDS
+              entity: light.cabinet_leds
+              icon: mdi:led-strip-variant
+            - name: MINI-SPLIT
+              type: climate
+              entity: climate.kitchen_minisplit
+              icon: mdi:air-conditioner
+        - id: laundry
+          name: UTILITY
+          x: 68.0
+          y: 49.5
+          polygon: "61.5,44 79,44 80,55 61.5,55"
+          light: light.laundry_room_dimmer
+          lights:
+            - light.laundry_room_dimmer
+          extra_lights:
+            - light.entryway_ceiling_dimmer
+          temp: sensor.entryway_temperature
+          motion: binary_sensor.laundry_motion_sensors
+          honeycomb:
+            - name: LAUNDRY
+              entity: light.laundry_room_dimmer
+              icon: mdi:washing-machine
+            - name: ENTRYWAY
+              entity: light.entryway_ceiling_dimmer
+              icon: mdi:ceiling-light
+            - name: SIDE LT
+              entity: light.side_door_light_2
+              icon: mdi:outdoor-lamp
+            - name: SIDE
+              type: lock
+              entity: lock.side_door
+              contact: binary_sensor.side_door_bt
+              icon: mdi:lock
+            - name: TEMP
+              type: sensor
+              entity: sensor.entryway_temperature
+              icon: mdi:thermometer
+            - name: HUMIDITY
+              type: sensor
+              entity: sensor.entryway_humidity
+              icon: mdi:water-percent
+        - id: garage
+          name: GARAGE
+          x: 68.5
+          y: 62.5
+          polygon: "56.5,55 80,55 83.5,88 57,88"
+          light: light.garage_lights
+          lights:
+            - light.garage_lights
+          temp: sensor.garage_ht_temperature
+          motion: binary_sensor.garage_motion_sensors
+          honeycomb:
+            - name: CEILING
+              entity: light.garage_lights
+              icon: mdi:ceiling-light
+            - name: NIGHT 1
+              entity: light.garage_night_motion_light
+              icon: mdi:lightbulb-night-outline
+            - name: NIGHT 2
+              entity: light.garage_night_motion_2_light
+              icon: mdi:lightbulb-night-outline
+            - name: ATTIC
+              entity: light.attic_lights
+              icon: mdi:home-roof
+            - name: DOOR
+              type: garage
+              entity: cover.garage_door
+              icon: mdi:garage-variant
+            - name: SPEAKER
+              type: media
+              entity: media_player.garage_mini_2_music_assistant
+              icon: mdi:speaker
+    exterior:
+      image_off: /local/images-lovelace/tablet_twin/exterior_off.jpg?v=2
+      image_on: /local/images-lovelace/tablet_twin/exterior_on.jpg?v=2
+      alarm_eaves:
+        - "19.2,57.8 25.8,38.0 34.0,53.5"
+        - "41.5,50.5 48.0,50.5"
+        - "47.5,50.0 62.6,10.5 81.5,44.5 94.5,54.0"
+      zones:
+        # ── Display-only Interior Room Windows (controlled via 3D Floor Plan / Interior drawer) ──
+        - id: office_window
+          polygon: "24.6,59.5 28.4,59.5 28.4,71.2 24.6,71.2"
+          lights:
+            - light.office_lights
+        - id: guest_window
+          polygon: "38.4,60.2 43.8,60.2 43.8,71.8 38.4,71.8"
+          lights:
+            - light.guest_ceiling_lights
+        - id: attic_window
+          polygon: "61.6,25.5 64.9,25.5 64.9,36.8 61.6,36.8"
+          lights:
+            - light.attic_lights
+        - id: garage_win_left
+          polygon: "54.9,52.8 59.5,52.8 59.5,72.2 54.9,72.2"
+          lights:
+            - light.garage_lights
+        - id: garage_win_right
+          polygon: "68.0,51.6 73.6,51.6 73.6,72.6 68.0,72.6"
+          lights:
+            - light.garage_lights
+        # ── Outside / Exterior Lighting Fixtures ──
+        - id: front_led_spot
+          polygon: "29.2,54.0 37.2,54.0 37.2,75.5 29.2,75.5"
+          lights:
+            - light.front_led_spot
+        - id: front_flood_left
+          polygon: "18.5,54.5 24.4,54.5 24.4,76.0 18.5,76.0"
+          lights:
+            - light.front_flood_lights_switch_0
+        - id: front_flood_gable_l
+          polygon: "49.2,50.5 54.6,50.5 54.6,73.5 49.2,73.5"
+          lights:
+            - light.front_flood_lights_switch_0
+        - id: front_flood_gable_r
+          polygon: "75.2,45.5 81.8,45.5 81.8,78.0 75.2,78.0"
+          lights:
+            - light.front_flood_lights_switch_0
+        - id: front_flood_garage_eave
+          polygon: "81.2,45.5 90.4,45.5 90.4,78.5 81.2,78.5"
+          lights:
+            - light.front_flood_lights_switch_0
+        - id: front_porch_lantern
+          polygon: "44.0,50.0 49.4,50.0 49.4,75.0 44.0,75.0"
+          lights:
+            - light.porch_light_mini
+        - id: side_door_lamp
+          polygon: "90.2,54.0 96.0,54.0 96.0,78.0 90.2,78.0"
+          lights:
+            - light.side_door_light_2
+      badges:
+        # ── Exterior Cameras (round circular icon-only at physical mount corners) ──
+        - id: ext_backyard_cam
+          type: camera
+          icon_only: true
+          name: Backyard
+          icon: mdi:cctv
+          camera_option: backyard
+          motion: binary_sensor.backyard_camera_motion
+          x: 16.6
+          y: 60.5
+        - id: ext_frontyard_cam
+          type: camera
+          icon_only: true
+          name: Front Yard
+          icon: mdi:cctv
+          camera_option: frontyard
+          motion: binary_sensor.front_yard_motion
+          x: 33.2
+          y: 56.0
+        - id: ext_porch_cam
+          type: camera
+          icon_only: true
+          name: Porch Cam
+          icon: mdi:cctv
+          camera_option: porch
+          motion:
+            - binary_sensor.porch_motion_sensor
+            - binary_sensor.front_door_motion
+          x: 46.2
+          y: 51.2
+        - id: ext_doorbell_cam
+          type: camera
+          icon_only: true
+          action: more-info
+          name: Doorbell
+          icon: mdi:doorbell-video
+          entity: camera.doorbell_camera
+          motion: binary_sensor.front_door_motion
+          x: 48.2
+          y: 66.8
+        - id: ext_driveway_cam
+          type: camera
+          icon_only: true
+          name: Driveway
+          icon: mdi:cctv
+          camera_option: driveway
+          motion:
+            - binary_sensor.side_motion_sensor
+            - binary_sensor.driveway_motion
+          x: 93.2
+          y: 52.8
+        - id: ext_patio_cam
+          type: camera
+          icon_only: true
+          name: Patio Cam
+          icon: mdi:cctv
+          camera_option: patio
+          motion:
+            - binary_sensor.back_motion
+            - binary_sensor.backyard_cam2_motion
+          x: 95.2
+          y: 62.5
+      # ── Bottom-Right Floating Control Stack (uniform pills, fixed labels + state color/icon) ──
+      dock:
+        - id: ext_garage
+          type: garage
+          name: GARAGE DOOR
+          icon: mdi:garage-variant
+        - id: ext_side_lock
+          type: lock
+          name: SIDE DOOR
+          icon: mdi:lock
+          entity: lock.side_door
+          contact: binary_sensor.side_door_bt
+        - id: ext_front_lock
+          type: lock
+          name: FRONT DOOR
+          icon: mdi:lock
+          entity: lock.front_door
+          contact: binary_sensor.front_door
+        - id: ext_back_lock
+          type: lock
+          name: BACK DOOR
+          icon: mdi:lock
+          entity: lock.back_door
+          contact: binary_sensor.back_door1
+        - id: ext_outside_lights
+          type: light
+          name: OUTSIDE LIGHTS
+          icon: mdi:outdoor-lamp
+          entity: light.outside_lights

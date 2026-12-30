@@ -1,0 +1,487 @@
+# Popup: lights_on_popup (source group: 04_lighting_controls.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: lights_on_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 15px 14px 14px 14px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 6%, rgba(255, 214, 10, 0.14), rgba(0, 229, 255, 0.06) 34%, rgba(7, 11, 20, 0.96) 68%) !important;
+          border: 1.5px solid rgba(255, 214, 10, 0.50) !important;
+          box-shadow: 0 0 22px rgba(255, 214, 10, 0.22), inset 0 0 28px rgba(255, 214, 10, 0.06) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. ACTIVE LIGHTS HEADER HUD ──
+      - type: custom:button-card
+        entity: light.every_light
+        triggers_update:
+          - light.every_light
+          - light.outside_lights
+          - light.den_night_lights_zb_group
+          - light.office_floor_lights_zb_group
+          - light.kitchen_lights
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 12px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const zoneGroups = [
+                'light.den_night_lights_zb_group',
+                'light.office_floor_lights_zb_group',
+                'light.den_ceiling_lights_group',
+                'light.kitchen_lights',
+                'light.kitchen_ceiling_lights_3',
+                'light.under_cabinet_lights',
+                'light.garage_lights',
+                'light.guest_ceiling_lights',
+                'light.guest_night_lights',
+                'light.outside_lights'
+              ];
+              const excluded = new Set([
+                ...zoneGroups,
+                'light.coffee_light', 'light.cabinet_right_side', 'light.cabinet_left_side_zw',
+                'light.sink_light', 'light.corner_light', 'light.bed_light', 'light.desk_light',
+                'light.kitchen_ceiling_lights_2', 'light.den_ceiling_light', 'light.fireplace_lights',
+                'light.foyer_accent_lights', 'light.night_light_2', 'light.night_light_3',
+                'light.den_night_light_4', 'light.night_light_5',
+                'light.ha2_office_1', 'light.ha2_office_2', 'light.ha2_office_4', 'light.ha2_guest_dimmer',
+                'light.side_door_light_2', 'light.patio_fan_light',
+                'light.garage_ceiling_dimmer', 'light.garage_night_motion_light', 'light.garage_night_motion_2_light'
+              ]);
+              for (const gid of zoneGroups) {
+                if (gid === 'light.kitchen_lights') continue;
+                const gKids = states[gid]?.attributes?.entity_id || [];
+                for (const kid of gKids) {
+                  excluded.add(kid);
+                  const grandKids = states[kid]?.attributes?.entity_id || [];
+                  for (const gk of grandKids) excluded.add(gk);
+                }
+              }
+              const activeGroups = zoneGroups.filter(id => states[id]?.state === 'on').length;
+              const members = entity?.attributes?.entity_id || [];
+              const activeSingles = members.filter(id => !excluded.has(id) && states[id]?.state === 'on').length;
+              const totalOn = activeGroups + activeSingles;
+
+              const outOn = states['light.outside_lights']?.state === 'on';
+              const bri = entity?.attributes?.brightness;
+              const avgPct = (entity?.state === 'on' && typeof bri === 'number') ? `${Math.round((bri / 255) * 100)}%` : 'OFF';
+
+              const cntCol = totalOn > 0 ? '#ffd60a' : '#39ff14';
+              const cntTxt = totalOn > 0 ? `${totalOn} ACTIVE` : 'ALL CLEAR';
+              const outCol = outOn ? '#00e5ff' : '#64748b';
+              const outTxt = outOn ? 'OUTSIDE ON' : 'OUTSIDE OFF';
+              const briCol = entity?.state === 'on' ? '#ff9f1c' : '#64748b';
+              const briTxt = entity?.state === 'on' ? `AVG ${avgPct}` : 'STANDBY';
+
+              const pill = (c, t) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:${c}1a; border:1px solid ${c}66; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.6px; color:${c}; white-space:nowrap;">
+                  <span style="width:6px; height:6px; border-radius:50%; background:${c}; box-shadow:0 0 7px ${c};"></span>
+                  ${t}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <ha-icon icon="${totalOn > 0 ? 'mdi:lightbulb-group' : 'mdi:lightbulb-group-off-outline'}" style="--mdc-icon-size:21px; color:${cntCol}; filter:drop-shadow(0 0 8px ${cntCol});"></ha-icon>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14.5px; font-weight:800; letter-spacing:1.8px; color:#fef08a; text-shadow:0 0 10px rgba(255,214,10,0.55);">
+                      ACTIVE LIGHTS &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:7px; flex-wrap:wrap; width:100%;">
+                    ${pill(cntCol, cntTxt)}
+                    ${pill(outCol, outTxt)}
+                    ${pill(briCol, briTxt)}
+                  </div>
+                  <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.9px; color:#94a3b8; opacity:0.85;">
+                    TAP TILE TO TURN OFF &bull; HOLD FOR DIMMER / COLOR
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 2. 3-BUTTON MASTER COMMAND BAR ──
+      - type: grid
+        square: false
+        columns: 3
+        cards:
+          - type: custom:button-card
+            entity: light.every_light
+            triggers_update:
+              - light.every_light
+              - light.den_night_lights_zb_group
+              - light.office_floor_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_off
+              target:
+                entity_id:
+                  - light.every_light
+                  - light.den_night_lights_zb_group
+                  - light.office_floor_lights_zb_group
+              confirmation:
+                text: Turn off all active lights?
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 12px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const anyOn = entity?.state === 'on'
+                    || states['light.den_night_lights_zb_group']?.state === 'on'
+                    || states['light.office_floor_lights_zb_group']?.state === 'on';
+                  const col = anyOn ? '#ff3b5c' : '#64748b';
+                  const bg = anyOn
+                    ? 'linear-gradient(145deg, rgba(64, 12, 24, 0.90), rgba(10, 12, 24, 0.96))'
+                    : 'linear-gradient(145deg, rgba(12, 18, 32, 0.86), rgba(6, 10, 20, 0.94))';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:46px; padding:0 6px; border-radius:13px; background:${bg}; border:1.5px solid ${col}88; box-shadow:inset 0 0 14px ${col}1a; display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <ha-icon icon="mdi:lightbulb-off" style="--mdc-icon-size:19px; color:${col}; filter:${anyOn ? 'drop-shadow(0 0 6px #ff3b5c)' : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:800; letter-spacing:0.6px; color:${anyOn ? '#ffe4e6' : '#94a3b8'}; white-space:nowrap;">ALL OFF</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.outside_lights
+            triggers_update:
+              - light.outside_lights
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 12px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#00e5ff' : '#94a3b8';
+                  const bg = on
+                    ? 'linear-gradient(145deg, rgba(8, 34, 52, 0.92), rgba(6, 12, 24, 0.96))'
+                    : 'linear-gradient(145deg, rgba(12, 18, 32, 0.86), rgba(6, 10, 20, 0.94))';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:46px; padding:0 6px; border-radius:13px; background:${bg}; border:1.5px solid ${on ? 'rgba(0,229,255,0.68)' : 'rgba(148,163,184,0.34)'}; box-shadow:inset 0 0 14px ${on ? 'rgba(0,229,255,0.16)' : 'transparent'}; display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <ha-icon icon="mdi:outdoor-lamp" style="--mdc-icon-size:19px; color:${col}; filter:${on ? 'drop-shadow(0 0 6px #00e5ff)' : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:800; letter-spacing:0.6px; color:${on ? '#e0f2fe' : '#cbd5e1'}; white-space:nowrap;">OUTSIDE</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.den_night_lights_zb_group
+            triggers_update:
+              - light.den_night_lights_zb_group
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 13px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 12px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const on = entity?.state === 'on';
+                  const col = on ? '#c084fc' : '#94a3b8';
+                  const bg = on
+                    ? 'linear-gradient(145deg, rgba(36, 14, 58, 0.92), rgba(8, 10, 24, 0.96))'
+                    : 'linear-gradient(145deg, rgba(12, 18, 32, 0.86), rgba(6, 10, 20, 0.94))';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:46px; padding:0 6px; border-radius:13px; background:${bg}; border:1.5px solid ${on ? 'rgba(192,132,252,0.68)' : 'rgba(148,163,184,0.34)'}; box-shadow:inset 0 0 14px ${on ? 'rgba(192,132,252,0.16)' : 'transparent'}; display:flex; align-items:center; justify-content:center; gap:6px;">
+                      <ha-icon icon="mdi:weather-night" style="--mdc-icon-size:19px; color:${col}; filter:${on ? 'drop-shadow(0 0 6px #c084fc)' : 'none'};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:800; letter-spacing:0.5px; color:${on ? '#f3e8ff' : '#cbd5e1'}; white-space:nowrap;">DEN NIGHT</span>
+                    </div>`;
+                ]]]
+
+      # ── 3. ALL-CLEAR EMPTY STATE (ONLY WHEN ZERO LIGHTS ARE ON) ──
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: light.every_light
+            state: "off"
+          - condition: state
+            entity: light.den_night_lights_zb_group
+            state: "off"
+          - condition: state
+            entity: light.office_floor_lights_zb_group
+            state: "off"
+        card:
+          type: custom:button-card
+          show_icon: false
+          show_name: false
+          show_state: false
+          tap_action:
+            action: none
+          styles:
+            card:
+              - padding: 0
+              - border-radius: 16px
+              - background: transparent
+              - border: none
+              - box-shadow: none
+            grid:
+              - grid-template-areas: '"c"'
+              - grid-template-columns: 1fr
+            custom_fields:
+              c:
+                - width: 100%
+          custom_fields:
+            c: |
+              [[[
+                return `
+                  <div style="box-sizing:border-box; width:100%; padding:28px 16px; border-radius:16px; background:linear-gradient(150deg, rgba(6, 28, 22, 0.88), rgba(5, 10, 20, 0.95)); border:1.5px solid rgba(57, 255, 20, 0.45); box-shadow:inset 0 0 22px rgba(57, 255, 20, 0.08); display:flex; flex-direction:column; align-items:center; gap:10px;">
+                    <ha-icon icon="mdi:check-decagram" style="--mdc-icon-size:44px; color:#39ff14; filter:drop-shadow(0 0 12px #39ff14);"></ha-icon>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; letter-spacing:1.6px; color:#ecfdf5; text-shadow:0 0 10px rgba(57,255,20,0.55);">ALL LIGHTS OFF</span>
+                    <span style="font-size:12px; font-weight:600; color:#86efac;">Zero active indoor or outdoor circuits</span>
+                  </div>`;
+              ]]]
+
+      # ── 4. DEDUPLICATED 2-COLUMN NEON ACTIVE LIGHTS GRID ──
+      - type: custom:auto-entities
+        filter:
+          template: |-
+            {%- set tile_styles = {
+              'card': [
+                {'padding': '0'},
+                {'border-radius': '15px'},
+                {'background': 'transparent'},
+                {'border': 'none'},
+                {'box-shadow': 'none'},
+                {'transition': 'transform 0.12s ease'}
+              ],
+              'grid': [
+                {'grid-template-areas': '"c"'},
+                {'grid-template-columns': '1fr'}
+              ],
+              'custom_fields': {
+                'c': [{'width': '100%'}]
+              }
+            } -%}
+            {%- set tile_js -%}
+            [[[
+              const a = entity?.attributes || {};
+              const name = a.friendly_name || entity?.entity_id || 'Light';
+              const isZone = Boolean(variables?.is_zone);
+              const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [];
+              const hasBri = modes.some(m => m !== 'onoff') && typeof a.brightness === 'number';
+              const pct = hasBri ? Math.max(1, Math.min(100, Math.round((a.brightness / 255) * 100))) : 100;
+              const rgbRaw = Array.isArray(a.rgb_color) && a.rgb_color.length === 3 ? a.rgb_color : null;
+              const mx = rgbRaw ? Math.max(...rgbRaw) : 0;
+              const mn = rgbRaw ? Math.min(...rgbRaw) : 0;
+              const vivid = rgbRaw && (mx - mn > 25) && mx > 30;
+              const scale = vivid && mx < 220 ? (235 / mx) : 1;
+              const rgb = vivid ? rgbRaw.map(v => Math.min(255, Math.round(v * scale))) : [255, 214, 10];
+              const r = rgb[0], g = rgb[1], b = rgb[2];
+              const col = `rgb(${r}, ${g}, ${b})`;
+              const textCol = (r < 90 && g < 110 && b > 180) ? 'rgb(96, 185, 255)' : col;
+              const ico = a.icon || (isZone ? 'mdi:lightbulb-group' : 'mdi:lightbulb-on');
+              const readout = hasBri ? `${pct}%` : 'ON';
+              const zoneBadge = isZone
+                ? `<span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:7.5px; font-weight:800; letter-spacing:0.6px; padding:2px 5px; border-radius:5px; background:rgba(0,229,255,0.14); border:1px solid rgba(0,229,255,0.45); color:#7dd3fc; white-space:nowrap;">ZONE</span>`
+                : '';
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:10px 11px 9px 11px; border-radius:15px; background:linear-gradient(150deg, rgba(${r},${g},${b},0.16), rgba(7,11,22,0.95) 68%); border:1.5px solid rgba(${r},${g},${b},0.55); box-shadow:inset 0 0 16px rgba(${r},${g},${b},0.11); display:flex; flex-direction:column; gap:8px; text-align:left;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%;">
+                    <div style="width:30px; height:30px; border-radius:9px; background:rgba(${r},${g},${b},0.16); border:1px solid rgba(${r},${g},${b},0.58); box-shadow:0 0 10px rgba(${r},${g},${b},0.28); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                      <ha-icon icon="${ico}" style="--mdc-icon-size:18px; color:${textCol}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+                      ${zoneBadge}
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12px; font-weight:800; color:${textCol}; text-shadow:0 0 8px rgba(${r},${g},${b},0.55); white-space:nowrap;">${readout}</span>
+                    </div>
+                  </div>
+                  <div style="font-size:12.5px; font-weight:700; line-height:1.22; color:#f8fafc; min-height:30px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-overflow:ellipsis;">${name}</div>
+                  <div style="width:100%; height:4px; border-radius:999px; background:rgba(255,255,255,0.09); overflow:hidden;">
+                    <div style="height:100%; width:${pct}%; border-radius:999px; background:${hasBri ? col : `rgba(${r},${g},${b},0.65)`}; box-shadow:0 0 8px rgba(${r},${g},${b},0.80);"></div>
+                  </div>
+                </div>`;
+            ]]]
+            {%- endset -%}
+            {%- set groups = [
+              'light.den_night_lights_zb_group',
+              'light.office_floor_lights_zb_group',
+              'light.den_ceiling_lights_group',
+              'light.kitchen_lights',
+              'light.kitchen_ceiling_lights_3',
+              'light.under_cabinet_lights',
+              'light.garage_lights',
+              'light.guest_ceiling_lights',
+              'light.guest_night_lights',
+              'light.outside_lights'
+            ] -%}
+            {%- set ns = namespace(cards=[], excluded=[
+              'light.coffee_light',
+              'light.cabinet_right_side',
+              'light.cabinet_left_side_zw',
+              'light.sink_light',
+              'light.corner_light',
+              'light.bed_light',
+              'light.desk_light',
+              'light.kitchen_ceiling_lights_2',
+              'light.den_ceiling_light',
+              'light.fireplace_lights',
+              'light.foyer_accent_lights',
+              'light.night_light_2',
+              'light.night_light_3',
+              'light.den_night_light_4',
+              'light.night_light_5',
+              'light.ha2_office_1',
+              'light.ha2_office_2',
+              'light.ha2_office_4',
+              'light.ha2_guest_dimmer',
+              'light.side_door_light_2',
+              'light.patio_fan_light',
+              'light.garage_ceiling_dimmer',
+              'light.garage_night_motion_light',
+              'light.garage_night_motion_2_light'
+            ]) -%}
+            {%- for gid in groups -%}
+              {%- set ns.excluded = ns.excluded + [gid] -%}
+              {%- if gid != 'light.kitchen_lights' -%}
+                {%- set ns.excluded = ns.excluded + (expand(gid) | map(attribute='entity_id') | list) -%}
+              {%- endif -%}
+              {%- if is_state(gid, 'on') -%}
+                {%- set ns.cards = ns.cards + [{
+                  'type': 'custom:button-card',
+                  'entity': gid,
+                  'show_icon': false,
+                  'show_name': false,
+                  'show_state': false,
+                  'variables': {'is_zone': true},
+                  'tap_action': {
+                    'action': 'perform-action',
+                    'perform_action': 'light.turn_off',
+                    'target': {'entity_id': gid}
+                  },
+                  'hold_action': {'action': 'more-info'},
+                  'extra_styles': 'ha-card:active { transform: scale(0.96); }',
+                  'styles': tile_styles,
+                  'custom_fields': {'c': tile_js}
+                }] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- for light in expand('light.every_light') | sort(attribute='name') if light.state == 'on' and light.entity_id not in ns.excluded -%}
+              {%- set ns.cards = ns.cards + [{
+                'type': 'custom:button-card',
+                'entity': light.entity_id,
+                'show_icon': false,
+                'show_name': false,
+                'show_state': false,
+                'variables': {'is_zone': false},
+                'tap_action': {
+                  'action': 'perform-action',
+                  'perform_action': 'light.turn_off',
+                  'target': {'entity_id': light.entity_id}
+                },
+                'hold_action': {'action': 'more-info'},
+                'extra_styles': 'ha-card:active { transform: scale(0.96); }',
+                'styles': tile_styles,
+                'custom_fields': {'c': tile_js}
+              }] -%}
+            {%- endfor -%}
+            {{ ns.cards }}
+        show_empty: false
+        card_param: cards
+        card:
+          type: grid
+          columns: 2
+          square: false

@@ -1,0 +1,16 @@
+- id: turn_on_floor_fans_in_summer
+  alias: "[Auto] Turn on floor fans in Summer"
+  description: ""
+  mode: single
+  triggers:
+    - trigger: time
+      at: "11:00:00"
+  conditions:
+    - condition: state
+      entity_id: sensor.season
+      state:
+        - summer
+  actions:
+    - action: fan.turn_on
+      target:
+        entity_id: fan.hallway_fan

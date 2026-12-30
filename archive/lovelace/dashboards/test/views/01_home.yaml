@@ -1,0 +1,528 @@
+# View: Home  path: /dashboard-test/0
+title: Home
+cards:
+  - type: custom:auto-entities
+    filter:
+      include:
+        - label: motion
+          state: "on"
+          options:
+            type: button
+            show_name: false
+            card_mod:
+              style: |
+                :host {
+                  --card-mod-icon-color: limegreen;
+                  --card-mod-icon-dim: none;
+                }
+    card:
+      type: grid
+      columns: 6
+    show_empty: false
+    card_param: cards
+  - type: vertical-stack
+    cards:
+      - type: custom:teamtracker-card
+        entity: sensor.saints
+        outline: true
+        outline_color: "#ffe500"
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            color_type: blank-card
+            styles:
+              card:
+                - width: 5px
+          - type: custom:stack-in-card
+            mode: vertical
+            square: false
+            cards:
+              - type: button
+                name: Corner
+                show_name: true
+                icon: mdi:floor-lamp
+                show_icon: true
+                entity: light.corner_light
+                tap_action:
+                  action: toggle
+            card_mod:
+              style: |
+                ha-card {
+                  padding-top: 12px;
+                  height: 110px;
+                  width: 110px;
+                  background: rgba(60,60,60,0.85) !important;
+                  {% if states('light.corner_light') == 'on' %}
+                  box-shadow: 0px 0px 5px 5px var(--accent-color) !important;
+                  border: 1px solid black !important;
+                  {% else %}
+                  box-shadow: 5px 10px 5px -3px rgba(0,0,0,0.75);
+                  border: 0.1px solid rgba(255,255,255,0.15) !important;
+                  {% endif %}      
+                  {% if is_state('light.corner_light', 'on') %}
+                    background: rgba(0,0,0,0.8) !important;
+                  {% endif %}
+                  }
+          - type: custom:stack-in-card
+            mode: vertical
+            square: false
+            cards:
+              - type: button
+                name: Bed
+                show_name: true
+                icon: mdi:floor-lamp
+                show_icon: true
+                entity: light.bed_light
+                tap_action:
+                  action: toggle
+            card_mod:
+              style: |
+                ha-card {
+                  height: 110px;
+                  width: 110px;
+                  padding-top: 12px;
+                  background: rgba(60,60,60,0.85) !important;
+                  {% if states('light.bed_light') == 'on' %}
+                  box-shadow: 0px 0px 5px 5px var(--accent-color) !important;
+                  border: 1px solid black !important;
+                  {% else %}
+                  box-shadow: 5px 10px 5px -3px rgba(0,0,0,0.75);
+                  border: 0.1px solid rgba(255,255,255,0.15) !important;
+                  {% endif %}      
+                  {% if is_state('light.bed_light', 'on') %}
+                    background: rgba(0,0,0,0.8) !important;
+                  {% endif %}
+                  }
+          - type: custom:stack-in-card
+            mode: vertical
+            square: false
+            cards:
+              - type: button
+                name: Desk
+                show_name: true
+                icon: mdi:floor-lamp
+                show_icon: true
+                entity: light.desk_light
+                tap_action:
+                  action: toggle
+            card_mod:
+              style: |
+                ha-card {
+                  height: 110px;
+                  width: 110px;
+                  padding-top: 12px;
+                  background: rgba(60,60,60,0.85) !important;
+                  {% if states('light.desk_light') == 'on' %}
+                  box-shadow: 0px 0px 5px 5px var(--accent-color) !important;
+                  border: 1px solid black !important;
+                  {% else %}
+                  box-shadow: 5px 10px 5px -3px rgba(0,0,0,0.75);
+                  border: 0.1px solid rgba(255,255,255,0.15) !important;
+                  {% endif %}      
+                  {% if is_state('light.desk_light', 'on') %}
+                    background: rgba(0,0,0,0.8) !important;
+                  {% endif %}
+                  }
+      - type: custom:mushroom-light-card
+        entity: light.bed_light
+        name: Bed Light
+        show_brightness_control: true
+        show_color_temp_control: true
+        show_color_control: true
+        layout: horizontal
+        collapsible_controls: true
+        use_light_color: true
+        card_mod:
+          style:
+            mushroom-state-info$:
+              .container: |
+                .primary {
+                  {% if (state_attr(config.entity, 'supported_color_modes') | default([]))|contains('brightness') == true %}
+                    flex-shrink: 0;
+                    flex-grow: 0;
+                  {% else %}
+                    flex-shrink: 1;
+                    flex-grow: 1;
+                  {% endif %}
+                  padding-left: 5px;
+                  {% if state_attr(config.entity, 'rgb_color') == none %}
+                    {% if states(config.entity) == 'on' %}
+                      text-shadow: 0px 0px 7px orange;
+                      --primary-text-color: #1a1a1a;
+                    {% else %}
+                    {% endif %}
+                  {% else %}
+                    {% if (state_attr(config.entity,'rgb_color')[0] * 0.21 | float) + (state_attr(config.entity,'rgb_color')[1] * 0.72 | float) + (state_attr(config.entity,'rgb_color')[2] * 0.07 | float) >= 100 and state_attr(config.entity, 'rgb_color') != none %}
+                      text-shadow: 0px 0px 7px rgba{{state_attr(config.entity,'rgb_color')[0] * 1, state_attr(config.entity,'rgb_color')[1] * 1, state_attr(config.entity,'rgb_color')[2] * 1, 1}};
+                      --primary-text-color: #1a1a1a;
+                    {% else %}
+                      text-shadow: 0px 0px 7px rgba{{state_attr(config.entity,'rgb_color')[0] * 0.5, state_attr(config.entity,'rgb_color')[1] * 0.5, state_attr(config.entity,'rgb_color')[2] * 0.5, 1}};
+                      --primary-text-color: #fafafa;
+                    {% endif %}
+                  {% endif %}
+                }
+                .secondary {
+                  {% if (state_attr(config.entity, 'supported_color_modes') | default([]))|contains('brightness') == true %}
+                    {% if states(config.entity) == 'on' %}
+                      position: absolute;
+                      right: 15px;
+                      top: 23px;
+                    {% else %}
+                    {% endif %}
+                  {% else %}
+                    flex-shrink: 1;
+                  {% endif %}
+                  flex-grow: 0;
+                  margin-right: 10px;
+                  padding: 0 5px;
+                  {% if state_attr(config.entity, 'rgb_color') == none %}
+                    {% if states(config.entity) == 'on' %}
+                      text-shadow: 0px 0px 7px orange;
+                      --secondary-text-color: #1a1a1a;
+                    {% else %}
+                    {% endif %}
+                  {% else %}
+                    {% if (state_attr(config.entity,'rgb_color')[0] * 0.21 | float) + (state_attr(config.entity,'rgb_color')[1] * 0.72 | float) + (state_attr(config.entity,'rgb_color')[2] * 0.07 | float) >= 100 and state_attr(config.entity, 'rgb_color') != none %}
+                      text-shadow: 0px 0px 7px rgba{{state_attr(config.entity,'rgb_color')[0] * 1, state_attr(config.entity,'rgb_color')[1] * 1, state_attr(config.entity,'rgb_color')[2] * 1, 1}};
+                      --secondary-text-color: #1a1a1a;
+                    {% else %}
+                      text-shadow: 0px 0px 7px rgba{{state_attr(config.entity,'rgb_color')[0] * 0.5, state_attr(config.entity,'rgb_color')[1] * 0.5, state_attr(config.entity,'rgb_color')[2] * 0.5, 0.5}};
+                      --secondary-text-color: #fafafa;
+                    {% endif %}
+                  {% endif %}
+                }
+              .: |
+                .container {
+                  display: flex;
+                  {% if states(config.entity) == 'on' %}
+                    z-index: 1;
+                    flex-direction: row !important;
+                    align-items: baseline;
+                    pointer-events: none !important;
+                    margin-left: 10px;
+                    margin-right: -8px;
+                  {% else %}
+                  {% endif %}
+                }
+            mushroom-light-brightness-control$:
+              mushroom-slider$: |
+                .container {
+                  position: absolute;
+                  flex-basis: max-content;
+                  {% set rgb = ((state_attr(config.entity, 'supported_color_modes') | default([]))|contains('rgb') or (state_attr(config.entity, 'supported_color_modes') | default([]))|contains('xy')) and config.show_color_control != false %}
+                  {% set color_temp = (state_attr(config.entity, 'supported_color_modes') | default([]))|contains('color_temp') and config.show_color_temp_control != false %}
+                  {% if (rgb == true and color_temp == true) %}
+                    width: calc(100% - 190px);
+                  {% elif (rgb == false and color_temp == true) %}
+                    width: calc(100% - 136px);
+                  {% elif (rgb == true and color_temp == false) %}
+                    width: calc(100% - 136px);
+                  {% else %}
+                    width: calc(100% - 80px);
+                  {% endif %}
+                  left: 68px;
+                  top: 18.2%;
+                }
+                .slider-track-background {
+                  background-color: rgba{{state_attr(config.entity,'rgb_color')[0] * 0.75, state_attr(config.entity,'rgb_color')[1] * 0.75, state_attr(config.entity,'rgb_color')[2] * 0.75, 0.5}} !important;
+                }
+            mushroom-light-color-control$:
+              mushroom-slider$: |
+                .container {
+                  position: absolute;
+                  flex-basis: max-content;
+                  {% if ((state_attr(config.entity, 'supported_color_modes') | default([]))|contains('color_temp') == true and config.show_color_temp_control != false) %}
+                    width: calc(100% - 190px);
+                  {% else %}
+                    width: calc(100% - 136px);
+                  {% endif %}
+                  left: 68px;
+                  top: 18.2%
+                }
+            mushroom-light-color-temp-control$:
+              mushroom-slider$: |
+                .container {
+                  position: absolute;
+                  flex-basis: max-content;
+                  {% if (((state_attr(config.entity, 'supported_color_modes') | default([]))|contains('rgb') or (state_attr(config.entity, 'supported_color_modes') | default([]))|contains('xy') == true) and config.show_color_control != false) %}
+                    width: calc(100% - 190px);
+                  {% else %}
+                    width: calc(100% - 136px);
+                  {% endif %}
+                  left: 68px;
+                  top: 18.2%
+                }
+            .: |
+              .actions {
+                display: flex;
+                flex-basis: min-content;
+                align-items: flex-end !important;
+                justify-content: flex-end !important;
+                {% if (state_attr(config.entity, 'supported_color_modes') | default([]))|contains('brightness') == true %}
+                  flex-grow: 9;
+                  flex-shrink: 1;
+                {% else %}
+                  flex-grow: 0;
+                  flex-shrink: 0;
+                {% endif %}
+              }
+              mushroom-state-info {
+                display: flex;
+              }
+  - type: custom:stack-in-card
+    mode: vertical
+    square: false
+    cards:
+      - graph: line
+        type: sensor
+        entity: sensor.processor_temperature
+        detail: 1
+        hours_to_show: 24
+      - graph: line
+        type: sensor
+        detail: 1
+        hours_to_show: 24
+        entity: sensor.processor_use
+      - graph: line
+        type: sensor
+        detail: 1
+        hours_to_show: 24
+        entity: sensor.memory_use_percent
+  - type: entities
+    entities:
+      - entity: sensor.fmd_pixel8pro_photo_count
+        name: Photo count
+      - device_tracker.fmd_pixel8pro
+    title: FMD pixel8pro
+  - type: entities
+    entities:
+      - entity: select.fmd_pixel8pro_bluetooth
+        name: Bluetooth
+      - entity: number.fmd_pixel8pro_high_frequency_interval
+        name: High frequency interval
+      - entity: switch.fmd_pixel8pro_high_frequency_mode
+        name: High frequency mode
+      - entity: select.fmd_pixel8pro_location_source
+        name: Location source
+      - entity: button.fmd_pixel8pro_location_update
+        name: Location update
+      - entity: switch.fmd_pixel8pro_location_allow_inaccurate_updates
+        name: "Location: allow inaccurate updates"
+      - entity: button.fmd_pixel8pro_lock_device
+        name: Lock device
+      - entity: text.fmd_pixel8pro_lock_message
+        name: "Lock: Message"
+      - entity: switch.fmd_pixel8pro_photo_auto_cleanup
+        name: "Photo: Auto-cleanup"
+      - entity: button.fmd_pixel8pro_photo_capture_front
+        name: "Photo: Capture front"
+      - entity: button.fmd_pixel8pro_photo_capture_rear
+        name: "Photo: Capture rear"
+      - entity: button.fmd_pixel8pro_photo_download
+        name: "Photo: Download"
+      - entity: number.fmd_pixel8pro_photo_max_to_retain
+        name: "Photo: Max to retain"
+      - entity: number.fmd_pixel8pro_update_interval
+        name: Update interval
+      - entity: select.fmd_pixel8pro_volume_do_not_disturb
+        name: "Volume: Do Not Disturb"
+      - entity: button.fmd_pixel8pro_volume_ring_device
+        name: "Volume: Ring device"
+      - entity: select.fmd_pixel8pro_volume_ringer_mode
+        name: "Volume: Ringer mode"
+      - entity: button.fmd_pixel8pro_wipe_execute
+        name: "Wipe: ⚠️ Execute ⚠️"
+      - entity: switch.fmd_pixel8pro_wipe_safety_switch
+        name: "Wipe: ⚠️ Safety switch ⚠️"
+      - entity: text.fmd_pixel8pro_wipe_pin
+        name: "Wipe: PIN"
+    title: FMD pixel8pro
+  - type: grid
+    square: false
+    columns: 1
+    cards:
+      - type: entities
+        entities:
+          - entity: sensor.bayou_gman_s_air_density
+            name: Air density
+          - entity: sensor.bayou_gman_s_dew_point
+            name: Dew point
+          - sensor.bayou_gman_s_feels_like
+          - entity: sensor.bayou_gman_s_heat_index
+            name: Heat index
+          - entity: sensor.bayou_gman_s_lightning_count
+            name: Lightning count
+          - entity: sensor.bayou_gman_s_lightning_count_last_1_hr
+            name: Lightning count last 1 hr
+          - entity: sensor.bayou_gman_s_lightning_count_last_3_hr
+            name: Lightning count last 3 hr
+          - entity: sensor.bayou_gman_s_lightning_last_distance
+            name: Lightning last distance
+          - entity: sensor.bayou_gman_s_lightning_last_strike
+            name: Lightning last strike
+          - entity: sensor.bayou_gman_s_nearcast_precipitation_duration_yesterday
+            name: Nearcast precipitation duration yesterday
+          - entity: sensor.bayou_gman_s_nearcast_precipitation_today
+            name: Nearcast precipitation today
+          - entity: sensor.bayou_gman_s_nearcast_precipitation_yesterday
+            name: Nearcast precipitation yesterday
+          - entity: sensor.bayou_gman_s_precipitation_duration_today
+            name: Precipitation duration today
+          - entity: sensor.bayou_gman_s_precipitation_duration_yesterday
+            name: Precipitation duration yesterday
+          - entity: sensor.bayou_gman_s_precipitation_today
+            name: Precipitation today
+          - entity: sensor.bayou_gman_s_precipitation_type_yesterday
+            name: Precipitation type yesterday
+          - entity: sensor.bayou_gman_s_precipitation_yesterday
+            name: Precipitation yesterday
+          - entity: sensor.bayou_gman_s_pressure_barometric
+            name: Pressure barometric
+          - entity: sensor.bayou_gman_s_pressure_sea_level
+            name: Pressure sea level
+          - entity: sensor.bayou_gman_s_rain_last_hour
+            name: Rain last hour
+          - entity: sensor.bayou_gman_s_temperature
+            name: Temperature
+          - entity: sensor.bayou_gman_s_wet_bulb_globe_temperature
+            name: Wet bulb globe temperature
+          - entity: sensor.bayou_gman_s_wet_bulb_temperature
+            name: Wet bulb temperature
+          - entity: sensor.bayou_gman_s_wind_chill
+            name: Wind chill
+          - entity: sensor.bayou_gman_s_wind_direction
+            name: Wind direction
+          - entity: sensor.bayou_gman_s_wind_gust
+            name: Wind gust
+          - entity: sensor.bayou_gman_s_wind_lull
+            name: Wind lull
+          - entity: sensor.bayou_gman_s_wind_speed
+            name: Wind speed
+          - entity: sensor.bayou_gman_s_wind_speed_avg
+            name: Wind speed (avg)
+        title: Local Weather
+      - type: weather-forecast
+        entity: weather.bayou_gman_s
+        show_forecast: false
+  - type: vertical-stack
+    cards:
+      - type: media-control
+        entity: media_player.den_ceiling_speakers_sendspin_player
+      - type: entities
+        title: Den Ceiling Speakers DSP
+        show_header_toggle: false
+        state_color: true
+        uix:
+          style: |
+            ha-card {
+              border-radius: 12px;
+            }
+        entities:
+          - entity: switch.den_ceiling_speakers_enable_dac
+            name: Amplifier DAC Power
+            icon: mdi:amplifier
+          - entity: select.den_ceiling_speakers_mixer_mode
+            name: Output Channel Mode
+            icon: mdi:speaker-multiple
+          - entity: number.den_ceiling_speakers_volume_left
+            name: Left Channel Trim (dB)
+            icon: mdi:volume-medium
+          - entity: number.den_ceiling_speakers_volume_right
+            name: Right Channel Trim (dB)
+            icon: mdi:volume-medium
+          - type: custom:fold-entity-row
+            head:
+              entity: select.den_ceiling_speakers_eq_mode
+              name: 15-Band Hardware EQ
+              icon: mdi:equalizer
+            padding: 12
+            entities:
+              - entity: number.den_ceiling_speakers_left_20hz
+                name: 20 Hz (Sub-Bass)
+              - entity: number.den_ceiling_speakers_left_31_5hz
+                name: 31.5 Hz
+              - entity: number.den_ceiling_speakers_left_50hz
+                name: 50 Hz (Bass)
+              - entity: number.den_ceiling_speakers_left_80hz
+                name: 80 Hz
+              - entity: number.den_ceiling_speakers_left_125hz
+                name: 125 Hz (Upper Bass)
+              - entity: number.den_ceiling_speakers_left_200hz
+                name: 200 Hz
+              - entity: number.den_ceiling_speakers_left_315hz
+                name: 315 Hz (Low Mid)
+              - entity: number.den_ceiling_speakers_left_500hz
+                name: 500 Hz (Mid)
+              - entity: number.den_ceiling_speakers_left_800hz
+                name: 800 Hz
+              - entity: number.den_ceiling_speakers_left_1250hz
+                name: 1.25 kHz (Upper Mid)
+              - entity: number.den_ceiling_speakers_left_2000hz
+                name: 2 kHz
+              - entity: number.den_ceiling_speakers_left_3150hz
+                name: 3.15 kHz (Presence)
+              - entity: number.den_ceiling_speakers_left_5000hz
+                name: 5 kHz
+              - entity: number.den_ceiling_speakers_left_8000hz
+                name: 8 kHz (Brilliance)
+              - entity: number.den_ceiling_speakers_left_16000hz
+                name: 16 kHz (Air)
+          - type: custom:fold-entity-row
+            head:
+              type: section
+              label: TTS Announcements & Device Controls
+            padding: 12
+            entities:
+              - entity: media_player.den_ceiling_speakers_player
+                name: Local Native Player (TTS/Ducking)
+              - entity: number.den_ceiling_speakers_announce_volume
+                name: TTS Announce Volume
+                icon: mdi:bullhorn-outline
+              - entity: light.den_ceiling_speakers_led
+                name: Status LED
+              - entity: update.den_ceiling_speakers_firmware
+                name: Firmware Update
+              - entity: button.den_ceiling_speakers_reboot
+                name: Reboot Device
+                icon: mdi:restart-alert
+  - features:
+      - type: custom:service-call
+        entries:
+          - type: toggle
+            entity_id: lock.side_door
+            value_attribute: state
+            styles: |-
+              :host {
+                --color: var(--feature-color);
+              }
+            tap_action:
+              action: toggle
+              target:
+                entity_id: lock.side_door
+              data: {}
+            checked_values:
+              - locked
+            checked_icon: mdi:lock
+            unchecked_icon: mdi:lock-open-outline
+            icon: mdi:door
+    type: tile
+    entity: lock.side_door
+    show_entity_picture: false
+    vertical: false
+    layout_options:
+      grid_columns: 4
+      grid_rows: 2
+    features_position: bottom
+    card_mod:
+      style:
+        ha-tile-info$: |
+          .secondary:after {
+            visibility: visible;
+            content: " ⸱ {{ states('sensor.side_door_lock_battery') }}%";
+          }
+background:
+  opacity: 36
+  alignment: center
+  size: cover
+  repeat: repeat
+  attachment: fixed

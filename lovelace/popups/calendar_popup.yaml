@@ -1,0 +1,355 @@
+# Popup: calendar_popup (source group: 08_media_calendar_misc.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: calendar_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 16px 12px 14px 12px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 18% 5%, rgba(0, 229, 255, 0.16), transparent 44%),
+            radial-gradient(circle at 84% 8%, rgba(244, 114, 182, 0.15), transparent 46%),
+            radial-gradient(circle at 50% 90%, rgba(192, 132, 252, 0.08), rgba(5, 9, 19, 0.98) 72%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.48) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.22), inset 0 0 28px rgba(0, 229, 255, 0.05) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. NEON SCHEDULE HEADER & NEXT-UP SPOTLIGHT ──
+      - type: custom:button-card
+        entity: calendar.alphaprops_dwilson_gmail_com
+        triggers_update:
+          - calendar.alphaprops_dwilson_gmail_com
+          - calendar.family
+          - calendar.birthdays
+          - calendar.dwilson_churchoftheking_com
+          - calendar.phases_of_the_moon
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - padding: 0 0 11px 0
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const now = new Date();
+              const dayNames = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+              const monNames = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+              const todayTxt = `${dayNames[now.getDay()]}, ${monNames[now.getMonth()]} ${now.getDate()}`;
+
+              const cals = [
+                { id: 'calendar.alphaprops_dwilson_gmail_com', name: 'DARREN',    col: '#00e5ff', ico: 'mdi:account-circle' },
+                { id: 'calendar.family',                       name: 'FAMILY',    col: '#39ff14', ico: 'mdi:home-heart' },
+                { id: 'calendar.birthdays',                    name: 'BIRTHDAY',  col: '#f472b6', ico: 'mdi:party-popper' },
+                { id: 'calendar.dwilson_churchoftheking_com',  name: 'CHURCH',    col: '#ffd60a', ico: 'mdi:church' },
+                { id: 'calendar.phases_of_the_moon',           name: 'LUNAR',     col: '#c084fc', ico: 'mdi:moon-waning-crescent' }
+              ];
+
+              let liveEv = null;
+              let nextEv = null;
+              const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+              for (const c of cals) {
+                const st = states[c.id];
+                if (!st) continue;
+                const a = st.attributes || {};
+                const msg = a.message;
+                if (!msg) continue;
+                const rawStart = a.start_time ? String(a.start_time).replace(' ', 'T') : null;
+                const dt = rawStart ? new Date(rawStart) : null;
+                const ts = dt && !isNaN(dt.getTime()) ? dt.getTime() : null;
+                const item = { ...c, msg, dt, ts, allDay: !!a.all_day, loc: a.location || '' };
+
+                if (st.state === 'on') {
+                  if (!liveEv || (ts && (!liveEv.ts || ts < liveEv.ts))) liveEv = item;
+                } else if (ts && ts >= startOfToday) {
+                  if (!nextEv || ts < nextEv.ts) nextEv = item;
+                }
+              }
+
+              const feat = liveEv || nextEv;
+              let statusPill = 'CLEAR TODAY', sCol = '#39ff14', sBg = 'rgba(57,255,20,0.14)', sBdr = 'rgba(57,255,20,0.52)';
+              let whenTxt = 'NO UPCOMING EVENTS';
+
+              if (liveEv) {
+                statusPill = 'LIVE NOW';
+                sCol = '#39ff14'; sBg = 'rgba(57,255,20,0.18)'; sBdr = 'rgba(57,255,20,0.65)';
+                whenTxt = liveEv.allDay ? 'TODAY · ALL DAY' : 'HAPPENING NOW';
+              } else if (nextEv && nextEv.dt) {
+                const diffMs = nextEv.ts - now.getTime();
+                const dayDiff = Math.round((new Date(nextEv.dt.getFullYear(), nextEv.dt.getMonth(), nextEv.dt.getDate()) - startOfToday) / 86400000);
+                const tStr = nextEv.allDay ? 'ALL DAY' : nextEv.dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                if (dayDiff <= 0) {
+                  const hrs = Math.max(1, Math.round(diffMs / 3600000));
+                  statusPill = diffMs < 3600000 ? `IN ${Math.max(1, Math.round(diffMs / 60000))}M` : `IN ${hrs}H`;
+                  sCol = '#ffd60a'; sBg = 'rgba(255,214,10,0.16)'; sBdr = 'rgba(255,214,10,0.58)';
+                  whenTxt = `TODAY · ${tStr}`;
+                } else if (dayDiff === 1) {
+                  statusPill = 'TOMORROW';
+                  sCol = '#ffd60a'; sBg = 'rgba(255,214,10,0.14)'; sBdr = 'rgba(255,214,10,0.52)';
+                  whenTxt = `TOMORROW · ${tStr}`;
+                } else {
+                  statusPill = `IN ${dayDiff}D`;
+                  sCol = '#c084fc'; sBg = 'rgba(192,132,252,0.14)'; sBdr = 'rgba(192,132,252,0.52)';
+                  whenTxt = `${monNames[nextEv.dt.getMonth()]} ${nextEv.dt.getDate()} · ${tStr}`;
+                }
+              }
+
+              const fCol = feat ? feat.col : '#00e5ff';
+              const fIco = feat ? feat.ico : 'mdi:calendar-check';
+              const fTag = liveEv ? 'NOW' : (feat ? feat.name : 'SCHEDULE');
+              const fTitle = feat ? feat.msg : 'All clear on upcoming calendars';
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:9px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; flex:0 0 21px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:calendar-month-outline" style="--mdc-icon-size:21px; color:#f472b6; filter:drop-shadow(0 0 7px rgba(244,114,182,0.85));"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:800; letter-spacing:1.4px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.65); white-space:nowrap;">SCHEDULE · NEON HUD</span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:5px; width:100%; box-sizing:border-box;">
+                    <span style="box-sizing:border-box; padding:5px 9px; border-radius:999px; background:rgba(0,229,255,0.14); border:1.5px solid rgba(0,229,255,0.52); font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.3px; color:#00e5ff; white-space:nowrap; flex-shrink:0;">• ${todayTxt}</span>
+                    <span style="box-sizing:border-box; padding:5px 9px; border-radius:999px; background:${sBg}; border:1.5px solid ${sBdr}; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.3px; color:${sCol}; white-space:nowrap; flex-shrink:0;">${statusPill}</span>
+                    <span style="box-sizing:border-box; padding:5px 9px; border-radius:999px; background:rgba(244,114,182,0.14); border:1.5px solid rgba(244,114,182,0.50); font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.3px; color:#f9a8d4; white-space:nowrap; flex-shrink:0;">5 CALENDARS</span>
+                  </div>
+                  <div style="box-sizing:border-box; width:100%; padding:10px 12px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(5,10,22,0.96)); border:1.5px solid ${fCol}80; box-shadow:inset 0 0 16px ${fCol}18, 0 0 10px ${fCol}16; display:flex; align-items:center; gap:10px; text-align:left;">
+                    <div style="width:34px; height:34px; border-radius:10px; background:${fCol}1c; border:1px solid ${fCol}88; box-shadow:0 0 10px ${fCol}33; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; flex:0 0 19px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${fIco}" style="--mdc-icon-size:19px; color:${fCol}; filter:drop-shadow(0 0 5px ${fCol});"></ha-icon>
+                      </span>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:2px; min-width:0; flex:1;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:800; letter-spacing:0.9px; color:${fCol};">NEXT UP · ${fTag}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#bae6fd; white-space:nowrap;">${whenTxt}</span>
+                      </div>
+                      <div style="font-size:13px; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${fTitle}</div>
+                    </div>
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. NEON CALENDAR CARD PRO (v7.0.0 INTERACTIVE AGENDA & MONTH) ──
+      - type: custom:calendar-card-pro
+        entities:
+          - entity: calendar.alphaprops_dwilson_gmail_com
+            name: Darren
+            accent_color: "#00e5ff"
+            label: mdi:account-circle
+            label_icon_color: "#00e5ff"
+          - entity: calendar.family
+            name: Family
+            accent_color: "#39ff14"
+            label: mdi:home-heart
+            label_icon_color: "#39ff14"
+          - entity: calendar.birthdays
+            name: Birthdays
+            accent_color: "#f472b6"
+            label: mdi:party-popper
+            label_icon_color: "#f472b6"
+            show_time: false
+            show_location: true
+          - entity: calendar.dwilson_churchoftheking_com
+            name: Church
+            accent_color: "#ffd60a"
+            label: mdi:church
+            label_icon_color: "#ffd60a"
+            show_time: true
+            show_location: true
+          - entity: calendar.phases_of_the_moon
+            name: Moon
+            accent_color: "#c084fc"
+            label: mdi:moon-waning-crescent
+            label_icon_color: "#c084fc"
+            show_time: false
+        view: list
+        days_to_show: 7
+        card_height: 60dvh
+        show_empty_days: true
+        filter_duplicates: true
+        show_past_events: true
+        today_indicator: pulse
+        today_indicator_size: 8px
+        today_indicator_color: "#39ff14"
+        show_countdown: true
+        show_progress_bar: true
+        show_now_indicator: true
+        now_color: "#39ff14"
+        progress_bar_color: "#39ff14"
+        background_color: transparent
+        accent_color: "#00e5ff"
+        vertical_line_width: 3px
+        event_background_opacity: 16
+        event_gap: 5px
+        event_spacing: 6px
+        day_spacing: 11px
+        day_separator_width: 1px
+        day_separator_color: "rgba(0, 229, 255, 0.22)"
+        weekday_font_size: 12px
+        weekday_color: "#7dd3fc"
+        day_font_size: 25px
+        day_color: "#f8fafc"
+        month_font_size: 11px
+        month_color: "#94a3b8"
+        today_weekday_color: "#39ff14"
+        today_day_color: "#00e5ff"
+        today_month_color: "#39ff14"
+        today_date_font_weight: bold
+        weekend_weekday_color: "#c084fc"
+        weekend_day_color: "#e9d5ff"
+        weekend_month_color: "#a855f7"
+        event_font_size: 14.5px
+        event_color: "#f8fafc"
+        time_font_size: 12.5px
+        time_color: "#7dd3fc"
+        location_font_size: 12px
+        location_color: "#94a3b8"
+        empty_day_color: "rgba(148, 163, 184, 0.48)"
+        weather_entity: weather.msn_weather
+        list:
+          weather:
+            position: both
+            date:
+              show_conditions: true
+              show_high_temp: true
+              show_low_temp: true
+              icon_size: 15px
+              font_size: 12px
+              color: "#7dd3fc"
+            event:
+              show_conditions: true
+              show_temp: true
+              icon_size: 15px
+              font_size: 12.5px
+              color: "#e0f2fe"
+        month:
+          weather:
+            position: event
+            event:
+              show_conditions: true
+              show_temp: true
+              icon_size: 14px
+              font_size: 11.5px
+              color: "#7dd3fc"
+        toolbar:
+          show: true
+          navigation: true
+          add_event: true
+          view_switcher: true
+          view_switcher_layouts:
+            - list
+            - month
+          search: true
+          legend: menu
+          refresh: false
+          reset: false
+          overlay: false
+        tap_action:
+          action: none
+        event_tap_action:
+          action: details
+        uix:
+          style: |
+            :host {
+              --primary-color: #00e5ff !important;
+              --accent-color: #00e5ff !important;
+              --divider-color: rgba(0, 229, 255, 0.24) !important;
+              --calendar-card-toolbar-fill: rgba(12, 24, 46, 0.90) !important;
+              --calendar-card-toolbar-selected: rgba(0, 229, 255, 0.24) !important;
+            }
+            ha-card {
+              border-radius: 18px !important;
+              background: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.09), rgba(5, 11, 24, 0.95) 55%) !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.42) !important;
+              box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.08), 0 0 14px rgba(0, 229, 255, 0.12) !important;
+              padding: 12px 10px 10px 10px !important;
+              overflow: hidden !important;
+            }
+            .content-container {
+              scrollbar-width: none !important;
+            }
+            .content-container::-webkit-scrollbar {
+              display: none !important;
+              width: 0 !important;
+            }
+            .toolbar-month {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-weight: 800 !important;
+              letter-spacing: 0.8px !important;
+              color: #e0f2fe !important;
+              text-shadow: 0 0 10px rgba(0, 229, 255, 0.45) !important;
+            }
+            .weekday, .day, .month {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+            }
+            .today .day {
+              text-shadow: 0 0 12px rgba(0, 229, 255, 0.75) !important;
+            }
+            .today .weekday {
+              text-shadow: 0 0 8px rgba(57, 255, 20, 0.60) !important;
+            }
+            .event {
+              border-radius: 11px !important;
+            }

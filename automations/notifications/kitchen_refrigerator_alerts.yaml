@@ -1,0 +1,423 @@
+- id: kitchen_refrigerator_alerts
+  alias: "[Notify] Kitchen Refrigerator Door, Temp & Power Monitor"
+  description: >-
+    Monitors Midea Kitchen Refrigerator doors (3m fridge / 2m freezer + 5m escalation
+    with auto-clear on close), defrost-safe high-temperature thresholds (>46F fridge
+    for 60m, >20F freezer for 90m with automatic All Clear), and protects
+    switch.kitchen_fridge_2 against accidental power-off with auto-restore.
+  mode: parallel
+  max: 10
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.kitchen_refrigerator_door
+      to: "on"
+      for:
+        minutes: 3
+      id: fridge_door_open
+    - trigger: state
+      entity_id: binary_sensor.kitchen_freezer_door
+      to: "on"
+      for:
+        minutes: 2
+      id: freezer_door_open
+    - trigger: state
+      entity_id: binary_sensor.kitchen_refrigerator_door
+      to: "on"
+      for:
+        minutes: 5
+      id: fridge_door_escalate
+    - trigger: state
+      entity_id: binary_sensor.kitchen_freezer_door
+      to: "on"
+      for:
+        minutes: 5
+      id: freezer_door_escalate
+    - trigger: state
+      entity_id: binary_sensor.kitchen_refrigerator_door
+      from: "on"
+      to: "off"
+      id: fridge_door_closed
+    - trigger: state
+      entity_id: binary_sensor.kitchen_freezer_door
+      from: "on"
+      to: "off"
+      id: freezer_door_closed
+    - trigger: numeric_state
+      entity_id: sensor.kitchen_refrigerator_temperature
+      above: 46
+      for:
+        minutes: 60
+      id: fridge_temp_high
+    - trigger: numeric_state
+      entity_id: sensor.kitchen_freezer_temperature
+      above: 20
+      for:
+        minutes: 90
+      id: freezer_temp_high
+    - trigger: state
+      entity_id: switch.kitchen_fridge_2
+      to: "off"
+      for:
+        minutes: 2
+      id: plug_off
+  conditions: []
+  actions:
+    - choose:
+        # ── 1. Door Left Open (Initial: 3m Fridge / 2m Freezer) ──
+        - conditions:
+            - condition: trigger
+              id:
+                - fridge_door_open
+                - freezer_door_open
+          sequence:
+            - variables:
+                is_freezer: "{{ trigger.id == 'freezer_door_open' }}"
+                door_label: "{{ 'Kitchen Freezer' if is_freezer else 'Kitchen Refrigerator' }}"
+                door_tag: "{{ 'kitchen_freezer_door' if is_freezer else 'kitchen_fridge_door' }}"
+                open_mins: "{{ '2' if is_freezer else '3' }}"
+            - if:
+                - condition: time
+                  after: "06:00:00"
+                  before: "23:00:00"
+                - condition: template
+                  value_template: >-
+                    {{ (is_state('input_boolean.people_home_boolean', 'on')
+                        or is_state('input_select.house_mode', 'guest'))
+                       and not is_state('input_select.house_mode', 'sleep') }}
+              then:
+                - action: music_assistant.play_announcement
+                  continue_on_error: true
+                  target:
+                    entity_id: media_player.kitchen_displays_music_assistant
+                  data:
+                    tts_entity_id: tts.home_assistant_cloud
+                    message: "Heads up. The {{ door_label }} door has been left open."
+                    announce_volume: 50
+                    use_pre_announce: false
+            - if:
+                - condition: state
+                  entity_id: input_boolean.silent_mode_darren
+                  state: "off"
+              then:
+                - action: notify.mobile_app_pixel_8_pro
+                  continue_on_error: true
+                  data:
+                    title: "🧊 {{ door_label }} Door Open"
+                    message: "Left open for {{ open_mins }} minutes."
+                    data:
+                      tag: "{{ door_tag }}"
+                      channel: alert
+                      importance: high
+                      sticky: true
+                      color: "#FF9F1C"
+                      notification_icon: mdi:fridge-alert-outline
+              else:
+                - action: notify.mobile_app_pixel_8_pro
+                  continue_on_error: true
+                  data:
+                    title: "🧊 {{ door_label }} Door Open"
+                    message: "Left open for {{ open_mins }} minutes."
+                    data:
+                      tag: "{{ door_tag }}"
+                      sticky: true
+                      color: "#FF9F1C"
+                      notification_icon: mdi:fridge-alert-outline
+            - action: notify.mobile_app_pixel_10a
+              continue_on_error: true
+              data:
+                title: "🧊 {{ door_label }} Door Open"
+                message: "Left open for {{ open_mins }} minutes."
+                data:
+                  tag: "{{ door_tag }}"
+                  channel: alert
+                  importance: high
+                  sticky: true
+                  color: "#FF9F1C"
+                  notification_icon: mdi:fridge-alert-outline
+
+        # ── 2. Door Left Open Escalation (5 Minutes) ──
+        - conditions:
+            - condition: trigger
+              id:
+                - fridge_door_escalate
+                - freezer_door_escalate
+          sequence:
+            - variables:
+                is_freezer: "{{ trigger.id == 'freezer_door_escalate' }}"
+                door_label: "{{ 'Kitchen Freezer' if is_freezer else 'Kitchen Refrigerator' }}"
+                door_tag: "{{ 'kitchen_freezer_door' if is_freezer else 'kitchen_fridge_door' }}"
+            - if:
+                - condition: time
+                  after: "06:00:00"
+                  before: "23:00:00"
+                - condition: template
+                  value_template: >-
+                    {{ (is_state('input_boolean.people_home_boolean', 'on')
+                        or is_state('input_select.house_mode', 'guest'))
+                       and not is_state('input_select.house_mode', 'sleep') }}
+              then:
+                - action: music_assistant.play_announcement
+                  continue_on_error: true
+                  target:
+                    entity_id: media_player.everywhere_music_assistant
+                  data:
+                    tts_entity_id: tts.home_assistant_cloud
+                    message: "Reminder. The {{ door_label }} door has been open for 5 minutes. Please close it."
+                    announce_volume: 70
+                    use_pre_announce: false
+            - action: notify.send_message
+              continue_on_error: true
+              target:
+                entity_id: notify.darren_wilson
+              data:
+                message: "<b>🧊 {{ door_label }} Door Still Open</b>\nLeft open for 5 minutes ({{ states('sensor.time_12_hour_am_pm') }})."
+            - if:
+                - condition: state
+                  entity_id: input_boolean.silent_mode_darren
+                  state: "off"
+              then:
+                - action: notify.mobile_app_pixel_8_pro
+                  continue_on_error: true
+                  data:
+                    title: "🚨 {{ door_label }} Door STILL Open"
+                    message: "Open for 5 minutes — please check immediately."
+                    data:
+                      tag: "{{ door_tag }}"
+                      channel: alert
+                      importance: high
+                      ttl: 0
+                      priority: high
+                      sticky: true
+                      color: "#D32F2F"
+                      notification_icon: mdi:fridge-alert
+            - action: notify.mobile_app_pixel_10a
+              continue_on_error: true
+              data:
+                title: "🚨 {{ door_label }} Door STILL Open"
+                message: "Open for 5 minutes — please check immediately."
+                data:
+                  tag: "{{ door_tag }}"
+                  channel: alert
+                  importance: high
+                  ttl: 0
+                  priority: high
+                  sticky: true
+                  color: "#D32F2F"
+                  notification_icon: mdi:fridge-alert
+
+        # ── 3. Door Closed — Auto-Clear Mobile Notifications ──
+        - conditions:
+            - condition: trigger
+              id:
+                - fridge_door_closed
+                - freezer_door_closed
+          sequence:
+            - variables:
+                door_tag: "{{ 'kitchen_freezer_door' if trigger.id == 'freezer_door_closed' else 'kitchen_fridge_door' }}"
+            - parallel:
+                - action: notify.mobile_app_pixel_8_pro
+                  continue_on_error: true
+                  data:
+                    message: clear_notification
+                    data:
+                      tag: "{{ door_tag }}"
+                - action: notify.mobile_app_pixel_10a
+                  continue_on_error: true
+                  data:
+                    message: clear_notification
+                    data:
+                      tag: "{{ door_tag }}"
+
+        # ── 4. High Temperature / Food Spoilage Protection (Defrost-Safe) ──
+        - conditions:
+            - condition: trigger
+              id:
+                - fridge_temp_high
+                - freezer_temp_high
+          sequence:
+            - variables:
+                is_freezer: "{{ trigger.id == 'freezer_temp_high' }}"
+                zone_label: "{{ 'Kitchen Freezer' if is_freezer else 'Kitchen Refrigerator' }}"
+                temp_entity: "{{ 'sensor.kitchen_freezer_temperature' if is_freezer else 'sensor.kitchen_refrigerator_temperature' }}"
+                temp_tag: "{{ 'kitchen_freezer_temp' if is_freezer else 'kitchen_fridge_temp' }}"
+                curr_temp: "{{ states(temp_entity) }}"
+                threshold_txt: "{{ '20°F for 90 min' if is_freezer else '46°F for 60 min' }}"
+                clear_below: "{{ 10 if is_freezer else 42 }}"
+            - parallel:
+                - action: notify.send_message
+                  continue_on_error: true
+                  target:
+                    entity_id: notify.darren_wilson
+                  data:
+                    message: "<b>🚨 {{ zone_label }} High Temp</b>\nCurrently <b>{{ curr_temp }}°F</b> (above {{ threshold_txt }}). Check door seal and cooling."
+                - action: persistent_notification.create
+                  continue_on_error: true
+                  data:
+                    notification_id: "{{ temp_tag }}"
+                    title: "🚨 {{ zone_label }} High Temperature"
+                    message: "Currently {{ curr_temp }}°F (above {{ threshold_txt }}). Check door seal and cooling."
+                - if:
+                    - condition: state
+                      entity_id: input_boolean.silent_mode_darren
+                      state: "off"
+                  then:
+                    - action: notify.mobile_app_pixel_8_pro
+                      continue_on_error: true
+                      data:
+                        title: "🚨 {{ zone_label }} Too Warm ({{ curr_temp }}°F)"
+                        message: "Stayed above {{ threshold_txt }}. Check cooling immediately."
+                        data:
+                          tag: "{{ temp_tag }}"
+                          channel: alert
+                          importance: high
+                          ttl: 0
+                          priority: high
+                          sticky: true
+                          color: "#D32F2F"
+                          notification_icon: mdi:thermometer-alert
+                  else:
+                    - action: notify.mobile_app_pixel_8_pro
+                      continue_on_error: true
+                      data:
+                        title: "🚨 {{ zone_label }} Too Warm ({{ curr_temp }}°F)"
+                        message: "Stayed above {{ threshold_txt }}. Check cooling immediately."
+                        data:
+                          tag: "{{ temp_tag }}"
+                          sticky: true
+                          color: "#D32F2F"
+                          notification_icon: mdi:thermometer-alert
+                - action: notify.mobile_app_pixel_10a
+                  continue_on_error: true
+                  data:
+                    title: "🚨 {{ zone_label }} Too Warm ({{ curr_temp }}°F)"
+                    message: "Stayed above {{ threshold_txt }}. Check cooling immediately."
+                    data:
+                      tag: "{{ temp_tag }}"
+                      channel: alert
+                      importance: high
+                      ttl: 0
+                      priority: high
+                      sticky: true
+                      color: "#D32F2F"
+                      notification_icon: mdi:thermometer-alert
+            # Wait for recovery to safe temperature, then send automatic All Clear
+            - if:
+                - condition: template
+                  value_template: "{{ is_freezer }}"
+              then:
+                - wait_for_trigger:
+                    - trigger: numeric_state
+                      entity_id: sensor.kitchen_freezer_temperature
+                      below: 10
+                      for:
+                        minutes: 15
+                  timeout:
+                    hours: 24
+                  continue_on_timeout: false
+              else:
+                - wait_for_trigger:
+                    - trigger: numeric_state
+                      entity_id: sensor.kitchen_refrigerator_temperature
+                      below: 42
+                      for:
+                        minutes: 15
+                  timeout:
+                    hours: 24
+                  continue_on_timeout: false
+            - parallel:
+                - action: notify.send_message
+                  continue_on_error: true
+                  target:
+                    entity_id: notify.darren_wilson
+                  data:
+                    message: "<b>✅ {{ zone_label }} Temp Normal</b>\nBack down to <b>{{ states(temp_entity) }}°F</b>."
+                - action: persistent_notification.dismiss
+                  continue_on_error: true
+                  data:
+                    notification_id: "{{ temp_tag }}"
+                - action: notify.mobile_app_pixel_8_pro
+                  continue_on_error: true
+                  data:
+                    title: "✅ {{ zone_label }} Temp Normal"
+                    message: "Recovered to {{ states(temp_entity) }}°F."
+                    data:
+                      tag: "{{ temp_tag }}"
+                      color: "#22C55E"
+                      notification_icon: mdi:fridge-outline
+                - action: notify.mobile_app_pixel_10a
+                  continue_on_error: true
+                  data:
+                    title: "✅ {{ zone_label }} Temp Normal"
+                    message: "Recovered to {{ states(temp_entity) }}°F."
+                    data:
+                      tag: "{{ temp_tag }}"
+                      color: "#22C55E"
+                      notification_icon: mdi:fridge-outline
+
+        # ── 5. Smart Plug Power-Off Protection (switch.kitchen_fridge_2) ──
+        - conditions:
+            - condition: trigger
+              id: plug_off
+          sequence:
+            - action: notify.send_message
+              continue_on_error: true
+              target:
+                entity_id: notify.darren_wilson
+              data:
+                message: "<b>⚠️ Kitchen Refrigerator Plug OFF</b>\n<code>switch.kitchen_fridge_2</code> has been OFF for 2 min ({{ states('sensor.time_12_hour_am_pm') }}). Auto-restoring power now."
+            - if:
+                - condition: state
+                  entity_id: input_boolean.silent_mode_darren
+                  state: "off"
+              then:
+                - action: notify.mobile_app_pixel_8_pro
+                  continue_on_error: true
+                  data:
+                    title: "⚠️ Kitchen Refrigerator Plug OFF"
+                    message: "Off for 2 minutes — auto-restoring power now."
+                    data:
+                      tag: kitchen_fridge_plug
+                      channel: alert
+                      importance: high
+                      color: "#FF9F1C"
+              else:
+                - action: notify.mobile_app_pixel_8_pro
+                  continue_on_error: true
+                  data:
+                    title: "⚠️ Kitchen Refrigerator Plug OFF"
+                    message: "Off for 2 minutes — auto-restoring power now."
+                    data:
+                      tag: kitchen_fridge_plug
+                      color: "#FF9F1C"
+            # Retry turn_on up to 3 times against transient Zigbee NWK_NO_ROUTE
+            - repeat:
+                count: 3
+                sequence:
+                  - if:
+                      - condition: template
+                        value_template: "{{ not is_state('switch.kitchen_fridge_2', 'on') }}"
+                    then:
+                      - action: switch.turn_on
+                        continue_on_error: true
+                        target:
+                          entity_id: switch.kitchen_fridge_2
+                      - delay:
+                          seconds: 10
+            - if:
+                - condition: state
+                  entity_id: switch.kitchen_fridge_2
+                  state: "on"
+              then:
+                - action: notify.send_message
+                  continue_on_error: true
+                  target:
+                    entity_id: notify.darren_wilson
+                  data:
+                    message: "<b>✅ Kitchen Refrigerator Power Restored</b>\n<code>switch.kitchen_fridge_2</code> is back ON."
+              else:
+                - action: notify.send_message
+                  continue_on_error: true
+                  target:
+                    entity_id: notify.darren_wilson
+                  data:
+                    message: "<b>🚨 CRITICAL: Kitchen Refrigerator Plug Failed to Restore</b>\n<code>switch.kitchen_fridge_2</code> is still OFF after 3 retries! Check immediately."

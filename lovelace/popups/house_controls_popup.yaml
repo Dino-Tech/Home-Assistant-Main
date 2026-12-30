@@ -1,0 +1,339 @@
+# Popup: house_controls_popup (source group: 04_lighting_controls.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: house_controls_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: custom:stack-in-card
+    uix:
+      style: |
+        ha-card {
+          border-radius: 12px;
+          box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+          background: rgba(15, 10, 10, 0.84);
+          --state-icon-color: var(--accent-color);
+          backdrop-filter: blur(9.6px) brightness(0.3) !important;
+          -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+          height: 78vh;
+          overflow-y: scroll !important;
+          padding: 8px;
+        }
+    mode: vertical
+    cards:
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 5px
+      - entities:
+          - calendar.alphaprops_dwilson_gmail_com
+          - calendar.family
+          - entity: calendar.birthdays
+            label: mdi:party-popper
+            show_time: false
+            show_location: true
+          - entity: calendar.dwilson_churchoftheking_com
+            label: mdi:church
+            show_time: true
+            show_location: true
+          - entity: calendar.phases_of_the_moon
+            label: mdi:moon-waning-crescent
+            show_time: false
+        days_to_show: 8
+        show_empty_days: true
+        filter_duplicates: true
+        show_past_events: true
+        today_indicator: pulse
+        today_indicator_size: 7px
+        compact_days_to_show: 1
+        compact_events_to_show: 5
+        compact_events_complete_days: true
+        show_countdown: true
+        weather:
+          position: both # date
+          date:
+            show_conditions: true
+            show_high_temp: true
+            show_low_temp: true
+            icon_size: 14px
+            font_size: 12px
+            color: var(--accent-color)
+          event:
+            show_conditions: true
+            show_temp: true
+            icon_size: 15px
+            font_size: 13px
+            color: var(--primary-text-color)
+          entity: weather.msn_weather
+        type: custom:calendar-card-pro
+        tap_action:
+          action: expand
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px;
+              box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.5), -4px -4px 8px rgba(255, 255, 255,0.1), inset -4px -4px 8px rgba(0, 0, 0, 0.2), inset 4px 4px 8px rgba(255, 255, 255, 0.2) !important;
+              background: rgba(38,41,44,0.93) !important;
+              backdrop-filter: blur(9.6px) brightness(0.3) !important;
+              -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+              overflow: hidden !important;
+            }
+            ha-card::after {
+              content: '' !important;
+              position: absolute !important;
+              width: 100px !important;
+              height: 100% !important;
+              background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.15) 50%,
+                rgba(255, 255, 255, 0) 100%
+              ) !important;
+              transform: skewX(-15deg) translateX(50px) !important;
+              top: 0 !important;
+              left: -20px !important;
+              z-index: 1 !important;
+            }
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px # calc(32vh - 85px)
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            color_type: blank-card
+            styles:
+              card:
+                - width: 20px
+          - type: custom:button-card
+            entity: sensor.notification_alerts
+            name: NOTIFICATIONS
+            show_name: true
+            show_icon: false
+            show_state: false
+            styles:
+              card:
+                - background-color: >
+                    [[[ if (entity.state !== "ALL CLEAR") { return "#c80404"; } else { return
+                    "rgba(38,41,44,0.93)"; } ]]]
+                - border-radius: 16px !important
+                - box-shadow: >
+                    12px 12px 24px rgba(0, 0, 0, 0.5), -4px -4px 8px rgba(255, 255, 255,
+                    0.1), inset -4px -4px 8px rgba(0, 0, 0, 0.2), inset 4px 4px 8px
+                    rgba(255, 255, 255, 0.2) !important
+                - overflow: hidden !important
+                - padding: 6px 10px 10px 10px !important
+                - color: >
+                    [[[ if (entity.state === "") { return "rgb(255, 255, 240)"; } else {  
+                    return "rgb(255, 255, 240)"; } ]]]
+                - white-space: normal
+                - position: relative !important
+                - font-size: 20px
+              name:
+                - font-weight: bold
+                - text-align: center
+                - font-size: 23px
+                - margin-top: 0
+              label:
+                - white-space: normal
+                - display: block
+                - max-width: 100%
+                - padding-top: 5px
+                - text-align: center
+              icon:
+                - color: >
+                    [[[ if (entity.state === "") { return "rgb(38, 141, 53)"; } else {
+                    return "rgb(255, 255, 240)"; } ]]]
+                - width: 70px
+                - height: 70px
+                - margin: 5px 0
+            icon: >
+              [[[ if (entity.state !== "ALL CLEAR") { return "mdi:alert-circle"; } else { return
+              "fa6-solid:clipboard-check"; } ]]]
+            show_label: true
+            label: >
+              [[[ if (entity.state !== "") { return entity.state; } else { return "All
+              CLEAR"; } ]]]
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.close_popup
+            hold_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.close_popup
+            uix:
+              style: |
+                ha-card::after {
+                  content: '' !important;
+                  position: absolute !important;
+                  width: 100px !important;
+                  height: 100% !important;
+                  background: linear-gradient(
+                    to right,
+                    rgba(255, 255, 255, 0) 0%,
+                    rgba(255, 255, 255, 0.15) 50%,
+                    rgba(255, 255, 255, 0) 100%
+                  ) !important;
+                  transform: skewX(-15deg) translateX(50px) !important;
+                  top: 0 !important;
+                  left: -20px !important;
+                  z-index: 1 !important;
+                }
+          - type: custom:button-card
+            color_type: blank-card
+            styles:
+              card:
+                - width: 20px
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      - type: custom:nws-alert-card
+        nws_zone: LAZ080
+        email: homeassistant@example.com
+        title: NWS Weather Alert
+        update_interval: 300
+        show_severity_markers: true
+        visibility:
+          - condition: state
+            entity: binary_sensor.nws_alerts_are_active
+            state: "on"
+        uix:
+          style: |
+            ha-card {
+              background: rgba(38,41,44,0.93);
+            }
+            ha-card::after {
+              content: '' !important;
+              position: absolute !important;
+              width: 100px !important;
+              height: 100% !important;
+              background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.15) 50%,
+                rgba(255, 255, 255, 0) 100%
+              ) !important;
+              transform: skewX(-15deg) translateX(50px) !important;
+              top: 0 !important;
+              left: -20px !important;
+              z-index: 1 !important;
+            }
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: sensor.unavailable_monitored_entities
+            above: 0
+        card:
+          type: horizontal-stack
+          cards:
+            - type: custom:button-card
+              color_type: blank-card
+              styles:
+                card:
+                  - width: 20px
+            - type: custom:button-card
+              entity: sensor.unavailable_monitored_entities
+              name: UNAVAILABLE ENTITIES
+              show_name: true
+              show_icon: true
+              show_state: false
+              styles:
+                card:
+                  - background-color: >
+                      [[[ if (entity.state !== "0") { return "#c80404"; } else { return
+                      "rgba(38,41,44,0.93)"; } ]]]
+                  - border-radius: 16px !important
+                  - box-shadow: >
+                      12px 12px 24px rgba(0, 0, 0, 0.5), -4px -4px 8px rgba(255, 255, 255,
+                      0.1), inset -4px -4px 8px rgba(0, 0, 0, 0.2), inset 4px 4px 8px
+                      rgba(255, 255, 255, 0.2) !important
+                  - overflow: hidden !important
+                  - padding: 6px 10px 10px 10px !important
+                  - color: >
+                      [[[ if (entity.state === "0") { return "rgb(255, 255, 240)"; } else {
+                      return "rgb(255, 255, 240)"; } ]]]
+                  - white-space: normal
+                  - position: relative !important
+                  - font-size: 20px
+                name:
+                  - font-weight: bold
+                  - text-align: center
+                  - font-size: 23px
+                  - margin-top: 0
+                label:
+                  - white-space: normal
+                  - display: block
+                  - max-width: 100%
+                  - padding-top: 5px
+                  - text-align: center
+                icon:
+                  - color: >
+                      [[[ if (entity.state === "0") { return "rgb(255, 255, 240)"; } else {
+                      return "rgb(255, 255, 240)"; } ]]]
+                  - width: 70px
+                  - height: 70px
+                  - margin: 5px 0
+              icon: >
+                [[[ if (entity.state !== "0") { return "mdi:alert-circle"; } else { return
+                "fa6-solid:clipboard-check"; } ]]]
+              show_label: true
+              label: >
+                [[[ if (entity.state !== "0") { return entity.state; } else { return "All
+                Clear"; } ]]]
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.close_popup
+              hold_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.close_popup
+              uix:
+                style: |
+                  ha-card::after {
+                    content: '' !important;
+                    position: absolute !important;
+                    width: 100px !important;
+                    height: 100% !important;
+                    background: linear-gradient(
+                      to right,
+                      rgba(255, 255, 255, 0) 0%,
+                      rgba(255, 255, 255, 0.15) 50%,
+                      rgba(255, 255, 255, 0) 100%
+                    ) !important;
+                    transform: skewX(-15deg) translateX(50px) !important;
+                    top: 0 !important;
+                    left: -20px !important;
+                    z-index: 1 !important;
+                  }
+            - type: custom:button-card
+              color_type: blank-card
+              styles:
+                card:
+                  - width: 20px

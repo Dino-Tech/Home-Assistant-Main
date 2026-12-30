@@ -1,0 +1,202 @@
+- id: "bed_occupancy_nap_and_sleep_failsafe"
+  alias: "Bed Occupancy - Auto-Nap & Late-Night Good Night Failsafe"
+  description: >-
+    After 10 continuous minutes in bed (while not in overnight Sleep mode),
+    snapshots office lights/monitor/air cleaner/naptime, turns off office lights
+    and monitor, turns on air cleaner, enables Naptime, and sets Darren's Pixel
+    8 Pro to DND + Silent via FMD. Reverts everything 2 seconds after leaving
+    bed (unless escalated to overnight Sleep/Good Night). Also runs Good Night
+    after 30 continuous minutes in bed late at night (23:30-05:00) if Good Night
+    was not run and common areas are quiet.
+  triggers:
+    - trigger: state
+      id: nap_start
+      entity_id: binary_sensor.bed_occupancy_sensor
+      from: "off"
+      to: "on"
+      for:
+        minutes: 10
+    - trigger: state
+      id: nap_end
+      entity_id: binary_sensor.bed_occupancy_sensor
+      from: "on"
+      to: "off"
+      for:
+        seconds: 2
+    - trigger: state
+      id: sleep_mode_override
+      entity_id:
+        - input_boolean.house_mode_sleep
+        - input_boolean.good_night_executed
+      to: "on"
+    - trigger: state
+      id: late_night_goodnight
+      entity_id: binary_sensor.bed_occupancy_sensor
+      from: "off"
+      to: "on"
+      for:
+        minutes: 30
+    - trigger: time
+      id: late_night_recheck
+      at:
+        - "23:45:00"
+        - "00:15:00"
+  conditions: []
+  actions:
+    - choose:
+        # ── 1. AUTO-NAP START (10m in bed, not in Sleep mode) ──
+        - conditions:
+            - condition: trigger
+              id: nap_start
+            - condition: state
+              entity_id: person.darren
+              state: "home"
+            - condition: state
+              entity_id: input_boolean.house_mode_sleep
+              state: "off"
+            - condition: state
+              entity_id: input_boolean.good_night_executed
+              state: "off"
+            - condition: state
+              entity_id: input_boolean.darren_s_alarm_triggered_today
+              state: "off"
+            - condition: state
+              entity_id: input_boolean.bed_auto_nap_active
+              state: "off"
+          sequence:
+            - action: scene.create
+              continue_on_error: true
+              data:
+                scene_id: office_auto_nap_snapshot
+                snapshot_entities:
+                  - light.office_ceiling_dimmer
+                  - light.corner_light
+                  - light.bed_light
+                  - light.desk_light
+                  - switch.ha2_office_monitor
+                  - switch.air_cleaner
+                  - input_boolean.naptime
+            - action: input_boolean.turn_on
+              target:
+                entity_id:
+                  - input_boolean.bed_auto_nap_active
+                  - input_boolean.naptime
+            - action: light.turn_off
+              continue_on_error: true
+              target:
+                entity_id:
+                  - light.office_lights
+                  - light.office_floor_lights_zb_group
+            - action: switch.turn_off
+              continue_on_error: true
+              target:
+                entity_id: switch.ha2_office_monitor
+            - action: switch.turn_on
+              continue_on_error: true
+              target:
+                entity_id: switch.air_cleaner
+            - action: select.select_option
+              continue_on_error: true
+              target:
+                entity_id: select.fmd_pixel8pro_volume_do_not_disturb
+              data:
+                option: "Enable Do Not Disturb"
+            - delay:
+                seconds: 1
+            - action: select.select_option
+              continue_on_error: true
+              target:
+                entity_id: select.fmd_pixel8pro_volume_ringer_mode
+              data:
+                option: "Silent"
+
+        # ── 2. AUTO-NAP END / REVERT (2s buffer after leaving bed) ──
+        - conditions:
+            - condition: trigger
+              id: nap_end
+            - condition: state
+              entity_id: input_boolean.bed_auto_nap_active
+              state: "on"
+            - condition: state
+              entity_id: input_boolean.house_mode_sleep
+              state: "off"
+            - condition: state
+              entity_id: input_boolean.good_night_executed
+              state: "off"
+          sequence:
+            - action: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.bed_auto_nap_active
+            - action: scene.turn_on
+              continue_on_error: true
+              target:
+                entity_id: scene.office_auto_nap_snapshot
+            - action: select.select_option
+              continue_on_error: true
+              target:
+                entity_id: select.fmd_pixel8pro_volume_do_not_disturb
+              data:
+                option: "Disable Do Not Disturb"
+            - delay:
+                seconds: 1
+            - action: select.select_option
+              continue_on_error: true
+              target:
+                entity_id: select.fmd_pixel8pro_volume_ringer_mode
+              data:
+                option: "Normal (Sound + Vibrate)"
+
+        # ── 3. CLEAR AUTO-NAP FLAG IF ESCALATED TO SLEEP / GOOD NIGHT ──
+        - conditions:
+            - condition: trigger
+              id: sleep_mode_override
+            - condition: state
+              entity_id: input_boolean.bed_auto_nap_active
+              state: "on"
+          sequence:
+            - action: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.bed_auto_nap_active
+
+        # ── 4. LATE-NIGHT GOOD NIGHT FAILSAFE (30m in bed, 23:30-05:00) ──
+        - conditions:
+            - condition: trigger
+              id:
+                - late_night_goodnight
+                - late_night_recheck
+            - condition: state
+              entity_id: person.darren
+              state: "home"
+            - condition: time
+              after: "23:30:00"
+              before: "05:00:00"
+            - condition: state
+              entity_id: binary_sensor.bed_occupancy_sensor
+              state: "on"
+              for:
+                minutes: 29
+            - condition: state
+              entity_id: input_boolean.good_night_executed
+              state: "off"
+            - condition: state
+              entity_id: input_boolean.house_mode_sleep
+              state: "off"
+            - condition: state
+              entity_id: binary_sensor.den_main_motion
+              state: "off"
+            - condition: state
+              entity_id: binary_sensor.kitchen_motion_sensors
+              state: "off"
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: media_player.den_tv
+                  state: "playing"
+          sequence:
+            - action: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.bed_auto_nap_active
+            - action: script.good_night
+              continue_on_error: true
+  mode: queued
+  max: 5

@@ -1,4 +1,4 @@
-﻿- id: auto_ensuite_vent_manager_combined
+- id: auto_ensuite_vent_manager_combined
   alias: '[Auto] Ensuite Vent Manager (Combined)'
   description: Manages fan based on humidity or a 15-minute timer, max runtime 20
     mins.
@@ -44,6 +44,9 @@
       - condition: state
         entity_id: light.jacuzzi_downlight
         state: 'off'
+      - condition: state
+        entity_id: input_boolean.termite_swarm
+        state: 'off'
       sequence:
       - action: fan.turn_off
         continue_on_error: true
@@ -55,6 +58,9 @@
       - condition: numeric_state
         entity_id: sensor.ensuite_humidity_2
         below: 59
+      - condition: state
+        entity_id: input_boolean.termite_swarm
+        state: 'off'
       sequence:
       - action: fan.turn_off
         continue_on_error: true
@@ -63,6 +69,9 @@
     - conditions:
       - condition: trigger
         id: max_time_reached
+      - condition: state
+        entity_id: input_boolean.termite_swarm
+        state: 'off'
       sequence:
       - action: fan.turn_off
         continue_on_error: true

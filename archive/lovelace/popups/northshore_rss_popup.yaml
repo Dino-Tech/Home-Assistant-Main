@@ -1,0 +1,66 @@
+# Popup: northshore_rss_popup (source group: 08_media_calendar_misc.yaml)
+# ARCHIVED (unreferenced popup — preserved for reference; not loaded by HA)
+
+- popup_card_id: northshore_rss_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:neon-rss-hud-card
+    title: "NEWS & FEEDS · NEON HUD"
+    default_tab: northshore
+    new_hours: 48
+    max_all_items: 20
+    feeds:
+      - id: hackaday
+        label: HACKADAY
+        short: HACKADAY
+        entity: sensor.hackaday_home_automation
+        icon: mdi:chip
+        accent: "#00e5ff"
+        max_items: 10
+      - id: northshore
+        label: NORTHSHORE
+        short: LOCAL
+        entity: sensor.st_tammany_news
+        icon: mdi:newspaper-variant-outline
+        accent: "#39ff14"
+        max_items: 10
+        split_publisher: true

@@ -1,0 +1,33 @@
+---
+# /config/includes/utility_meter.yaml
+# ###################################################
+# Utility Meters (dictionary format - key is the identifier)
+# ###################################################
+
+# ---------------------------------------------------
+# Kitchen Mini Split - kWh per period
+# Source: sensor.mini_split_energy (integration sensor in sensor.yaml)
+# Each meter exposes a 'last_period' attribute (previous period total),
+# used by the cost template sensors in template.yaml.
+# ---------------------------------------------------
+mini_split_energy_daily:
+  unique_id: mini_split_energy_daily
+  name: Mini Split Energy Daily
+  source: sensor.mini_split_energy
+  cycle: daily
+
+mini_split_energy_weekly:
+  unique_id: mini_split_energy_weekly
+  name: Mini Split Energy Weekly
+  source: sensor.mini_split_energy
+  cycle: weekly
+
+# Aligned to the utility meter read date (~6th of each month) so totals
+# line up with the electric bill. Adjust 'days' if the read date shifts.
+mini_split_energy_billing_cycle:
+  unique_id: mini_split_energy_billing_cycle
+  name: Mini Split Energy Billing Cycle
+  source: sensor.mini_split_energy
+  cycle: monthly
+  offset:
+    days: 5

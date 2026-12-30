@@ -1,0 +1,588 @@
+# Popup: weather_chart_popup (source group: 07_weather_radar.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: weather_chart_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 16px 12px 14px 12px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 16% 5%, rgba(0, 229, 255, 0.22), transparent 48%),
+            radial-gradient(circle at 86% 90%, rgba(168, 85, 247, 0.16), rgba(5, 9, 20, 0.98) 65%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.56) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.26), inset 0 0 32px rgba(56, 189, 248, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. WEATHER CHART HEADER + 3 LIVE METEO PILLS ──
+      - type: custom:button-card
+        entity: weather.msn_weather
+        triggers_update:
+          - weather.msn_weather
+          - sensor.msn_weather_temperature
+          - sensor.msn_weather_pressure
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 0 13px 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const w = entity?.attributes || {};
+              const rawCond = (w.condition_text || entity?.state || 'CLEAR').toUpperCase();
+              let shortCond = rawCond
+                .replace(/MOSTLY /g, 'M. ')
+                .replace(/PARTLY /g, 'P. ')
+                .replace(/SCATTERED /g, 'SCT ')
+                .replace(/ISOLATED /g, 'ISO ')
+                .replace(/THUNDERSTORMS?/g, 'STORMS')
+                .replace(/SHOWERS?/g, 'SHWRS')
+                .replace(/OVERCAST/g, 'OVRCST')
+                .replace(/LIGHT /g, 'LT ')
+                .replace(/HEAVY /g, 'HVY ');
+              if (shortCond.length > 9) shortCond = shortCond.slice(0, 8).trim() + '…';
+              const fl = Number.isFinite(parseFloat(w.apparent_temperature)) ? Math.round(parseFloat(w.apparent_temperature)) : null;
+              const condTxt = fl !== null ? `${shortCond} · ${fl}°` : shortCond;
+
+              const pRaw = parseFloat(states['sensor.msn_weather_pressure']?.state);
+              const pTrend = (states['sensor.msn_weather_pressure']?.attributes?.trend || '').toLowerCase();
+              const arrow = pTrend.includes('increas') ? '↗' : (pTrend.includes('decreas') ? '↘' : '→');
+              const pTxt = Number.isFinite(pRaw) ? `${pRaw.toFixed(2)} inHg ${arrow}` : '-- inHg';
+
+              const aqi = Number.isFinite(parseFloat(w.aqi)) ? Math.round(parseFloat(w.aqi)) : null;
+              const aqiCol = aqi === null ? '#94a3b8' : (aqi <= 50 ? '#39ff14' : (aqi <= 100 ? '#ffd60a' : '#ff3b5c'));
+              const aqiTxt = aqi !== null ? `AQI ${aqi}` : 'FORECA';
+
+              const pill = (col, txt) => `
+                <div style="box-sizing:border-box; display:inline-flex; align-items:center; gap:4.5px; padding:5px 7.5px; border-radius:999px; background:${col}1a; border:1.5px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.2px; font-weight:700; letter-spacing:0.2px; color:${col}; white-space:nowrap; flex-shrink:0; box-shadow:0 0 9px ${col}20;">
+                  <span style="width:5px; height:5px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 5px;"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:7px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; flex:0 0 21px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:weather-lightning-rainy" style="--mdc-icon-size:21px; color:#00e5ff; filter:drop-shadow(0 0 8px #00e5ff);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; letter-spacing:1.1px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.68); white-space:nowrap;">
+                      WEATHER CHART &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:5px; flex-wrap:nowrap; width:100%; box-sizing:border-box;">
+                    ${pill('#00e5ff', condTxt)}
+                    ${pill('#c084fc', pTxt)}
+                    ${pill(aqiCol, aqiTxt)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. INTERACTIVE NEON-FRAMED WEATHER FORECAST CHART ──
+      - type: custom:weather-forecast-card
+        show_current: true
+        show_forecast: true
+        default_forecast: daily
+        tap_action:
+          action: more-info
+        entity: weather.msn_weather
+        temperature_entity: sensor.msn_weather_temperature
+        show_condition_effects: true
+        icons_path: /local/weather_icons/animated/
+        forecast:
+          mode: chart
+          show_sun_times: true
+          default_chart_attribute: temperature_and_precipitation
+          extra_attribute: precipitation_probability
+          scroll_to_selected: false
+          use_color_thresholds: true
+          show_attribute_selector: true
+          temperature_precision: 0
+        forecast_action:
+          tap_action:
+            action: toggle-forecast
+          hold_action:
+            action: select-forecast-attribute
+        current:
+          secondary_info_attribute: humidity
+        uix:
+          style: |
+            ha-card {
+              border-radius: 18px !important;
+              background: linear-gradient(160deg, rgba(8, 22, 42, 0.90), rgba(5, 9, 22, 0.96)) !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.44) !important;
+              box-shadow: 0 0 18px rgba(0, 229, 255, 0.16), inset 0 0 24px rgba(168, 85, 247, 0.08) !important;
+              --primary-color: #00e5ff !important;
+              --accent-color: #00e5ff !important;
+              --primary-text-color: #f0f9ff !important;
+              --secondary-text-color: #94a3b8 !important;
+              padding: 12px 10px 10px 10px !important;
+            }
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 12px
+
+      # ── 3. LIVE ATMOSPHERIC TELEMETRY MATRIX (4 × 2 = 8 TILES) ──
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: sensor.msn_weather_dew_point
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const dp = parseFloat(entity?.state);
+                  const val = Number.isFinite(dp) ? `${Math.round(dp)}°F` : '--';
+                  const col = !Number.isFinite(dp) ? '#94a3b8' : (dp < 55 ? '#00e5ff' : (dp < 65 ? '#39ff14' : (dp < 72 ? '#ff9f1c' : '#ff3b5c')));
+                  const tag = !Number.isFinite(dp) ? 'DEW PT' : (dp < 55 ? 'CRISP' : (dp < 65 ? 'COMFY' : (dp < 72 ? 'HUMID' : 'MUGGY')));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:water-thermometer" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${val}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col};">DEW · ${tag}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_wind_speed
+            triggers_update:
+              - sensor.msn_weather_wind_speed
+              - weather.msn_weather
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const w = states['weather.msn_weather']?.attributes || {};
+                  const spd = Math.round(parseFloat(entity?.state) || parseFloat(w.wind_speed) || 0);
+                  const gst = Math.round(parseFloat(w.wind_gust_speed) || 0);
+                  const brg = parseFloat(w.wind_bearing);
+                  const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+                  const dir = Number.isFinite(brg) ? dirs[Math.round(brg / 45) % 8] : '';
+                  const col = spd >= 20 ? '#ff3b5c' : (spd >= 12 ? '#ff9f1c' : '#38bdf8');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:weather-windy" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff; white-space:nowrap;">${spd} mph</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${dir ? dir + ' · ' : ''}G${gst}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_uv_index
+            triggers_update:
+              - sensor.msn_weather_uv_index
+              - weather.msn_weather
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const uv = Math.round(parseFloat(entity?.state) || 0);
+                  const vis = parseFloat(states['weather.msn_weather']?.attributes?.visibility);
+                  const visTxt = Number.isFinite(vis) ? `${vis.toFixed(1)} mi` : 'UV IDX';
+                  const col = uv >= 8 ? '#ff3b5c' : (uv >= 6 ? '#ff9f1c' : (uv >= 3 ? '#ffd60a' : '#39ff14'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:white-balance-sunny" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">UV ${uv}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">VIS ${visTxt}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_humidity
+            triggers_update:
+              - sensor.msn_weather_humidity
+              - weather.msn_weather
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const hum = Math.round(parseFloat(entity?.state) || 0);
+                  const cld = Math.round(parseFloat(states['weather.msn_weather']?.attributes?.cloud_coverage) || 0);
+                  const col = '#c084fc';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:cloud-percent-outline" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${hum}%</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">CLD ${cld}%</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_apparent_temperature
+            triggers_update:
+              - sensor.msn_weather_apparent_temperature
+              - sensor.msn_weather_temperature
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const fl = parseFloat(entity?.state);
+                  const act = parseFloat(states['sensor.msn_weather_temperature']?.state);
+                  const val = Number.isFinite(fl) ? `${Math.round(fl)}°F` : '--';
+                  const diff = Number.isFinite(fl) && Number.isFinite(act) ? Math.round(fl - act) : 0;
+                  const col = !Number.isFinite(fl) ? '#94a3b8' : (fl <= 45 ? '#38bdf8' : (fl >= 88 ? '#ff3b5c' : (fl >= 78 ? '#ff9f1c' : '#39ff14')));
+                  const tag = diff <= -2 ? 'CHILL' : (diff >= 2 ? 'HEAT IDX' : 'FEELS');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:thermometer-lines" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${val}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${tag}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.home_precipitation_last_24_hours
+            triggers_update:
+              - sensor.home_precipitation_last_24_hours
+              - sensor.msn_weather_climate_avg_precipitation
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const rain = parseFloat(entity?.state);
+                  const val = Number.isFinite(rain) ? `${rain.toFixed(2)}"` : '0.00"';
+                  const col = (Number.isFinite(rain) && rain > 0) ? '#00e5ff' : '#38bdf8';
+                  const avg = parseFloat(states['sensor.msn_weather_climate_avg_precipitation']?.state);
+                  const sub = Number.isFinite(avg) ? `AVG ${avg.toFixed(2)}"` : '24H RAIN';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:weather-rainy" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${val}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.msn_weather_pressure
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const p = parseFloat(entity?.state);
+                  const val = Number.isFinite(p) ? p.toFixed(2) : '--';
+                  const tr = (entity?.attributes?.trend || '').toLowerCase();
+                  const sub = tr.includes('increas') ? 'RISING ↗' : (tr.includes('decreas') ? 'FALLING ↘' : 'STEADY →');
+                  const col = tr.includes('decreas') ? '#ff9f1c' : '#a78bfa';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:gauge" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:14px; font-weight:900; color:#f0f9ff;">${val}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sun.sun
+            triggers_update:
+              - sun.sun
+              - sensor.msn_weather_daylight
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"t"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                t:
+                  - width: 100%
+            custom_fields:
+              t: |
+                [[[
+                  const up = entity?.state === 'above_horizon';
+                  const iso = up ? entity?.attributes?.next_setting : entity?.attributes?.next_rising;
+                  const dt = iso ? new Date(iso) : null;
+                  const tStr = dt && !isNaN(dt.getTime())
+                    ? dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(' AM', 'a').replace(' PM', 'p')
+                    : '--';
+                  const dayM = Math.round(parseFloat(states['sensor.msn_weather_daylight']?.state) || 0);
+                  const dayTxt = dayM > 0 ? `${Math.floor(dayM / 60)}h ${dayM % 60}m` : (up ? 'SUNSET' : 'SUNRISE');
+                  const col = '#ffd60a';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:12px 5px; border-radius:15px; background:rgba(8,16,32,0.92); border:1.5px solid ${col}55; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${up ? 'mdi:weather-sunset-down' : 'mdi:weather-sunset-up'}" style="--mdc-icon-size:22px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:13.5px; font-weight:900; color:#f0f9ff; white-space:nowrap;">${tStr}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${col}; white-space:nowrap;">${dayTxt}</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 4. LIVE FORECAST BRIEFING & CHART SHORTCUTS ──
+      - type: custom:button-card
+        entity: sensor.msn_weather_temperature
+        triggers_update:
+          - sensor.msn_weather_temperature
+          - sensor.msn_weather_pressure
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"b"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            b:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          b: |
+            [[[
+              const tAttr = entity?.attributes || {};
+              const pAttr = states['sensor.msn_weather_pressure']?.attributes || {};
+              const head = (tAttr.headline || 'OUTLOOK').toUpperCase();
+              const pHead = (pAttr.headline || '').toUpperCase();
+              const details = tAttr.details || tAttr.summary || 'Tap chart to toggle Daily / Hourly forecast.';
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:14px 15px; border-radius:16px; background:linear-gradient(145deg, rgba(10,22,40,0.90), rgba(7,11,24,0.96)); border:1.5px solid rgba(0,229,255,0.34); display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:7px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; flex:0 0 19px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:chart-timeline-variant-shimmer" style="--mdc-icon-size:19px; color:#00e5ff;"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:0.8px; color:#7dd3fc;">OUTLOOK · ${head}</span>
+                    </div>
+                    ${pHead ? `<span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#c084fc; white-space:nowrap;">BARO ${pHead}</span>` : ''}
+                  </div>
+                  <div style="font-size:13px; line-height:1.48; font-weight:500; color:#e2e8f0; white-space:normal;">
+                    ${details}
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; padding-top:7px; border-top:1px solid rgba(0,229,255,0.16); font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; letter-spacing:0.5px; color:#64748b;">
+                    <span>TAP CHART: DAILY &#8644; HOURLY</span>
+                    <span>HOLD: SWITCH METRIC</span>
+                  </div>
+                </div>`;
+            ]]]

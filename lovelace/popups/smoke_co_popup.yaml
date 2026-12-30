@@ -1,0 +1,1083 @@
+# Popup: smoke_co_popup (source group: 01_security_garage.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: smoke_co_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 20px 14px 18px 14px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 18% 6%, rgba(57, 255, 20, 0.16), transparent 48%),
+            radial-gradient(circle at 86% 88%, rgba(0, 229, 255, 0.14), rgba(5, 9, 20, 0.98) 65%) !important;
+          border: 1.5px solid rgba(57, 255, 20, 0.52) !important;
+          box-shadow: 0 0 26px rgba(57, 255, 20, 0.22), inset 0 0 32px rgba(0, 229, 255, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. FIRE & CO SHIELD HEADER + 3 LIVE PILLS ──
+      - type: custom:button-card
+        entity: binary_sensor.nest_protect_kitchen_smoke_status
+        triggers_update:
+          - binary_sensor.nest_protect_kitchen_smoke_status
+          - binary_sensor.nest_protect_kitchen_co_status
+          - binary_sensor.nest_protect_kitchen_heat_status
+          - binary_sensor.nest_protect_hallway_smoke_status
+          - binary_sensor.nest_protect_hallway_co_status
+          - binary_sensor.nest_protect_hallway_heat_status
+          - binary_sensor.nest_protect_garage_smoke_status
+          - binary_sensor.nest_protect_garage_co_status
+          - binary_sensor.nest_protect_garage_heat_status
+          - binary_sensor.bedroom_smoke_detected
+          - binary_sensor.bedroom_carbon_monoxide_detected
+          - binary_sensor.office_smoke_detected
+          - binary_sensor.office_carbon_monoxide_detected
+          - binary_sensor.laundry_smoke_detected
+          - binary_sensor.laundry_co_detected
+          - binary_sensor.guest_room_smoke_detected
+          - binary_sensor.guest_room_carbon_monoxide_detected
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 0 15px 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const smokeIds = [
+                'binary_sensor.nest_protect_kitchen_smoke_status',
+                'binary_sensor.nest_protect_hallway_smoke_status',
+                'binary_sensor.nest_protect_garage_smoke_status',
+                'binary_sensor.bedroom_smoke_detected',
+                'binary_sensor.office_smoke_detected',
+                'binary_sensor.laundry_smoke_detected',
+                'binary_sensor.guest_room_smoke_detected'
+              ];
+              const coIds = [
+                'binary_sensor.nest_protect_kitchen_co_status',
+                'binary_sensor.nest_protect_hallway_co_status',
+                'binary_sensor.nest_protect_garage_co_status',
+                'binary_sensor.bedroom_carbon_monoxide_detected',
+                'binary_sensor.office_carbon_monoxide_detected',
+                'binary_sensor.laundry_co_detected',
+                'binary_sensor.guest_room_carbon_monoxide_detected'
+              ];
+              const heatIds = [
+                'binary_sensor.nest_protect_kitchen_heat_status',
+                'binary_sensor.nest_protect_hallway_heat_status',
+                'binary_sensor.nest_protect_garage_heat_status'
+              ];
+              const smkOn = smokeIds.some(i => states[i]?.state === 'on');
+              const coOn = coIds.some(i => states[i]?.state === 'on');
+              const heatOn = heatIds.some(i => states[i]?.state === 'on');
+              const anyAlarm = smkOn || coOn || heatOn;
+              const online = smokeIds.filter(i => states[i]?.state && !['unavailable','unknown'].includes(states[i].state)).length;
+
+              const mainCol = anyAlarm ? '#ff3b5c' : '#39ff14';
+              const pill = (col, txt) => `
+                <div style="box-sizing:border-box; display:inline-flex; align-items:center; gap:5px; padding:6px 9.5px; border-radius:999px; background:${col}1a; border:1.5px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.8px; font-weight:700; letter-spacing:0.35px; color:${col}; white-space:nowrap; flex-shrink:0; box-shadow:0 0 9px ${col}22;">
+                  <span style="width:5.5px; height:5.5px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 5.5px;"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:11px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:9px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="${anyAlarm ? 'mdi:fire-alert' : 'mdi:shield-check'}" style="--mdc-icon-size:24px; color:${mainCol}; filter:drop-shadow(0 0 8px ${mainCol});"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:16.5px; font-weight:800; letter-spacing:1.6px; color:#f0fdf4; text-shadow:0 0 12px ${mainCol}aa; white-space:nowrap;">
+                      FIRE &amp; CO SHIELD &bull; HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:nowrap; width:100%; box-sizing:border-box;">
+                    ${pill(mainCol, anyAlarm ? 'ALARM ACTIVE' : `${online}/7 ONLINE`)}
+                    ${pill(smkOn ? '#ff3b5c' : '#00e5ff', smkOn ? 'SMOKE!' : 'SMOKE CLEAR')}
+                    ${pill(coOn || heatOn ? '#ff3b5c' : '#c084fc', coOn ? 'CO ALERT!' : (heatOn ? 'HEAT!' : 'CO · HEAT OK'))}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. ENLARGED HERO STATUS SHIELD BANNER + FLEET HEALTH CHIPS ──
+      - type: custom:button-card
+        entity: binary_sensor.nest_protect_kitchen_smoke_status
+        triggers_update:
+          - binary_sensor.nest_protect_kitchen_smoke_status
+          - binary_sensor.nest_protect_kitchen_co_status
+          - binary_sensor.nest_protect_kitchen_heat_status
+          - binary_sensor.nest_protect_hallway_smoke_status
+          - binary_sensor.nest_protect_hallway_co_status
+          - binary_sensor.nest_protect_hallway_heat_status
+          - binary_sensor.nest_protect_garage_smoke_status
+          - binary_sensor.nest_protect_garage_co_status
+          - binary_sensor.nest_protect_garage_heat_status
+          - binary_sensor.bedroom_smoke_detected
+          - binary_sensor.bedroom_carbon_monoxide_detected
+          - binary_sensor.office_smoke_detected
+          - binary_sensor.office_carbon_monoxide_detected
+          - binary_sensor.laundry_smoke_detected
+          - binary_sensor.laundry_co_detected
+          - binary_sensor.guest_room_smoke_detected
+          - binary_sensor.guest_room_carbon_monoxide_detected
+          - sensor.nest_protect_kitchen_battery_level
+          - sensor.nest_protect_hallway_battery_level
+          - sensor.nest_protect_garage_battery_level
+          - sensor.smoke_co_alarm_battery_level
+          - sensor.office_smoke_co_alarm_battery_level
+          - sensor.laundry_smoke_battery_level
+          - sensor.guest_room_smoke_co_alarm_battery_level
+          - binary_sensor.smoke_co_alarm_replacement_required_end_of_life
+          - binary_sensor.office_smoke_co_alarm_replacement_required_end_of_life
+          - binary_sensor.laundry_smoke_replacement_required_end_of_life
+          - binary_sensor.guest_room_smoke_co_alarm_replacement_required_end_of_life
+          - binary_sensor.smoke_co_alarm_system_hardware_failure
+          - binary_sensor.office_smoke_co_alarm_system_hardware_failure
+          - binary_sensor.laundry_smoke_system_hardware_failure
+          - binary_sensor.guest_room_guest_room_smoke_co_alarm_system_hardware_failure
+          - binary_sensor.nest_protect_kitchen_removed_from_base
+          - binary_sensor.nest_protect_hallway_removed_from_base
+          - binary_sensor.nest_protect_garage_removed_from_base
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hero"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hero:
+              - width: 100%
+        custom_fields:
+          hero: |
+            [[[
+              const checks = [
+                { room: 'Kitchen', id: 'binary_sensor.nest_protect_kitchen_smoke_status', kind: 'SMOKE' },
+                { room: 'Kitchen', id: 'binary_sensor.nest_protect_kitchen_co_status', kind: 'CO' },
+                { room: 'Kitchen', id: 'binary_sensor.nest_protect_kitchen_heat_status', kind: 'HEAT' },
+                { room: 'Hallway', id: 'binary_sensor.nest_protect_hallway_smoke_status', kind: 'SMOKE' },
+                { room: 'Hallway', id: 'binary_sensor.nest_protect_hallway_co_status', kind: 'CO' },
+                { room: 'Hallway', id: 'binary_sensor.nest_protect_hallway_heat_status', kind: 'HEAT' },
+                { room: 'Garage', id: 'binary_sensor.nest_protect_garage_smoke_status', kind: 'SMOKE' },
+                { room: 'Garage', id: 'binary_sensor.nest_protect_garage_co_status', kind: 'CO' },
+                { room: 'Garage', id: 'binary_sensor.nest_protect_garage_heat_status', kind: 'HEAT' },
+                { room: 'Bedroom', id: 'binary_sensor.bedroom_smoke_detected', kind: 'SMOKE' },
+                { room: 'Bedroom', id: 'binary_sensor.bedroom_carbon_monoxide_detected', kind: 'CO' },
+                { room: 'Office', id: 'binary_sensor.office_smoke_detected', kind: 'SMOKE' },
+                { room: 'Office', id: 'binary_sensor.office_carbon_monoxide_detected', kind: 'CO' },
+                { room: 'Laundry', id: 'binary_sensor.laundry_smoke_detected', kind: 'SMOKE' },
+                { room: 'Laundry', id: 'binary_sensor.laundry_co_detected', kind: 'CO' },
+                { room: 'Guest Room', id: 'binary_sensor.guest_room_smoke_detected', kind: 'SMOKE' },
+                { room: 'Guest Room', id: 'binary_sensor.guest_room_carbon_monoxide_detected', kind: 'CO' }
+              ];
+              const triggered = checks.filter(c => states[c.id]?.state === 'on');
+              const alarm = triggered.length > 0;
+              const col = alarm ? '#ff3b5c' : '#39ff14';
+              const bg = alarm
+                ? 'linear-gradient(145deg, rgba(68,12,24,0.95), rgba(20,6,12,0.98))'
+                : 'linear-gradient(145deg, rgba(10,36,20,0.92), rgba(6,12,24,0.97))';
+
+              const battIds = [
+                'sensor.nest_protect_kitchen_battery_level',
+                'sensor.nest_protect_hallway_battery_level',
+                'sensor.nest_protect_garage_battery_level',
+                'sensor.smoke_co_alarm_battery_level',
+                'sensor.office_smoke_co_alarm_battery_level',
+                'sensor.laundry_smoke_battery_level',
+                'sensor.guest_room_smoke_co_alarm_battery_level'
+              ];
+              const batts = battIds.map(i => parseFloat(states[i]?.state)).filter(Number.isFinite);
+              const avgBatt = batts.length ? Math.round(batts.reduce((a, b) => a + b, 0) / batts.length) : 0;
+              const minBatt = batts.length ? Math.round(Math.min(...batts)) : 0;
+              const battCol = minBatt >= 50 ? '#00e5ff' : (minBatt >= 25 ? '#ff9f1c' : '#ff3b5c');
+
+              const faultIds = [
+                'binary_sensor.smoke_co_alarm_replacement_required_end_of_life',
+                'binary_sensor.office_smoke_co_alarm_replacement_required_end_of_life',
+                'binary_sensor.laundry_smoke_replacement_required_end_of_life',
+                'binary_sensor.guest_room_smoke_co_alarm_replacement_required_end_of_life',
+                'binary_sensor.smoke_co_alarm_system_hardware_failure',
+                'binary_sensor.office_smoke_co_alarm_system_hardware_failure',
+                'binary_sensor.laundry_smoke_system_hardware_failure',
+                'binary_sensor.guest_room_guest_room_smoke_co_alarm_system_hardware_failure',
+                'binary_sensor.nest_protect_kitchen_removed_from_base',
+                'binary_sensor.nest_protect_hallway_removed_from_base',
+                'binary_sensor.nest_protect_garage_removed_from_base'
+              ];
+              const faultCnt = faultIds.filter(i => states[i]?.state === 'on').length;
+              const hwCol = faultCnt > 0 ? '#ff9f1c' : '#39ff14';
+
+              const title = alarm ? `${triggered[0].room.toUpperCase()} ${triggered[0].kind} ALERT!` : 'ALL DETECTORS CLEAR';
+              const sub = alarm
+                ? triggered.map(t => `${t.room} (${t.kind})`).join(' · ')
+                : '3 Nest Protect · 4 Z-Wave First Alert';
+
+              const chip = (c, txt) => `
+                <span style="padding:3px 8px; border-radius:8px; background:${c}18; border:1px solid ${c}55; font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; letter-spacing:0.4px; color:${c}; white-space:nowrap;">${txt}</span>`;
+
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:15px 16px; border-radius:18px; background:${bg}; border:1.5px solid ${col}88; box-shadow:0 0 20px ${col}26, inset 0 0 22px ${col}12; display:flex; align-items:center; gap:14px;">
+                  <div style="width:50px; height:50px; flex:0 0 50px; border-radius:50%; background:${col}1f; border:2px solid ${col}; box-shadow:0 0 14px ${col}55; display:flex; align-items:center; justify-content:center;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; flex:0 0 28px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="${alarm ? 'mdi:smoke-detector-variant-alert' : 'mdi:smoke-detector-variant'}" style="--mdc-icon-size:28px; color:${col}; filter:drop-shadow(0 0 6px ${col});"></ha-icon>
+                    </span>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:5px; min-width:0; flex:1; text-align:left;">
+                    <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:900; color:#f8fafc; letter-spacing:0.6px; white-space:nowrap;">${title}</span>
+                    <span style="font-size:12px; font-weight:600; color:${alarm ? '#fda4af' : '#cbd5e1'}; line-height:1.25;">${sub}</span>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:1px;">
+                      ${chip(battCol, `AVG BATT ${avgBatt}%`)}
+                      ${chip(hwCol, faultCnt > 0 ? `${faultCnt} FAULT` : 'HW & EOL OK')}
+                      ${chip('#c084fc', '3 HEAT · 7 CO')}
+                    </div>
+                  </div>
+                </div>`;
+            ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 3A. NEST PROTECT SECTION LABEL ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 2px 8px 2px
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"h"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            h:
+              - width: 100%
+        custom_fields:
+          h: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; letter-spacing:1px; color:#7dd3fc;">NEST PROTECT &bull; SMOKE / CO / HEAT</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#94a3b8;">3 UNITS</span>
+                </div>`;
+            ]]]
+
+      # ── 3B. 3 NEST PROTECT DETECTORS (3-COL ENLARGED CARDS WITH LIVE BATTERY % & EXPIRY) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: binary_sensor.nest_protect_kitchen_smoke_status
+            triggers_update:
+              - binary_sensor.nest_protect_kitchen_smoke_status
+              - binary_sensor.nest_protect_kitchen_co_status
+              - binary_sensor.nest_protect_kitchen_heat_status
+              - binary_sensor.nest_protect_kitchen_battery_health
+              - binary_sensor.nest_protect_kitchen_removed_from_base
+              - sensor.nest_protect_kitchen_battery_level
+              - sensor.nest_protect_kitchen_replace_by
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: binary_sensor.nest_protect_kitchen_co_status
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const smk = entity?.state === 'on';
+                  const co = states['binary_sensor.nest_protect_kitchen_co_status']?.state === 'on';
+                  const heat = states['binary_sensor.nest_protect_kitchen_heat_status']?.state === 'on';
+                  const lowBatt = states['binary_sensor.nest_protect_kitchen_battery_health']?.state === 'on';
+                  const removed = states['binary_sensor.nest_protect_kitchen_removed_from_base']?.state === 'on';
+                  const unavail = !entity?.state || ['unavailable','unknown'].includes(entity.state);
+                  const battRaw = parseFloat(states['sensor.nest_protect_kitchen_battery_level']?.state);
+                  const batt = Number.isFinite(battRaw) ? Math.min(100, Math.max(0, Math.round(battRaw))) : null;
+                  const expYr = String(states['sensor.nest_protect_kitchen_replace_by']?.state || '').slice(2, 4);
+                  const alarm = smk || co || heat;
+                  const col = alarm ? '#ff3b5c' : (unavail || lowBatt || removed ? '#ff9f1c' : '#39ff14');
+                  const bCol = lowBatt || (batt !== null && batt < 25) ? '#ff3b5c' : (batt !== null && batt < 50 ? '#ff9f1c' : '#00e5ff');
+                  const status = alarm ? (smk ? 'SMOKE!' : (co ? 'CO!' : 'HEAT!')) : (unavail ? 'OFFLINE' : (removed ? 'BASE OFF' : 'CLEAR'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:14px 8px 12px 8px; border-radius:16px; background:${alarm ? 'rgba(64,12,24,0.94)' : 'linear-gradient(155deg, rgba(10,24,36,0.92), rgba(6,10,22,0.97))'}; border:1.5px solid ${col}66; box-shadow:${alarm ? '0 0 16px rgba(255,59,92,0.45)' : '0 0 10px ' + col + '18'}; display:flex; flex-direction:column; align-items:center; gap:7px;">
+                      <div style="width:46px; height:46px; border-radius:50%; background:${col}1a; border:2px solid ${col}; box-shadow:0 0 12px ${col}44; display:flex; align-items:center; justify-content:center;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:25px; height:25px; flex:0 0 25px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="${alarm ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant'}" style="--mdc-icon-size:25px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                        </span>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:#f8fafc; white-space:nowrap;">KITCHEN</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${col};">${status}</span>
+                      <div style="display:flex; gap:4px; justify-content:center;">
+                        <span style="padding:2.5px 5px; border-radius:6px; background:${smk ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${smk ? '#ff3b5c' : '#86efac'};">SMK</span>
+                        <span style="padding:2.5px 5px; border-radius:6px; background:${co ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${co ? '#ff3b5c' : '#86efac'};">CO</span>
+                        <span style="padding:2.5px 5px; border-radius:6px; background:${heat ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${heat ? '#ff3b5c' : '#86efac'};">HT</span>
+                      </div>
+                      <div style="width:100%; display:flex; flex-direction:column; gap:4px; margin-top:1px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700;">
+                          <span style="color:${bCol};">${batt !== null ? batt + '%' : (lowBatt ? 'LOW' : 'OK')}</span>
+                          <span style="color:#94a3b8;">${expYr ? `'${expYr}` : ''}</span>
+                        </div>
+                        <div style="height:4.5px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                          <div style="height:100%; width:${batt !== null ? batt : (lowBatt ? 15 : 100)}%; background:${bCol}; box-shadow:0 0 6px ${bCol}; border-radius:999px;"></div>
+                        </div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.nest_protect_hallway_smoke_status
+            triggers_update:
+              - binary_sensor.nest_protect_hallway_smoke_status
+              - binary_sensor.nest_protect_hallway_co_status
+              - binary_sensor.nest_protect_hallway_heat_status
+              - binary_sensor.nest_protect_hallway_battery_health
+              - binary_sensor.nest_protect_hallway_removed_from_base
+              - sensor.nest_protect_hallway_battery_level
+              - sensor.nest_protect_hallway_replace_by
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: binary_sensor.nest_protect_hallway_co_status
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const smk = entity?.state === 'on';
+                  const co = states['binary_sensor.nest_protect_hallway_co_status']?.state === 'on';
+                  const heat = states['binary_sensor.nest_protect_hallway_heat_status']?.state === 'on';
+                  const lowBatt = states['binary_sensor.nest_protect_hallway_battery_health']?.state === 'on';
+                  const removed = states['binary_sensor.nest_protect_hallway_removed_from_base']?.state === 'on';
+                  const unavail = !entity?.state || ['unavailable','unknown'].includes(entity.state);
+                  const battRaw = parseFloat(states['sensor.nest_protect_hallway_battery_level']?.state);
+                  const batt = Number.isFinite(battRaw) ? Math.min(100, Math.max(0, Math.round(battRaw))) : null;
+                  const expYr = String(states['sensor.nest_protect_hallway_replace_by']?.state || '').slice(2, 4);
+                  const alarm = smk || co || heat;
+                  const col = alarm ? '#ff3b5c' : (unavail || lowBatt || removed ? '#ff9f1c' : '#39ff14');
+                  const bCol = lowBatt || (batt !== null && batt < 25) ? '#ff3b5c' : (batt !== null && batt < 50 ? '#ff9f1c' : '#00e5ff');
+                  const status = alarm ? (smk ? 'SMOKE!' : (co ? 'CO!' : 'HEAT!')) : (unavail ? 'OFFLINE' : (removed ? 'BASE OFF' : 'CLEAR'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:14px 8px 12px 8px; border-radius:16px; background:${alarm ? 'rgba(64,12,24,0.94)' : 'linear-gradient(155deg, rgba(10,24,36,0.92), rgba(6,10,22,0.97))'}; border:1.5px solid ${col}66; box-shadow:${alarm ? '0 0 16px rgba(255,59,92,0.45)' : '0 0 10px ' + col + '18'}; display:flex; flex-direction:column; align-items:center; gap:7px;">
+                      <div style="width:46px; height:46px; border-radius:50%; background:${col}1a; border:2px solid ${col}; box-shadow:0 0 12px ${col}44; display:flex; align-items:center; justify-content:center;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:25px; height:25px; flex:0 0 25px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="${alarm ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant'}" style="--mdc-icon-size:25px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                        </span>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:#f8fafc; white-space:nowrap;">HALLWAY</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${col};">${status}</span>
+                      <div style="display:flex; gap:4px; justify-content:center;">
+                        <span style="padding:2.5px 5px; border-radius:6px; background:${smk ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${smk ? '#ff3b5c' : '#86efac'};">SMK</span>
+                        <span style="padding:2.5px 5px; border-radius:6px; background:${co ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${co ? '#ff3b5c' : '#86efac'};">CO</span>
+                        <span style="padding:2.5px 5px; border-radius:6px; background:${heat ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${heat ? '#ff3b5c' : '#86efac'};">HT</span>
+                      </div>
+                      <div style="width:100%; display:flex; flex-direction:column; gap:4px; margin-top:1px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700;">
+                          <span style="color:${bCol};">${batt !== null ? batt + '%' : (lowBatt ? 'LOW' : 'OK')}</span>
+                          <span style="color:#94a3b8;">${expYr ? `'${expYr}` : ''}</span>
+                        </div>
+                        <div style="height:4.5px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                          <div style="height:100%; width:${batt !== null ? batt : (lowBatt ? 15 : 100)}%; background:${bCol}; box-shadow:0 0 6px ${bCol}; border-radius:999px;"></div>
+                        </div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.nest_protect_garage_smoke_status
+            triggers_update:
+              - binary_sensor.nest_protect_garage_smoke_status
+              - binary_sensor.nest_protect_garage_co_status
+              - binary_sensor.nest_protect_garage_heat_status
+              - binary_sensor.nest_protect_garage_battery_health
+              - binary_sensor.nest_protect_garage_removed_from_base
+              - sensor.nest_protect_garage_battery_level
+              - sensor.nest_protect_garage_replace_by
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: binary_sensor.nest_protect_garage_co_status
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const smk = entity?.state === 'on';
+                  const co = states['binary_sensor.nest_protect_garage_co_status']?.state === 'on';
+                  const heat = states['binary_sensor.nest_protect_garage_heat_status']?.state === 'on';
+                  const lowBatt = states['binary_sensor.nest_protect_garage_battery_health']?.state === 'on';
+                  const removed = states['binary_sensor.nest_protect_garage_removed_from_base']?.state === 'on';
+                  const unavail = !entity?.state || ['unavailable','unknown'].includes(entity.state);
+                  const battRaw = parseFloat(states['sensor.nest_protect_garage_battery_level']?.state);
+                  const batt = Number.isFinite(battRaw) ? Math.min(100, Math.max(0, Math.round(battRaw))) : null;
+                  const expYr = String(states['sensor.nest_protect_garage_replace_by']?.state || '').slice(2, 4);
+                  const alarm = smk || co || heat;
+                  const col = alarm ? '#ff3b5c' : (unavail || lowBatt || removed ? '#ff9f1c' : '#39ff14');
+                  const bCol = lowBatt || (batt !== null && batt < 25) ? '#ff3b5c' : (batt !== null && batt < 50 ? '#ff9f1c' : '#00e5ff');
+                  const status = alarm ? (smk ? 'SMOKE!' : (co ? 'CO!' : 'HEAT!')) : (unavail ? 'OFFLINE' : (removed ? 'BASE OFF' : 'CLEAR'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:14px 8px 12px 8px; border-radius:16px; background:${alarm ? 'rgba(64,12,24,0.94)' : 'linear-gradient(155deg, rgba(10,24,36,0.92), rgba(6,10,22,0.97))'}; border:1.5px solid ${col}66; box-shadow:${alarm ? '0 0 16px rgba(255,59,92,0.45)' : '0 0 10px ' + col + '18'}; display:flex; flex-direction:column; align-items:center; gap:7px;">
+                      <div style="width:46px; height:46px; border-radius:50%; background:${col}1a; border:2px solid ${col}; box-shadow:0 0 12px ${col}44; display:flex; align-items:center; justify-content:center;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:25px; height:25px; flex:0 0 25px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="${alarm ? 'mdi:fire-alert' : 'mdi:smoke-detector-variant'}" style="--mdc-icon-size:25px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                        </span>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; color:#f8fafc; white-space:nowrap;">GARAGE</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${col};">${status}</span>
+                      <div style="display:flex; gap:4px; justify-content:center;">
+                        <span style="padding:2.5px 5px; border-radius:6px; background:${smk ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${smk ? '#ff3b5c' : '#86efac'};">SMK</span>
+                        <span style="padding:2.5px 5px; border-radius:6px; background:${co ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${co ? '#ff3b5c' : '#86efac'};">CO</span>
+                        <span style="padding:2.5px 5px; border-radius:6px; background:${heat ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${heat ? '#ff3b5c' : '#86efac'};">HT</span>
+                      </div>
+                      <div style="width:100%; display:flex; flex-direction:column; gap:4px; margin-top:1px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700;">
+                          <span style="color:${bCol};">${batt !== null ? batt + '%' : (lowBatt ? 'LOW' : 'OK')}</span>
+                          <span style="color:#94a3b8;">${expYr ? `'${expYr}` : ''}</span>
+                        </div>
+                        <div style="height:4.5px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                          <div style="height:100%; width:${batt !== null ? batt : (lowBatt ? 15 : 100)}%; background:${bCol}; box-shadow:0 0 6px ${bCol}; border-radius:999px;"></div>
+                        </div>
+                      </div>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 4A. Z-WAVE SMOKE & CO SECTION LABEL ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 2px 8px 2px
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"h"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            h:
+              - width: 100%
+        custom_fields:
+          h: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:800; letter-spacing:1px; color:#c084fc;">Z-WAVE ALARMS &bull; SMOKE &amp; CO</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#94a3b8;">TAP SMK · HOLD CO</span>
+                </div>`;
+            ]]]
+
+      # ── 4B. 4 Z-WAVE SMOKE & CO ALARMS (2x2 ENLARGED NEON CARDS WITH BATTERY BARS) ──
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: binary_sensor.bedroom_smoke_detected
+            triggers_update:
+              - binary_sensor.bedroom_smoke_detected
+              - binary_sensor.bedroom_carbon_monoxide_detected
+              - sensor.smoke_co_alarm_battery_level
+              - binary_sensor.smoke_co_alarm_replacement_required_end_of_life
+              - binary_sensor.smoke_co_alarm_system_hardware_failure
+              - binary_sensor.smoke_co_alarm_maintenance_required_dust_in_device
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: binary_sensor.bedroom_carbon_monoxide_detected
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const smk = entity?.state === 'on';
+                  const co = states['binary_sensor.bedroom_carbon_monoxide_detected']?.state === 'on';
+                  const eol = states['binary_sensor.smoke_co_alarm_replacement_required_end_of_life']?.state === 'on';
+                  const hw = states['binary_sensor.smoke_co_alarm_system_hardware_failure']?.state === 'on';
+                  const dust = states['binary_sensor.smoke_co_alarm_maintenance_required_dust_in_device']?.state === 'on';
+                  const unavail = !entity?.state || ['unavailable','unknown'].includes(entity.state);
+                  const batt = Math.min(100, Math.max(0, Math.round(parseFloat(states['sensor.smoke_co_alarm_battery_level']?.state) || 0)));
+                  const alarm = smk || co;
+                  const warn = unavail || eol || hw || dust || batt < 25;
+                  const col = alarm ? '#ff3b5c' : (warn ? '#ff9f1c' : '#39ff14');
+                  const bCol = batt >= 50 ? '#00e5ff' : (batt >= 25 ? '#ff9f1c' : '#ff3b5c');
+                  const status = alarm ? (smk ? 'SMOKE!' : 'CO!') : (unavail ? 'OFFLINE' : (hw ? 'HW FAULT' : (eol ? 'EOL WARN' : (dust ? 'DUST!' : 'CLEAR'))));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 12px 11px 12px; border-radius:16px; background:${alarm ? 'rgba(64,12,24,0.94)' : 'linear-gradient(155deg, rgba(16,14,36,0.92), rgba(6,10,22,0.97))'}; border:1.5px solid ${col}60; box-shadow:${alarm ? '0 0 16px rgba(255,59,92,0.45)' : '0 0 10px ' + col + '16'}; display:flex; flex-direction:column; gap:9px;">
+                      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                        <div style="width:40px; height:40px; flex:0 0 40px; border-radius:50%; background:${col}1a; border:2px solid ${col}; box-shadow:0 0 10px ${col}40; display:flex; align-items:center; justify-content:center;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="${alarm ? 'mdi:fire-alert' : 'mdi:smoke-detector'}" style="--mdc-icon-size:22px; color:${col};"></ha-icon>
+                          </span>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:2px; min-width:0; text-align:left;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:12px; font-weight:800; color:#f8fafc; white-space:nowrap;">BEDROOM</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${col}; white-space:nowrap;">${status}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:5px;">
+                        <div style="display:flex; gap:5px;">
+                          <span style="padding:2.5px 6px; border-radius:6px; background:${smk ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${smk ? '#ff3b5c' : '#86efac'};">SMK</span>
+                          <span style="padding:2.5px 6px; border-radius:6px; background:${co ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${co ? '#ff3b5c' : '#86efac'};">CO</span>
+                        </div>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${bCol}; white-space:nowrap;">${batt}%</span>
+                      </div>
+                      <div style="height:5px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${batt}%; background:${bCol}; box-shadow:0 0 6px ${bCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.office_smoke_detected
+            triggers_update:
+              - binary_sensor.office_smoke_detected
+              - binary_sensor.office_carbon_monoxide_detected
+              - sensor.office_smoke_co_alarm_battery_level
+              - binary_sensor.office_smoke_co_alarm_replacement_required_end_of_life
+              - binary_sensor.office_smoke_co_alarm_system_hardware_failure
+              - binary_sensor.office_smoke_co_alarm_maintenance_required_dust_in_device
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: binary_sensor.office_carbon_monoxide_detected
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const smk = entity?.state === 'on';
+                  const co = states['binary_sensor.office_carbon_monoxide_detected']?.state === 'on';
+                  const eol = states['binary_sensor.office_smoke_co_alarm_replacement_required_end_of_life']?.state === 'on';
+                  const hw = states['binary_sensor.office_smoke_co_alarm_system_hardware_failure']?.state === 'on';
+                  const dust = states['binary_sensor.office_smoke_co_alarm_maintenance_required_dust_in_device']?.state === 'on';
+                  const unavail = !entity?.state || ['unavailable','unknown'].includes(entity.state);
+                  const batt = Math.min(100, Math.max(0, Math.round(parseFloat(states['sensor.office_smoke_co_alarm_battery_level']?.state) || 0)));
+                  const alarm = smk || co;
+                  const warn = unavail || eol || hw || dust || batt < 25;
+                  const col = alarm ? '#ff3b5c' : (warn ? '#ff9f1c' : '#39ff14');
+                  const bCol = batt >= 50 ? '#00e5ff' : (batt >= 25 ? '#ff9f1c' : '#ff3b5c');
+                  const status = alarm ? (smk ? 'SMOKE!' : 'CO!') : (unavail ? 'OFFLINE' : (hw ? 'HW FAULT' : (eol ? 'EOL WARN' : (dust ? 'DUST!' : 'CLEAR'))));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 12px 11px 12px; border-radius:16px; background:${alarm ? 'rgba(64,12,24,0.94)' : 'linear-gradient(155deg, rgba(16,14,36,0.92), rgba(6,10,22,0.97))'}; border:1.5px solid ${col}60; box-shadow:${alarm ? '0 0 16px rgba(255,59,92,0.45)' : '0 0 10px ' + col + '16'}; display:flex; flex-direction:column; gap:9px;">
+                      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                        <div style="width:40px; height:40px; flex:0 0 40px; border-radius:50%; background:${col}1a; border:2px solid ${col}; box-shadow:0 0 10px ${col}40; display:flex; align-items:center; justify-content:center;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="${alarm ? 'mdi:fire-alert' : 'mdi:smoke-detector'}" style="--mdc-icon-size:22px; color:${col};"></ha-icon>
+                          </span>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:2px; min-width:0; text-align:left;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:12px; font-weight:800; color:#f8fafc; white-space:nowrap;">OFFICE</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${col}; white-space:nowrap;">${status}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:5px;">
+                        <div style="display:flex; gap:5px;">
+                          <span style="padding:2.5px 6px; border-radius:6px; background:${smk ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${smk ? '#ff3b5c' : '#86efac'};">SMK</span>
+                          <span style="padding:2.5px 6px; border-radius:6px; background:${co ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${co ? '#ff3b5c' : '#86efac'};">CO</span>
+                        </div>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${bCol}; white-space:nowrap;">${batt}%</span>
+                      </div>
+                      <div style="height:5px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${batt}%; background:${bCol}; box-shadow:0 0 6px ${bCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.laundry_smoke_detected
+            triggers_update:
+              - binary_sensor.laundry_smoke_detected
+              - binary_sensor.laundry_co_detected
+              - sensor.laundry_smoke_battery_level
+              - binary_sensor.laundry_smoke_replacement_required_end_of_life
+              - binary_sensor.laundry_smoke_system_hardware_failure
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: binary_sensor.laundry_co_detected
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const smk = entity?.state === 'on';
+                  const co = states['binary_sensor.laundry_co_detected']?.state === 'on';
+                  const eol = states['binary_sensor.laundry_smoke_replacement_required_end_of_life']?.state === 'on';
+                  const hw = states['binary_sensor.laundry_smoke_system_hardware_failure']?.state === 'on';
+                  const unavail = !entity?.state || ['unavailable','unknown'].includes(entity.state);
+                  const batt = Math.min(100, Math.max(0, Math.round(parseFloat(states['sensor.laundry_smoke_battery_level']?.state) || 0)));
+                  const alarm = smk || co;
+                  const warn = unavail || eol || hw || batt < 25;
+                  const col = alarm ? '#ff3b5c' : (warn ? '#ff9f1c' : '#39ff14');
+                  const bCol = batt >= 50 ? '#00e5ff' : (batt >= 25 ? '#ff9f1c' : '#ff3b5c');
+                  const status = alarm ? (smk ? 'SMOKE!' : 'CO!') : (unavail ? 'OFFLINE' : (hw ? 'HW FAULT' : (eol ? 'EOL WARN' : 'CLEAR')));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 12px 11px 12px; border-radius:16px; background:${alarm ? 'rgba(64,12,24,0.94)' : 'linear-gradient(155deg, rgba(16,14,36,0.92), rgba(6,10,22,0.97))'}; border:1.5px solid ${col}60; box-shadow:${alarm ? '0 0 16px rgba(255,59,92,0.45)' : '0 0 10px ' + col + '16'}; display:flex; flex-direction:column; gap:9px;">
+                      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                        <div style="width:40px; height:40px; flex:0 0 40px; border-radius:50%; background:${col}1a; border:2px solid ${col}; box-shadow:0 0 10px ${col}40; display:flex; align-items:center; justify-content:center;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="${alarm ? 'mdi:fire-alert' : 'mdi:smoke-detector'}" style="--mdc-icon-size:22px; color:${col};"></ha-icon>
+                          </span>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:2px; min-width:0; text-align:left;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:12px; font-weight:800; color:#f8fafc; white-space:nowrap;">LAUNDRY</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${col}; white-space:nowrap;">${status}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:5px;">
+                        <div style="display:flex; gap:5px;">
+                          <span style="padding:2.5px 6px; border-radius:6px; background:${smk ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${smk ? '#ff3b5c' : '#86efac'};">SMK</span>
+                          <span style="padding:2.5px 6px; border-radius:6px; background:${co ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${co ? '#ff3b5c' : '#86efac'};">CO</span>
+                        </div>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${bCol}; white-space:nowrap;">${batt}%</span>
+                      </div>
+                      <div style="height:5px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${batt}%; background:${bCol}; box-shadow:0 0 6px ${bCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.guest_room_smoke_detected
+            triggers_update:
+              - binary_sensor.guest_room_smoke_detected
+              - binary_sensor.guest_room_carbon_monoxide_detected
+              - sensor.guest_room_smoke_co_alarm_battery_level
+              - binary_sensor.guest_room_smoke_co_alarm_replacement_required_end_of_life
+              - binary_sensor.guest_room_guest_room_smoke_co_alarm_system_hardware_failure
+              - binary_sensor.guest_room_guest_room_smoke_co_alarm_maintenance_required_dust_in_device
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: binary_sensor.guest_room_carbon_monoxide_detected
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const smk = entity?.state === 'on';
+                  const co = states['binary_sensor.guest_room_carbon_monoxide_detected']?.state === 'on';
+                  const eol = states['binary_sensor.guest_room_smoke_co_alarm_replacement_required_end_of_life']?.state === 'on';
+                  const hw = states['binary_sensor.guest_room_guest_room_smoke_co_alarm_system_hardware_failure']?.state === 'on';
+                  const dust = states['binary_sensor.guest_room_guest_room_smoke_co_alarm_maintenance_required_dust_in_device']?.state === 'on';
+                  const unavail = !entity?.state || ['unavailable','unknown'].includes(entity.state);
+                  const batt = Math.min(100, Math.max(0, Math.round(parseFloat(states['sensor.guest_room_smoke_co_alarm_battery_level']?.state) || 0)));
+                  const alarm = smk || co;
+                  const warn = unavail || eol || hw || dust || batt < 25;
+                  const col = alarm ? '#ff3b5c' : (warn ? '#ff9f1c' : '#39ff14');
+                  const bCol = batt >= 50 ? '#00e5ff' : (batt >= 25 ? '#ff9f1c' : '#ff3b5c');
+                  const status = alarm ? (smk ? 'SMOKE!' : 'CO!') : (unavail ? 'OFFLINE' : (hw ? 'HW FAULT' : (eol ? 'EOL WARN' : (dust ? 'DUST!' : 'CLEAR'))));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 12px 11px 12px; border-radius:16px; background:${alarm ? 'rgba(64,12,24,0.94)' : 'linear-gradient(155deg, rgba(16,14,36,0.92), rgba(6,10,22,0.97))'}; border:1.5px solid ${col}60; box-shadow:${alarm ? '0 0 16px rgba(255,59,92,0.45)' : '0 0 10px ' + col + '16'}; display:flex; flex-direction:column; gap:9px;">
+                      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                        <div style="width:40px; height:40px; flex:0 0 40px; border-radius:50%; background:${col}1a; border:2px solid ${col}; box-shadow:0 0 10px ${col}40; display:flex; align-items:center; justify-content:center;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="${alarm ? 'mdi:fire-alert' : 'mdi:smoke-detector'}" style="--mdc-icon-size:22px; color:${col};"></ha-icon>
+                          </span>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:2px; min-width:0; text-align:left;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:12px; font-weight:800; color:#f8fafc; white-space:nowrap;">GUEST RM</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:${col}; white-space:nowrap;">${status}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:5px;">
+                        <div style="display:flex; gap:5px;">
+                          <span style="padding:2.5px 6px; border-radius:6px; background:${smk ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${smk ? '#ff3b5c' : '#86efac'};">SMK</span>
+                          <span style="padding:2.5px 6px; border-radius:6px; background:${co ? '#ff3b5c33' : 'rgba(57,255,20,0.12)'}; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:${co ? '#ff3b5c' : '#86efac'};">CO</span>
+                        </div>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${bCol}; white-space:nowrap;">${batt}%</span>
+                      </div>
+                      <div style="height:5px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${batt}%; background:${bCol}; box-shadow:0 0 6px ${bCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 5. SAFETY DIAGNOSTICS & ALERT ENGINE DECK (3 VIEW-ONLY TELEMETRY PILLS) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: sensor.nest_protect_hallway_last_audio_self_test
+            triggers_update:
+              - sensor.nest_protect_kitchen_last_audio_self_test
+              - sensor.nest_protect_hallway_last_audio_self_test
+              - sensor.nest_protect_garage_last_audio_self_test
+              - binary_sensor.nest_protect_kitchen_smoke_test
+              - binary_sensor.nest_protect_hallway_smoke_test
+              - binary_sensor.nest_protect_garage_smoke_test
+              - binary_sensor.nest_protect_kitchen_co_test
+              - binary_sensor.nest_protect_hallway_co_test
+              - binary_sensor.nest_protect_garage_co_test
+              - binary_sensor.nest_protect_kitchen_speaker_test
+              - binary_sensor.nest_protect_hallway_speaker_test
+              - binary_sensor.nest_protect_garage_speaker_test
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"d"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                d:
+                  - width: 100%
+            custom_fields:
+              d: |
+                [[[
+                  const testDates = [
+                    states['sensor.nest_protect_kitchen_last_audio_self_test']?.state,
+                    states['sensor.nest_protect_hallway_last_audio_self_test']?.state,
+                    states['sensor.nest_protect_garage_last_audio_self_test']?.state
+                  ].map(s => s ? Date.parse(s) : NaN).filter(Number.isFinite);
+                  const latest = testDates.length ? Math.max(...testDates) : NaN;
+                  const days = Number.isFinite(latest) ? Math.max(0, Math.floor((Date.now() - latest) / 86400000)) : null;
+                  const failIds = [
+                    'binary_sensor.nest_protect_kitchen_smoke_test',
+                    'binary_sensor.nest_protect_hallway_smoke_test',
+                    'binary_sensor.nest_protect_garage_smoke_test',
+                    'binary_sensor.nest_protect_kitchen_co_test',
+                    'binary_sensor.nest_protect_hallway_co_test',
+                    'binary_sensor.nest_protect_garage_co_test',
+                    'binary_sensor.nest_protect_kitchen_speaker_test',
+                    'binary_sensor.nest_protect_hallway_speaker_test',
+                    'binary_sensor.nest_protect_garage_speaker_test'
+                  ];
+                  const failed = failIds.some(i => states[i]?.state === 'on');
+                  const col = failed ? '#ff3b5c' : '#39ff14';
+                  const ageStr = days === null ? 'N/A' : (days === 0 ? 'TODAY' : `${days}d AGO`);
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:14px 6px; border-radius:15px; background:rgba(8,18,32,0.90); border:1.5px solid ${col}55; box-shadow:0 0 12px ${col}18; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.5px; color:#94a3b8; white-space:nowrap;">SELF-TEST</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:12.5px; font-weight:800; color:${col}; text-shadow:0 0 8px ${col}55; white-space:nowrap;">${failed ? 'FAULT!' : ageStr}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.8px; font-weight:700; color:#7dd3fc; white-space:nowrap;">${failed ? 'CHECK NEST' : 'ALL PASS'}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.nest_protect_hallway_replace_by
+            triggers_update:
+              - sensor.nest_protect_kitchen_replace_by
+              - sensor.nest_protect_hallway_replace_by
+              - sensor.nest_protect_garage_replace_by
+              - binary_sensor.smoke_co_alarm_replacement_required_end_of_life
+              - binary_sensor.office_smoke_co_alarm_replacement_required_end_of_life
+              - binary_sensor.laundry_smoke_replacement_required_end_of_life
+              - binary_sensor.guest_room_smoke_co_alarm_replacement_required_end_of_life
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"d"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                d:
+                  - width: 100%
+            custom_fields:
+              d: |
+                [[[
+                  const units = [
+                    { name: 'KITCHEN', raw: states['sensor.nest_protect_kitchen_replace_by']?.state },
+                    { name: 'HALLWAY', raw: states['sensor.nest_protect_hallway_replace_by']?.state },
+                    { name: 'GARAGE', raw: states['sensor.nest_protect_garage_replace_by']?.state }
+                  ].map(u => ({ ...u, ts: u.raw ? Date.parse(u.raw) : NaN })).filter(u => Number.isFinite(u.ts));
+                  units.sort((a, b) => a.ts - b.ts);
+                  const next = units[0];
+                  const eolWarn = [
+                    'binary_sensor.smoke_co_alarm_replacement_required_end_of_life',
+                    'binary_sensor.office_smoke_co_alarm_replacement_required_end_of_life',
+                    'binary_sensor.laundry_smoke_replacement_required_end_of_life',
+                    'binary_sensor.guest_room_smoke_co_alarm_replacement_required_end_of_life'
+                  ].some(i => states[i]?.state === 'on');
+                  const mos = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+                  let val = 'OK', sub = 'ALL VALID', col = '#00e5ff';
+                  if (eolWarn) {
+                    val = 'EOL WARN'; sub = 'Z-WAVE UNIT'; col = '#ff9f1c';
+                  } else if (next) {
+                    const d = new Date(next.ts);
+                    const daysLeft = Math.floor((next.ts - Date.now()) / 86400000);
+                    col = daysLeft < 180 ? '#ff3b5c' : (daysLeft < 365 ? '#ff9f1c' : '#00e5ff');
+                    val = `${mos[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`;
+                    sub = next.name;
+                  }
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:14px 6px; border-radius:15px; background:rgba(8,18,32,0.90); border:1.5px solid ${col}55; box-shadow:0 0 12px ${col}18; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.5px; color:#94a3b8; white-space:nowrap;">NEXT EXPIRY</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:12.5px; font-weight:800; color:${col}; text-shadow:0 0 8px ${col}55; white-space:nowrap;">${val}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.8px; font-weight:700; color:#cbd5e1; white-space:nowrap;">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: automation.notify_nest_fire_smoke_co_heat_detection_ii_2
+            triggers_update:
+              - automation.notify_nest_fire_smoke_co_heat_detection_ii_2
+              - automation.notify_fire_smoke_co_heat_all_clear_none_detcted
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: none
+            hold_action:
+              action: none
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"d"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                d:
+                  - width: 100%
+            custom_fields:
+              d: |
+                [[[
+                  const a1 = states['automation.notify_nest_fire_smoke_co_heat_detection_ii_2']?.state === 'on';
+                  const a2 = states['automation.notify_fire_smoke_co_heat_all_clear_none_detcted']?.state === 'on';
+                  const armed = a1 && a2;
+                  const col = armed ? '#39ff14' : '#ff3b5c';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:14px 6px; border-radius:15px; background:rgba(8,18,32,0.90); border:1.5px solid ${col}55; box-shadow:0 0 12px ${col}18; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.5px; color:#94a3b8; white-space:nowrap;">ALERTS</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:12.5px; font-weight:800; color:${col}; text-shadow:0 0 8px ${col}55; white-space:nowrap;">${armed ? 'ARMED' : 'CHECK!'}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.8px; font-weight:700; color:#86efac; white-space:nowrap;">TG &middot; TTS LIVE</span>
+                    </div>`;
+                ]]]

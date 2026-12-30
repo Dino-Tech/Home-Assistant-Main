@@ -1,0 +1,35 @@
+- id: "1763612400001"
+  alias: "[Presence] mmWave Occupancy Light Control"
+  description: Turns on occupancy light when mmWave detects presence, off when clear.
+  triggers:
+    - entity_id: binary_sensor.mmwave_occupancy
+      to: "on"
+      trigger: state
+      id: occupied
+    - entity_id: binary_sensor.mmwave_occupancy
+      to: "off"
+      trigger: state
+      id: not_occupied
+  conditions: []
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: occupied
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.mmwave_occupancy
+              data:
+                brightness_pct: 100
+                color_name: aquamarine
+              continue_on_error: true
+        - conditions:
+            - condition: trigger
+              id: not_occupied
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.mmwave_occupancy
+              continue_on_error: true
+  mode: single

@@ -1,0 +1,623 @@
+# Popup: locks_popup (source group: 01_security_garage.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: locks_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 14px 16px 14px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 8%, rgba(0, 212, 255, 0.16), rgba(7, 11, 20, 0.96) 64%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.48) !important;
+          box-shadow: 0 0 24px rgba(0, 229, 255, 0.24), inset 0 0 28px rgba(0, 229, 255, 0.06) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. PERIMETER HEADER HUD ──
+      - type: custom:button-card
+        triggers_update:
+          - lock.front_door
+          - lock.side_door
+          - lock.back_door
+          - binary_sensor.front_door
+          - binary_sensor.side_door_bt
+          - binary_sensor.back_door1
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 16px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const locks = ['lock.front_door', 'lock.side_door', 'lock.back_door'];
+              const doors = ['binary_sensor.front_door', 'binary_sensor.side_door_bt', 'binary_sensor.back_door1'];
+              const lockedCount = locks.filter(id => states[id]?.state === 'locked').length;
+              const openCount = doors.filter(id => states[id]?.state === 'on').length;
+              const allLocked = lockedCount === 3;
+              const lockColor = allLocked ? '#39ff14' : '#ff9f1c';
+              const lockBg = allLocked ? 'rgba(57, 255, 20, 0.12)' : 'rgba(255, 159, 28, 0.14)';
+              const lockBorder = allLocked ? 'rgba(57, 255, 20, 0.52)' : 'rgba(255, 159, 28, 0.62)';
+              const doorColor = openCount === 0 ? '#00e5ff' : '#ff3b5c';
+              const doorBg = openCount === 0 ? 'rgba(0, 229, 255, 0.10)' : 'rgba(255, 59, 92, 0.14)';
+              const doorBorder = openCount === 0 ? 'rgba(0, 229, 255, 0.45)' : 'rgba(255, 59, 92, 0.62)';
+              const doorText = openCount === 0 ? 'ALL DOORS CLOSED' : `${openCount} DOOR${openCount > 1 ? 'S' : ''} OPEN`;
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:11px; width:100%;">
+                  <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14.5px; font-weight:800; letter-spacing:2px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.65);">
+                    PERIMETER ACCESS &bull; NEON HUD
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:9px; flex-wrap:wrap; width:100%;">
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 13px; border-radius:999px; background:${lockBg}; border:1.5px solid ${lockBorder}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:700; letter-spacing:0.9px; color:${lockColor}; box-shadow:0 0 10px ${lockBg};">
+                      <span style="width:7px; height:7px; border-radius:50%; background:${lockColor}; box-shadow:0 0 8px ${lockColor};"></span>
+                      ${lockedCount} / 3 LOCKED
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 13px; border-radius:999px; background:${doorBg}; border:1.5px solid ${doorBorder}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:700; letter-spacing:0.9px; color:${doorColor}; box-shadow:0 0 10px ${doorBg};">
+                      <span style="width:7px; height:7px; border-radius:50%; background:${doorColor}; box-shadow:0 0 8px ${doorColor};"></span>
+                      ${doorText}
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 2. 3 INTERACTIVE DOOR MODULES ──
+      - type: custom:button-card
+        entity: lock.front_door
+        triggers_update:
+          - lock.front_door
+          - binary_sensor.front_door
+          - sensor.front_door_lock_battery
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"body"'
+            - grid-template-columns: 1fr
+            - grid-template-rows: auto
+          custom_fields:
+            body:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          body: |
+            [[[
+              const fmtTime = (iso) => {
+                if (!iso) return 'N/A';
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return 'N/A';
+                const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+                let rel = 'just now';
+                if (diff >= 86400) {
+                  const days = Math.floor(diff / 86400);
+                  const hrs = Math.floor((diff % 86400) / 3600);
+                  rel = `${days}d ${hrs}h ago`;
+                } else if (diff >= 3600) {
+                  const hrs = Math.floor(diff / 3600);
+                  const mins = Math.floor((diff % 3600) / 60);
+                  rel = `${hrs}h ${mins}m ago`;
+                } else if (diff >= 60) {
+                  rel = `${Math.floor(diff / 60)}m ago`;
+                }
+                const clock = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                return `${rel} &bull; ${clock}`;
+              };
+              const battColor = (v) => v >= 60 ? '#39ff14' : (v >= 25 ? '#ff9f1c' : '#ff3b5c');
+              const st = entity?.state || 'unknown';
+              const isLocked = st === 'locked';
+              const lockColor = isLocked ? '#39ff14' : '#ff9f1c';
+              const lockLabel = isLocked ? 'LOCKED' : st.toUpperCase();
+              const door = states['binary_sensor.front_door'];
+              const isOpen = door?.state === 'on';
+              const doorColor = isOpen ? '#ff3b5c' : '#00e5ff';
+              const doorLabel = isOpen ? 'OPEN' : 'CLOSED';
+              const lockBatt = Math.min(100, Math.max(0, parseInt(states['sensor.front_door_lock_battery']?.state ?? '0', 10) || 0));
+              const lbColor = battColor(lockBatt);
+              const cardBg = isOpen
+                ? 'linear-gradient(135deg, rgba(52,12,24,0.92), rgba(10,15,28,0.96))'
+                : isLocked
+                  ? 'linear-gradient(135deg, rgba(10,34,26,0.90), rgba(10,17,32,0.96))'
+                  : 'linear-gradient(135deg, rgba(46,26,8,0.92), rgba(10,16,30,0.96))';
+              const cardBorder = isOpen ? 'rgba(255,59,92,0.78)' : (isLocked ? 'rgba(57,255,20,0.55)' : 'rgba(255,159,28,0.75)');
+              const cardShadow = isOpen
+                ? '0 0 18px rgba(255,59,92,0.28), inset 0 0 16px rgba(255,59,92,0.10)'
+                : isLocked
+                  ? '0 0 14px rgba(57,255,20,0.18), inset 0 0 14px rgba(57,255,20,0.06)'
+                  : '0 0 16px rgba(255,159,28,0.26), inset 0 0 14px rgba(255,159,28,0.08)';
+              return `
+                <div style="box-sizing:border-box; width:100%; border-radius:16px; padding:16px 15px; background:${cardBg}; border:1.5px solid ${cardBorder}; box-shadow:${cardShadow}; display:flex; flex-direction:column; gap:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
+                      <div style="width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.05); border:1.5px solid ${lockColor}; box-shadow:0 0 12px ${lockColor}40;">
+                        <ha-icon icon="${isLocked ? 'mdi:lock' : 'mdi:lock-open-variant'}" style="color:${lockColor}; --mdc-icon-size:22px; width:auto; flex-shrink:0;"></ha-icon>
+                      </div>
+                      <div style="min-width:0;">
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15px; font-weight:800; letter-spacing:1.2px; color:#f8fafc;">FRONT DOOR</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:700; letter-spacing:0.6px; color:${lockColor}; margin-top:3px;">${lockLabel} &bull; TAP TO ${isLocked ? 'UNLOCK' : 'LOCK'}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; background:${doorColor}1c; border:1.5px solid ${doorColor}77; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:700; letter-spacing:0.7px; color:${doorColor}; white-space:nowrap; flex-shrink:0;">
+                      <span style="width:7px; height:7px; border-radius:50%; background:${doorColor}; box-shadow:0 0 8px ${doorColor};"></span>
+                      ${doorLabel}
+                    </div>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 12px; border-radius:11px; background:rgba(0,0,0,0.34); border:1px solid rgba(148,163,184,0.16);">
+                    <div>
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; letter-spacing:0.7px; color:#94a3b8; font-weight:700;">LAST ${isLocked ? 'LOCKED' : 'UNLOCKED'}</div>
+                      <div style="font-size:13px; color:#f1f5f9; margin-top:3px; font-weight:600;">${fmtTime(entity?.last_changed)}</div>
+                    </div>
+                    <div>
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; letter-spacing:0.7px; color:#94a3b8; font-weight:700;">LAST ${isOpen ? 'OPENED' : 'CLOSED'}</div>
+                      <div style="font-size:13px; color:#f1f5f9; margin-top:3px; font-weight:600;">${fmtTime(door?.last_changed)}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                    <div style="flex:1;">
+                      <div style="display:flex; justify-content:space-between; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; letter-spacing:0.8px; margin-bottom:5px;">
+                        <span style="color:#cbd5e1;">LOCK BATT</span>
+                        <span style="color:${lbColor}; font-weight:700;">${lockBatt}%</span>
+                      </div>
+                      <div style="height:7px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${lockBatt}%; background:${lbColor}; box-shadow:0 0 8px ${lbColor}; border-radius:999px;"></div>
+                      </div>
+                    </div>
+                    <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; letter-spacing:0.8px; color:#94a3b8; padding:5px 9px; border-radius:8px; border:1px solid rgba(148,163,184,0.24); background:rgba(255,255,255,0.03); white-space:nowrap;">
+                      HOLD: INFO
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 18px
+
+      - type: custom:button-card
+        entity: lock.side_door
+        triggers_update:
+          - lock.side_door
+          - binary_sensor.side_door_bt
+          - sensor.side_door_lock_battery
+          - sensor.side_door_bt_battery
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"body"'
+            - grid-template-columns: 1fr
+            - grid-template-rows: auto
+          custom_fields:
+            body:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          body: |
+            [[[
+              const fmtTime = (iso) => {
+                if (!iso) return 'N/A';
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return 'N/A';
+                const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+                let rel = 'just now';
+                if (diff >= 86400) {
+                  const days = Math.floor(diff / 86400);
+                  const hrs = Math.floor((diff % 86400) / 3600);
+                  rel = `${days}d ${hrs}h ago`;
+                } else if (diff >= 3600) {
+                  const hrs = Math.floor(diff / 3600);
+                  const mins = Math.floor((diff % 3600) / 60);
+                  rel = `${hrs}h ${mins}m ago`;
+                } else if (diff >= 60) {
+                  rel = `${Math.floor(diff / 60)}m ago`;
+                }
+                const clock = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                return `${rel} &bull; ${clock}`;
+              };
+              const battColor = (v) => v >= 60 ? '#39ff14' : (v >= 25 ? '#ff9f1c' : '#ff3b5c');
+              const st = entity?.state || 'unknown';
+              const isLocked = st === 'locked';
+              const lockColor = isLocked ? '#39ff14' : '#ff9f1c';
+              const lockLabel = isLocked ? 'LOCKED' : st.toUpperCase();
+              const door = states['binary_sensor.side_door_bt'];
+              const isOpen = door?.state === 'on';
+              const doorColor = isOpen ? '#ff3b5c' : '#00e5ff';
+              const doorLabel = isOpen ? 'OPEN' : 'CLOSED';
+              const lockBatt = Math.min(100, Math.max(0, parseInt(states['sensor.side_door_lock_battery']?.state ?? '0', 10) || 0));
+              const doorBatt = Math.min(100, Math.max(0, parseInt(states['sensor.side_door_bt_battery']?.state ?? '0', 10) || 0));
+              const lbColor = battColor(lockBatt);
+              const dbColor = battColor(doorBatt);
+              const cardBg = isOpen
+                ? 'linear-gradient(135deg, rgba(52,12,24,0.92), rgba(10,15,28,0.96))'
+                : isLocked
+                  ? 'linear-gradient(135deg, rgba(10,34,26,0.90), rgba(10,17,32,0.96))'
+                  : 'linear-gradient(135deg, rgba(46,26,8,0.92), rgba(10,16,30,0.96))';
+              const cardBorder = isOpen ? 'rgba(255,59,92,0.78)' : (isLocked ? 'rgba(57,255,20,0.55)' : 'rgba(255,159,28,0.75)');
+              const cardShadow = isOpen
+                ? '0 0 18px rgba(255,59,92,0.28), inset 0 0 16px rgba(255,59,92,0.10)'
+                : isLocked
+                  ? '0 0 14px rgba(57,255,20,0.18), inset 0 0 14px rgba(57,255,20,0.06)'
+                  : '0 0 16px rgba(255,159,28,0.26), inset 0 0 14px rgba(255,159,28,0.08)';
+              return `
+                <div style="box-sizing:border-box; width:100%; border-radius:16px; padding:16px 15px; background:${cardBg}; border:1.5px solid ${cardBorder}; box-shadow:${cardShadow}; display:flex; flex-direction:column; gap:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
+                      <div style="width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.05); border:1.5px solid ${lockColor}; box-shadow:0 0 12px ${lockColor}40;">
+                        <ha-icon icon="${isLocked ? 'mdi:lock' : 'mdi:lock-open-variant'}" style="color:${lockColor}; --mdc-icon-size:22px; width:auto; flex-shrink:0;"></ha-icon>
+                      </div>
+                      <div style="min-width:0;">
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15px; font-weight:800; letter-spacing:1.2px; color:#f8fafc;">SIDE DOOR</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:700; letter-spacing:0.6px; color:${lockColor}; margin-top:3px;">${lockLabel} &bull; TAP TO ${isLocked ? 'UNLOCK' : 'LOCK'}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; background:${doorColor}1c; border:1.5px solid ${doorColor}77; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:700; letter-spacing:0.7px; color:${doorColor}; white-space:nowrap; flex-shrink:0;">
+                      <span style="width:7px; height:7px; border-radius:50%; background:${doorColor}; box-shadow:0 0 8px ${doorColor};"></span>
+                      ${doorLabel}
+                    </div>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 12px; border-radius:11px; background:rgba(0,0,0,0.34); border:1px solid rgba(148,163,184,0.16);">
+                    <div>
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; letter-spacing:0.7px; color:#94a3b8; font-weight:700;">LAST ${isLocked ? 'LOCKED' : 'UNLOCKED'}</div>
+                      <div style="font-size:13px; color:#f1f5f9; margin-top:3px; font-weight:600;">${fmtTime(entity?.last_changed)}</div>
+                    </div>
+                    <div>
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; letter-spacing:0.7px; color:#94a3b8; font-weight:700;">LAST ${isOpen ? 'OPENED' : 'CLOSED'}</div>
+                      <div style="font-size:13px; color:#f1f5f9; margin-top:3px; font-weight:600;">${fmtTime(door?.last_changed)}</div>
+                    </div>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; letter-spacing:0.8px; margin-bottom:5px;">
+                        <span style="color:#cbd5e1;">LOCK BATT</span>
+                        <span style="color:${lbColor}; font-weight:700;">${lockBatt}%</span>
+                      </div>
+                      <div style="height:7px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${lockBatt}%; background:${lbColor}; box-shadow:0 0 8px ${lbColor}; border-radius:999px;"></div>
+                      </div>
+                    </div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; letter-spacing:0.8px; margin-bottom:5px;">
+                        <span style="color:#cbd5e1;">SENSOR BATT</span>
+                        <span style="color:${dbColor}; font-weight:700;">${doorBatt}%</span>
+                      </div>
+                      <div style="height:7px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${doorBatt}%; background:${dbColor}; box-shadow:0 0 8px ${dbColor}; border-radius:999px;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 18px
+
+      - type: custom:button-card
+        entity: lock.back_door
+        triggers_update:
+          - lock.back_door
+          - binary_sensor.back_door1
+          - sensor.back_door_lock_battery
+          - sensor.back_door_bt_sensor_battery
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"body"'
+            - grid-template-columns: 1fr
+            - grid-template-rows: auto
+          custom_fields:
+            body:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          body: |
+            [[[
+              const fmtTime = (iso) => {
+                if (!iso) return 'N/A';
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return 'N/A';
+                const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+                let rel = 'just now';
+                if (diff >= 86400) {
+                  const days = Math.floor(diff / 86400);
+                  const hrs = Math.floor((diff % 86400) / 3600);
+                  rel = `${days}d ${hrs}h ago`;
+                } else if (diff >= 3600) {
+                  const hrs = Math.floor(diff / 3600);
+                  const mins = Math.floor((diff % 3600) / 60);
+                  rel = `${hrs}h ${mins}m ago`;
+                } else if (diff >= 60) {
+                  rel = `${Math.floor(diff / 60)}m ago`;
+                }
+                const clock = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                return `${rel} &bull; ${clock}`;
+              };
+              const battColor = (v) => v >= 60 ? '#39ff14' : (v >= 25 ? '#ff9f1c' : '#ff3b5c');
+              const st = entity?.state || 'unknown';
+              const isLocked = st === 'locked';
+              const lockColor = isLocked ? '#39ff14' : '#ff9f1c';
+              const lockLabel = isLocked ? 'LOCKED' : st.toUpperCase();
+              const door = states['binary_sensor.back_door1'];
+              const isOpen = door?.state === 'on';
+              const doorColor = isOpen ? '#ff3b5c' : '#00e5ff';
+              const doorLabel = isOpen ? 'OPEN' : 'CLOSED';
+              const lockBatt = Math.min(100, Math.max(0, parseInt(states['sensor.back_door_lock_battery']?.state ?? '0', 10) || 0));
+              const doorBatt = Math.min(100, Math.max(0, parseInt(states['sensor.back_door_bt_sensor_battery']?.state ?? '0', 10) || 0));
+              const lbColor = battColor(lockBatt);
+              const dbColor = battColor(doorBatt);
+              const cardBg = isOpen
+                ? 'linear-gradient(135deg, rgba(52,12,24,0.92), rgba(10,15,28,0.96))'
+                : isLocked
+                  ? 'linear-gradient(135deg, rgba(10,34,26,0.90), rgba(10,17,32,0.96))'
+                  : 'linear-gradient(135deg, rgba(46,26,8,0.92), rgba(10,16,30,0.96))';
+              const cardBorder = isOpen ? 'rgba(255,59,92,0.78)' : (isLocked ? 'rgba(57,255,20,0.55)' : 'rgba(255,159,28,0.75)');
+              const cardShadow = isOpen
+                ? '0 0 18px rgba(255,59,92,0.28), inset 0 0 16px rgba(255,59,92,0.10)'
+                : isLocked
+                  ? '0 0 14px rgba(57,255,20,0.18), inset 0 0 14px rgba(57,255,20,0.06)'
+                  : '0 0 16px rgba(255,159,28,0.26), inset 0 0 14px rgba(255,159,28,0.08)';
+              return `
+                <div style="box-sizing:border-box; width:100%; border-radius:16px; padding:16px 15px; background:${cardBg}; border:1.5px solid ${cardBorder}; box-shadow:${cardShadow}; display:flex; flex-direction:column; gap:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
+                      <div style="width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.05); border:1.5px solid ${lockColor}; box-shadow:0 0 12px ${lockColor}40;">
+                        <ha-icon icon="${isLocked ? 'mdi:lock' : 'mdi:lock-open-variant'}" style="color:${lockColor}; --mdc-icon-size:22px; width:auto; flex-shrink:0;"></ha-icon>
+                      </div>
+                      <div style="min-width:0;">
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15px; font-weight:800; letter-spacing:1.2px; color:#f8fafc;">BACK DOOR</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:700; letter-spacing:0.6px; color:${lockColor}; margin-top:3px;">${lockLabel} &bull; TAP TO ${isLocked ? 'UNLOCK' : 'LOCK'}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; background:${doorColor}1c; border:1.5px solid ${doorColor}77; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:700; letter-spacing:0.7px; color:${doorColor}; white-space:nowrap; flex-shrink:0;">
+                      <span style="width:7px; height:7px; border-radius:50%; background:${doorColor}; box-shadow:0 0 8px ${doorColor};"></span>
+                      ${doorLabel}
+                    </div>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 12px; border-radius:11px; background:rgba(0,0,0,0.34); border:1px solid rgba(148,163,184,0.16);">
+                    <div>
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; letter-spacing:0.7px; color:#94a3b8; font-weight:700;">LAST ${isLocked ? 'LOCKED' : 'UNLOCKED'}</div>
+                      <div style="font-size:13px; color:#f1f5f9; margin-top:3px; font-weight:600;">${fmtTime(entity?.last_changed)}</div>
+                    </div>
+                    <div>
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; letter-spacing:0.7px; color:#94a3b8; font-weight:700;">LAST ${isOpen ? 'OPENED' : 'CLOSED'}</div>
+                      <div style="font-size:13px; color:#f1f5f9; margin-top:3px; font-weight:600;">${fmtTime(door?.last_changed)}</div>
+                    </div>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; letter-spacing:0.8px; margin-bottom:5px;">
+                        <span style="color:#cbd5e1;">LOCK BATT</span>
+                        <span style="color:${lbColor}; font-weight:700;">${lockBatt}%</span>
+                      </div>
+                      <div style="height:7px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${lockBatt}%; background:${lbColor}; box-shadow:0 0 8px ${lbColor}; border-radius:999px;"></div>
+                      </div>
+                    </div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; letter-spacing:0.8px; margin-bottom:5px;">
+                        <span style="color:#cbd5e1;">SENSOR BATT</span>
+                        <span style="color:${dbColor}; font-weight:700;">${doorBatt}%</span>
+                      </div>
+                      <div style="height:7px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${doorBatt}%; background:${dbColor}; box-shadow:0 0 8px ${dbColor}; border-radius:999px;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 3. SPACER ──
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 18px
+
+      # ── 4. GARAGE & ALARMO TELEMETRY STRIP ──
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: cover.garage_door
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: garage_popup
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"info"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                info:
+                  - width: 100%
+                  - text-align: left
+            custom_fields:
+              info: |
+                [[[
+                  const st = entity?.state || 'unknown';
+                  const closed = st === 'closed';
+                  const color = closed ? '#00e5ff' : '#ff3b5c';
+                  const bdr = closed ? 'rgba(0, 229, 255, 0.45)' : 'rgba(255, 59, 92, 0.72)';
+                  const shd = closed ? '0 0 12px rgba(0, 229, 255, 0.14)' : '0 0 14px rgba(255, 59, 92, 0.24)';
+                  let rel = 'N/A';
+                  if (entity?.last_changed) {
+                    const d = new Date(entity.last_changed);
+                    if (!isNaN(d.getTime())) {
+                      const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+                      rel = diff >= 86400 ? `${Math.floor(diff / 86400)}d ago` : (diff >= 3600 ? `${Math.floor(diff / 3600)}h ago` : `${Math.max(1, Math.floor(diff / 60))}m ago`);
+                    }
+                  }
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:15px; padding:14px 12px; background:rgba(12,18,34,0.92); border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; align-items:center; gap:9px;">
+                      <ha-icon icon="${closed ? 'mdi:garage-variant' : 'mdi:garage-open-variant'}" style="color:${color}; --mdc-icon-size:23px; width:auto; flex-shrink:0; filter:drop-shadow(0 0 6px ${color}66);"></ha-icon>
+                      <div style="min-width:0;">
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; color:#cbd5e1; letter-spacing:0.8px; font-weight:700;">GARAGE DOOR</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:13px; font-weight:800; color:${color}; margin-top:2px;">${st.toUpperCase()}</div>
+                        <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${rel} &bull; open hud</div>
+                      </div>
+                    </div>
+                  `;
+                ]]]
+
+          - type: custom:button-card
+            entity: alarm_control_panel.alarmo
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: alarm_popup
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"info"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                info:
+                  - width: 100%
+                  - text-align: left
+            custom_fields:
+              info: |
+                [[[
+                  const s = entity?.state || 'unknown';
+                  const color = s === 'triggered' ? '#ff3b5c' : (s === 'disarmed' ? '#c084fc' : '#39ff14');
+                  const bdr = s === 'triggered' ? 'rgba(255, 59, 92, 0.78)' : (s === 'disarmed' ? 'rgba(192, 132, 252, 0.48)' : 'rgba(57, 255, 20, 0.58)');
+                  const shd = s === 'triggered' ? '0 0 16px rgba(255, 59, 92, 0.28)' : (s === 'disarmed' ? '0 0 12px rgba(192, 132, 252, 0.16)' : '0 0 14px rgba(57, 255, 20, 0.18)');
+                  const label = s.replace(/_/g, ' ').toUpperCase();
+                  const by = entity?.attributes?.changed_by;
+                  const sub = by ? `by ${by}` : 'tap for panel';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:15px; padding:14px 12px; background:rgba(12,18,34,0.92); border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; align-items:center; gap:9px;">
+                      <ha-icon icon="${s === 'disarmed' ? 'mdi:shield-off-outline' : 'mdi:shield-check'}" style="color:${color}; --mdc-icon-size:23px; width:auto; flex-shrink:0; filter:drop-shadow(0 0 6px ${color}66);"></ha-icon>
+                      <div style="min-width:0;">
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; color:#cbd5e1; letter-spacing:0.8px; font-weight:700;">ALARMO</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:13px; font-weight:800; color:${color}; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${label}</div>
+                        <div style="font-size:11px; color:#94a3b8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sub}</div>
+                      </div>
+                    </div>
+                  `;
+                ]]]

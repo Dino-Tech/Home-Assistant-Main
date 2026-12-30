@@ -1,15 +1,18 @@
 - id: '1761877868563'
   alias: '[Presence] Darren Arrives - Office Actions'
-  description: Actions when Darren arrives home and enters the office.
+  description: Actions when Darren arrives home (after confirmed departure) and enters the office, blocked while sleeping or in bed.
   triggers:
-  - entity_id: person.darren
-    not_from:
-    - unknown
-    - unavailable
-    to: home
-    trigger: state
-    for:
-      seconds: 10
+  - trigger: state
+    entity_id: input_boolean.darren_home
+    from: 'off'
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id: input_boolean.house_mode_sleep
+    state: 'off'
+  - condition: state
+    entity_id: binary_sensor.bed_occupancy_sensor
+    state: 'off'
   actions:
   - wait_for_trigger:
     - entity_id: binary_sensor.office_motion_sensors
@@ -22,6 +25,12 @@
   - condition: state
     entity_id: person.darren
     state: home
+  - condition: state
+    entity_id: input_boolean.house_mode_sleep
+    state: 'off'
+  - condition: state
+    entity_id: binary_sensor.bed_occupancy_sensor
+    state: 'off'
   - target:
       entity_id:
       - fan.hallway_fan

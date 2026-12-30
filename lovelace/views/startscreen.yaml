@@ -1,0 +1,106 @@
+---
+#id: screen
+title: StartScreen
+path: startscreen
+background: black
+icon: mdi:clock-check
+type: panel
+badges: []
+cards:
+  - type: vertical-stack
+    cards:
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: calc(45vh - 85px)
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            color_type: blank-card
+            styles:
+              card:
+                - width: 20px
+          - type: custom:button-card
+            entity: sensor.notification_alerts
+            name: NOTIFICATIONS
+            show_name: true
+            show_icon: true
+            show_state: false
+            styles:
+              card:
+                - background-color: >
+                    [[[ if (entity.state !== "ALL CLEAR") { return "#c80404"; } else { return
+                    "rgba(67, 73, 82, 0.9)"; } ]]]
+                - border-radius: 16px !important
+                - box-shadow: >
+                    12px 12px 24px rgba(0, 0, 0, 0.5), -4px -4px 8px rgba(255, 255, 255,
+                    0.1), inset -4px -4px 8px rgba(0, 0, 0, 0.2), inset 4px 4px 8px
+                    rgba(255, 255, 255, 0.2) !important
+                - overflow: hidden !important
+                - padding: 6px 10px 10px 10px !important
+                - color: >
+                    [[[ if (entity.state === "") { return "rgb(255, 255, 255)"; } else {  
+                    return "rgb(255, 255, 255)"; } ]]]
+                - white-space: normal
+                - position: relative !important
+                - font-size: 20px
+              name:
+                - font-weight: bold
+                - text-align: center
+                - font-size: 23px
+                - margin-top: 0
+              label:
+                - white-space: normal
+                - display: block
+                - max-width: 100%
+                - padding-top: 5px
+                - text-align: center
+              icon:
+                - color: >
+                    [[[ if (entity.state === "") { return "rgb(38, 141, 53)"; } else {
+                    return "rgb(255, 255, 255)"; } ]]]
+                - width: 70px
+                - height: 70px
+                - margin: 5px 0
+            icon: >
+              [[[ if (entity.state !== "ALL CLEAR") { return "mdi:alert-circle"; } else { return
+              "mdi:hand-okay"; } ]]]
+            show_label: true
+            label: >
+              [[[ if (entity.state !== "") { return entity.state; } else { return "All
+              CLEAR"; } ]]]
+            tap_action:
+              action: navigate
+              navigation_path: /lovelace/0
+            hold_action:
+              action: navigate
+              navigation_path: /lovelace/0
+            uix:
+              style: |
+                ha-card::after {
+                  content: '' !important;
+                  position: absolute !important;
+                  width: 100px !important;
+                  height: 100% !important;
+                  background: linear-gradient(
+                    to right,
+                    rgba(255, 255, 255, 0) 0%,
+                    rgba(255, 255, 255, 0.15) 50%,
+                    rgba(255, 255, 255, 0) 100%
+                  ) !important;
+                  transform: skewX(-15deg) translateX(50px) !important;
+                  top: 0 !important;
+                  left: -20px !important;
+                  z-index: 1 !important;
+                }
+          - type: custom:button-card
+            color_type: blank-card
+            styles:
+              card:
+                - width: 20px
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 280px

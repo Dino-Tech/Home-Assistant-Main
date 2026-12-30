@@ -1,0 +1,34 @@
+---
+#id: plex
+title: Plex
+path: plex
+background: black
+icon: mdi:plex
+type: panel
+badges: []
+cards:
+  - type: custom:vertical-stack-in-card
+    cards:
+      - type: custom:recently-added-media-card
+        server_type: plex
+        plex_url: !secret plex_url
+        plex_token: !secret plex_token
+        movies_count: 5
+        shows_count: 5
+        cycle_interval: 8
+        title: Recently Added
+        theme: auto
+        fill_height: false
+        card_height: 500
+        mobile_mode: "on"
+        tmdb_api_key: !secret tmdb_api_key
+      - type: tile
+        entity: input_boolean.auto_card_backz
+        features_position: bottom
+        vertical: true
+        name: BACK
+        icon: fa6-solid:backward-fast
+        hide_state: true
+        tap_action:
+          action: navigate
+          navigation_path: /lovelace/home

@@ -1,0 +1,326 @@
+# Popup: alarm_popup (source group: 01_security_garage.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: alarm_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 16px 13px 14px 13px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 8%, rgba(168, 85, 247, 0.16), rgba(7, 11, 20, 0.96) 64%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.45) !important;
+          box-shadow: 0 0 22px rgba(0, 229, 255, 0.24), inset 0 0 28px rgba(168, 85, 247, 0.06) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. SECURITY HEADER HUD ──
+      - type: custom:button-card
+        entity: alarm_control_panel.alarmo
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        extra_styles: |
+          @keyframes alarmPulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(255,59,92,0.35); }
+            50% { box-shadow: 0 0 26px rgba(255,59,92,0.85); }
+          }
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 12px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const s = entity?.state || 'unknown';
+              const armed = s.startsWith('armed');
+              const color = s === 'triggered' ? '#ff3b5c'
+                : (s === 'pending' || s === 'arming') ? '#ff9f1c'
+                : armed ? '#39ff14'
+                : s === 'disarmed' ? '#c084fc' : '#64748b';
+              const icon = s === 'triggered' ? 'mdi:alarm-light'
+                : armed ? 'mdi:shield-lock'
+                : (s === 'pending' || s === 'arming') ? 'mdi:shield-sync'
+                : 'mdi:shield-off-outline';
+              const label = s.replace(/_/g, ' ').toUpperCase();
+              const by = entity?.attributes?.changed_by;
+              const fmtRel = (iso) => {
+                if (!iso) return 'N/A';
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return 'N/A';
+                const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+                if (diff >= 86400) return `${Math.floor(diff / 86400)}d ${Math.floor((diff % 86400) / 3600)}h ago`;
+                if (diff >= 3600) return `${Math.floor(diff / 3600)}h ${Math.floor((diff % 3600) / 60)}m ago`;
+                if (diff >= 60) return `${Math.floor(diff / 60)}m ago`;
+                return 'just now';
+              };
+              const classes = ['motion', 'door', 'window', 'opening', 'smoke'];
+              const sensors = Object.values(states).filter(e =>
+                e.entity_id.startsWith('binary_sensor.') && classes.includes(e.attributes?.device_class));
+              const active = sensors.filter(e => e.state === 'on');
+              const recent = sensors
+                .filter(e => e.state !== 'unavailable' && e.state !== 'unknown')
+                .sort((a, b) => new Date(b.last_changed) - new Date(a.last_changed))[0];
+              const actColor = active.length ? '#ff9f1c' : '#39ff14';
+              const recentName = recent ? (recent.attributes?.friendly_name || recent.entity_id) : 'N/A';
+              const pulse = s === 'triggered' ? 'animation: alarmPulse 1.2s ease-in-out infinite;' : `box-shadow:0 0 14px ${color}44;`;
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12.5px; font-weight:700; letter-spacing:2.2px; color:#7dd3fc; text-shadow:0 0 10px rgba(0,229,255,0.55);">
+                    SECURITY COMMAND &bull; NEON HUD
+                  </div>
+                  <div style="display:flex; align-items:center; gap:12px; width:100%; padding:11px 13px; border-radius:16px; background:linear-gradient(135deg, ${color}1f, rgba(10,16,30,0.94)); border:1px solid ${color}aa; ${pulse} box-sizing:border-box;">
+                    <div style="width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.04); border:1px solid ${color};">
+                      <ha-icon icon="${icon}" style="color:${color}; --mdc-icon-size:24px; filter:drop-shadow(0 0 6px ${color});"></ha-icon>
+                    </div>
+                    <div style="min-width:0; flex:1;">
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15px; font-weight:700; letter-spacing:1.4px; color:${color}; text-shadow:0 0 8px ${color}88;">${label}</div>
+                      <div style="font-size:11px; color:#cbd5e1; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${by ? `by ${by} &bull; ` : ''}${fmtRel(entity?.last_changed)}</div>
+                    </div>
+                  </div>
+                  <div style="display:grid; grid-template-columns:auto 1fr; gap:8px; width:100%; align-items:center;">
+                    <div style="display:flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:${actColor}18; border:1px solid ${actColor}66; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:600; letter-spacing:0.8px; color:${actColor}; white-space:nowrap;">
+                      <span style="width:6px; height:6px; border-radius:50%; background:${actColor}; box-shadow:0 0 7px ${actColor};"></span>
+                      ${active.length} ACTIVE
+                    </div>
+                    <div style="min-width:0; padding:4px 10px; border-radius:999px; background:rgba(0,229,255,0.06); border:1px solid rgba(0,229,255,0.30); font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; letter-spacing:0.6px; color:#7dd3fc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                      LAST: ${recentName} &bull; ${fmtRel(recent?.last_changed)}
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 2. ALARMO KEYPAD / ARM CONTROLS ──
+      - type: custom:alarmo-card
+        entity: alarm_control_panel.alarmo
+        keep_keypad_visible: false
+        button_scale_keypad: 1.2
+        button_scale_actions: 1.0
+        uix:
+          style: |
+            ha-card {
+              --ha-card-background: rgba(11, 18, 34, 0.82);
+              background: rgba(11, 18, 34, 0.82) !important;
+              border: 1px solid rgba(168, 85, 247, 0.40) !important;
+              border-radius: 16px !important;
+              box-shadow: 0 0 12px rgba(168, 85, 247, 0.16) !important;
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif;
+              --mdc-theme-primary: #00e5ff;
+              --primary-color: #00e5ff;
+            }
+
+      # ── 3. SPACER ──
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 12px
+
+      # ── 4. SENSOR FEED TITLE ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 2px 8px 2px
+          grid:
+            - grid-template-areas: '"t"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            t:
+              - width: 100%
+        custom_fields:
+          t: |
+            [[[
+              return `
+                <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; letter-spacing:1.6px;">
+                  <span style="color:#7dd3fc; text-shadow:0 0 8px rgba(0,229,255,0.45);">RECENT SENSOR ACTIVITY</span>
+                  <span style="color:#64748b;">HOLD: HISTORY</span>
+                </div>
+              `;
+            ]]]
+
+      # ── 5. LIVE SENSOR ACTIVITY FEED (12 MOST RECENT) ──
+      - type: custom:auto-entities
+        card:
+          type: grid
+          columns: 2
+          square: false
+        card_param: cards
+        filter:
+          include:
+            - domain: binary_sensor
+              attributes:
+                device_class: motion
+              options: &alarm_sensor_tile
+                type: custom:button-card
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: more-info
+                hold_action:
+                  action: more-info
+                styles:
+                  card:
+                    - background: |
+                        [[[
+                          const on = entity?.state === 'on';
+                          const recent = entity?.last_changed && (Date.now() - new Date(entity.last_changed).getTime()) < 600000;
+                          if (on) return 'linear-gradient(135deg, rgba(60,14,24,0.90), rgba(12,16,28,0.94))';
+                          if (recent) return 'linear-gradient(135deg, rgba(48,30,8,0.86), rgba(12,16,28,0.94))';
+                          return 'rgba(11,18,34,0.82)';
+                        ]]]
+                    - border: |
+                        [[[
+                          const on = entity?.state === 'on';
+                          const recent = entity?.last_changed && (Date.now() - new Date(entity.last_changed).getTime()) < 600000;
+                          if (on) return '1px solid rgba(255,59,92,0.75)';
+                          if (recent) return '1px solid rgba(255,159,28,0.60)';
+                          return '1px solid rgba(0,229,255,0.20)';
+                        ]]]
+                    - box-shadow: |
+                        [[[
+                          return entity?.state === 'on' ? '0 0 12px rgba(255,59,92,0.30)' : 'none';
+                        ]]]
+                    - border-radius: 12px
+                    - padding: 9px 10px
+                  grid:
+                    - grid-template-areas: '"row"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    row:
+                      - width: 100%
+                      - text-align: left
+                      - min-width: 0
+                custom_fields:
+                  row: |
+                    [[[
+                      const dc = entity?.attributes?.device_class || '';
+                      const on = entity?.state === 'on';
+                      const unavail = ['unavailable', 'unknown'].includes(entity?.state);
+                      const icons = {
+                        motion: on ? 'mdi:motion-sensor' : 'mdi:motion-sensor-off',
+                        door: on ? 'mdi:door-open' : 'mdi:door-closed',
+                        window: on ? 'mdi:window-open-variant' : 'mdi:window-closed-variant',
+                        opening: on ? 'mdi:square-rounded-outline' : 'mdi:square-rounded',
+                        smoke: on ? 'mdi:smoke-detector-alert' : 'mdi:smoke-detector'
+                      };
+                      const labels = {
+                        motion: on ? 'MOTION' : 'CLEAR',
+                        door: on ? 'OPEN' : 'CLOSED',
+                        window: on ? 'OPEN' : 'CLOSED',
+                        opening: on ? 'OPEN' : 'CLOSED',
+                        smoke: on ? 'SMOKE' : 'CLEAR'
+                      };
+                      const recent = entity?.last_changed && (Date.now() - new Date(entity.last_changed).getTime()) < 600000;
+                      const color = unavail ? '#64748b' : on ? '#ff3b5c' : recent ? '#ff9f1c' : '#00e5ff';
+                      const state = unavail ? 'OFFLINE' : (labels[dc] || (on ? 'ON' : 'OFF'));
+                      let rel = 'N/A';
+                      if (entity?.last_changed) {
+                        const d = new Date(entity.last_changed);
+                        if (!isNaN(d.getTime())) {
+                          const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+                          rel = diff >= 86400 ? `${Math.floor(diff / 86400)}d ago`
+                            : diff >= 3600 ? `${Math.floor(diff / 3600)}h ${Math.floor((diff % 3600) / 60)}m ago`
+                            : diff >= 60 ? `${Math.floor(diff / 60)}m ago` : 'just now';
+                          rel += ` &bull; ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+                        }
+                      }
+                      const name = (entity?.attributes?.friendly_name || entity?.entity_id || '').replace(/ (sensor|contact|motion sensor)$/i, '');
+                      return `
+                        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                          <ha-icon icon="${icons[dc] || 'mdi:radar'}" style="color:${color}; --mdc-icon-size:18px; flex-shrink:0; filter:drop-shadow(0 0 5px ${color}88);"></ha-icon>
+                          <div style="min-width:0; flex:1;">
+                            <div style="font-size:11.5px; font-weight:600; color:#f1f5f9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${name}</div>
+                            <div style="display:flex; justify-content:space-between; gap:4px; margin-top:2px;">
+                              <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.6px; color:${color};">${state}</span>
+                            </div>
+                            <div style="font-size:9.5px; color:#94a3b8; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${rel}</div>
+                          </div>
+                        </div>
+                      `;
+                    ]]]
+            - domain: binary_sensor
+              attributes:
+                device_class: door
+              options: *alarm_sensor_tile
+            - domain: binary_sensor
+              attributes:
+                device_class: window
+              options: *alarm_sensor_tile
+            - domain: binary_sensor
+              attributes:
+                device_class: opening
+              options: *alarm_sensor_tile
+            - domain: binary_sensor
+              attributes:
+                device_class: smoke
+              options: *alarm_sensor_tile
+        sort:
+          method: last_changed
+          reverse: true
+          count: 12

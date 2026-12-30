@@ -1,4 +1,4 @@
-﻿- id: switch_patio_mister_control
+- id: switch_patio_mister_control
   alias: '[SWITCH] Patio Mister Control (Cycle & Timer)'
   description: Cycles mister for 10s on / 50s off. Auto-off after 10 mins.
   triggers:
@@ -22,39 +22,65 @@
       - condition: trigger
         id: turn_on
       sequence:
-      - entity_id: fan.patio_fan
-        action: fan.turn_on
+      - action: fan.turn_on
+        continue_on_error: true
+        target:
+          entity_id: fan.patio_fan
       - repeat:
           while:
           - condition: state
             entity_id: input_boolean.patio_mister_switch
             state: 'on'
+          - condition: template
+            value_template: "{{ states('switch.patio_mister_2') not in ['unavailable', 'unknown'] }}"
           sequence:
-          - entity_id: switch.patio_mister_2
-            action: switch.turn_on
+          - action: switch.turn_on
+            continue_on_error: true
+            target:
+              entity_id: switch.patio_mister_2
           - delay:
               seconds: 10
-          - entity_id: switch.patio_mister_2
-            action: switch.turn_off
+          - action: switch.turn_off
+            continue_on_error: true
+            target:
+              entity_id: switch.patio_mister_2
           - delay:
               seconds: 50
     - conditions:
       - condition: trigger
         id: timer_expired
       sequence:
-      - entity_id: input_boolean.patio_mister_switch
-        action: input_boolean.turn_off
+      - action: input_boolean.turn_off
+        continue_on_error: true
+        target:
+          entity_id: input_boolean.patio_mister_switch
     - conditions:
       - condition: trigger
         id: turn_off
       sequence:
-      - entity_id: fan.patio_fan
-        action: fan.turn_off
-      - entity_id: switch.patio_mister_2
-        action: switch.turn_off
+      - action: fan.turn_off
+        continue_on_error: true
+        target:
+          entity_id: fan.patio_fan
+      - if:
+        - condition: template
+          value_template: "{{ states('switch.patio_mister_2') not in ['unavailable', 'unknown'] }}"
+        then:
+        - action: switch.turn_off
+          continue_on_error: true
+          target:
+            entity_id: switch.patio_mister_2
     default:
-    - entity_id: fan.patio_fan
-      action: fan.turn_off
-    - entity_id: switch.patio_mister_2
-      action: switch.turn_off
+    - action: fan.turn_off
+      continue_on_error: true
+      target:
+        entity_id: fan.patio_fan
+    - if:
+      - condition: template
+        value_template: "{{ states('switch.patio_mister_2') not in ['unavailable', 'unknown'] }}"
+      then:
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: switch.patio_mister_2
   mode: restart

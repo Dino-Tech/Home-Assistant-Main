@@ -1,0 +1,37 @@
+title: WeatherAlert
+path: weatheralert
+background: black
+icon: mdi:alert-box-outline
+type: panel
+badges: []
+cards:
+  - type: custom:actions-card
+    card:
+      type: markdown
+      title: Active Weather Alerts
+      content: |
+        {%- set api_ok = is_state('binary_sensor.nws_alerts_api_status', 'on') -%}
+        {%- set upd_ts = as_timestamp(states('sensor.nws_alerts_last_updated'), none) -%}
+        {%- set alerts = state_attr('sensor.nws_alerts_alerts', 'Alerts') -%}
+        <font color="{{ '#39ff14' if api_ok else '#ff3b5c' }}">●</font> <b>GPS LOCKED</b> &middot; NWS API {{ 'Online' if api_ok else 'Offline' }}{%- if upd_ts %} &middot; Updated {{ (upd_ts | timestamp_custom('%I:%M %p', true)).lstrip('0') }}{%- endif %}
+
+        ---
+
+        {% if alerts -%}
+          {%- for alert in alerts -%}
+        <h2><font color="#D32F2F">{{ alert.Event | upper }}</font></h2>
+
+        <b>Severity:</b> {{ alert.Severity }}<br>
+        <b>Expires:</b> {{ as_timestamp(alert.Expires) | timestamp_custom('%A %I:%M %p') }}<br><br>
+
+        {{ alert.Description }}
+
+        ---
+          {%- endfor -%}
+        {%- else -%}
+        ## ✅ No Active Alerts
+        The skies are clear in Madisonville.
+        {%- endif -%}
+    tap_action:
+      action: navigate
+      navigation_path: /lovelace/0

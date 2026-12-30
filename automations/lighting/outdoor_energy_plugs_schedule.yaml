@@ -1,0 +1,50 @@
+- id: "1765251670001"
+  alias: "[Lighting] Outdoor Energy Plugs Schedule"
+  description: >-
+    Turns Outdoor Energy Plug 1 and 2 on at sunset + 15 minutes, and turns outdoor
+    plugs plus seasonal indoor plugs off at 11:00 PM when away or on vacation
+    (when home, Good Night turns them off).
+  triggers:
+    - trigger: sun
+      event: sunset
+      offset: "+00:15:00"
+      id: sunset_on
+    - trigger: time
+      at: "23:00:00"
+      id: away_bedtime_off
+  conditions: []
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: sunset_on
+          sequence:
+            - action: switch.turn_on
+              continue_on_error: true
+              target:
+                entity_id:
+                  - switch.outdoor_energy_plug_1
+                  - switch.outdoor_energy_plug_2
+        - conditions:
+            - condition: trigger
+              id: away_bedtime_off
+            - condition: or
+              conditions:
+                - condition: state
+                  entity_id: input_select.house_mode
+                  state:
+                    - away
+                    - vacation
+                - condition: state
+                  entity_id: group.person_group
+                  state: not_home
+          sequence:
+            - action: homeassistant.turn_off
+              continue_on_error: true
+              target:
+                entity_id:
+                  - switch.outdoor_energy_plug_1
+                  - switch.outdoor_energy_plug_2
+                  - switch.subwoofer # Christmas Tree seasonal
+                  - light.foyer_accent_lights # Christmas Foyer table seasonal
+  mode: single

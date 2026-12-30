@@ -1,0 +1,181 @@
+# View: Kiosk Music (Music Assistant Player + Neon Return Bar)  path: /dashboard-test/kiosk-music
+type: panel
+path: kiosk-music
+title: Kiosk Music
+icon: mdi:music-circle
+cards:
+  - type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          display: flex !important;
+          flex-direction: column !important;
+          height: 100dvh !important;
+          max-height: 100dvh !important;
+          width: 100% !important;
+          background: #060a14 !important;
+          border: none !important;
+          border-radius: 0 !important;
+          overflow: hidden !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        ha-card > div {
+          display: flex !important;
+          flex-direction: column !important;
+          height: 100% !important;
+          width: 100% !important;
+        }
+        hui-horizontal-stack-card {
+          flex: 0 0 56px !important;
+          height: 56px !important;
+          display: block !important;
+          background: #080d18 !important;
+          border-bottom: 1.5px solid rgba(0, 229, 255, 0.30) !important;
+          padding: 8px 14px !important;
+          box-sizing: border-box !important;
+        }
+        mass-player-card {
+          flex: 1 1 auto !important;
+          min-height: 0 !important;
+          display: block !important;
+        }
+    cards:
+      # ── 1. 56px NEON HUD TOP NAVIGATION BAR ──
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            name: "← HOME"
+            icon: mdi:home-floor-a
+            layout: icon_name
+            tap_action:
+              action: navigate
+              navigation_path: "[[[ return sessionStorage.getItem('neon_kiosk_home_path') || '/dashboard-test/kiosk-den'; ]]]"
+            styles:
+              card:
+                - height: 40px
+                - border-radius: 12px
+                - background: rgba(0, 229, 255, 0.14)
+                - border: 1.5px solid rgba(0, 229, 255, 0.72)
+                - overflow: visible
+              icon:
+                - color: "#00e5ff"
+                - width: 18px
+              name:
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - font-size: 11px
+                - font-weight: 800
+                - letter-spacing: 0.9px
+                - color: "#e0f2fe"
+
+          - type: custom:button-card
+            name: "MUSIC · NEON HUD"
+            show_icon: false
+            tap_action:
+              action: none
+            styles:
+              card:
+                - height: 40px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              name:
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - font-size: 13px
+                - font-weight: 800
+                - letter-spacing: 1.4px
+                - color: "#e0f2fe"
+                - text-shadow: 0 0 12px rgba(0, 229, 255, 0.55)
+
+          - type: custom:button-card
+            name: CAMERAS
+            icon: mdi:cctv
+            layout: icon_name
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-test/kiosk-cams
+            styles:
+              card:
+                - height: 40px
+                - border-radius: 12px
+                - background: rgba(15, 23, 42, 0.92)
+                - border: 1.5px solid rgba(0, 229, 255, 0.45)
+                - overflow: visible
+              icon:
+                - color: "#00e5ff"
+                - width: 18px
+              name:
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - font-size: 10.5px
+                - font-weight: 800
+                - letter-spacing: 0.8px
+                - color: "#cbd5e1"
+
+          - type: custom:button-card
+            name: SAVER
+            icon: mdi:television-shimmer
+            layout: icon_name
+            tap_action:
+              action: navigate
+              navigation_path: /lovelace/screen
+            styles:
+              card:
+                - height: 40px
+                - border-radius: 12px
+                - background: rgba(15, 23, 42, 0.92)
+                - border: 1.5px solid rgba(148, 163, 184, 0.32)
+                - overflow: visible
+              icon:
+                - color: "#94a3b8"
+                - width: 18px
+              name:
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - font-size: 10.5px
+                - font-weight: 800
+                - letter-spacing: 0.8px
+                - color: "#cbd5e1"
+
+      # ── 2. FULL-SCREEN MUSIC ASSISTANT PLAYER CARD (744px = 688px + 56px own navbar) ──
+      - type: custom:mass-player-card
+        entities:
+          - media_player.everywhere_music_assistant
+          - media_player.front_group
+          - media_player.kitchen_displays_music_assistant
+          - media_player.garage_speakers_5
+          - media_player.bedroom_stereo
+          - media_player.office_display_music_assistant
+          - media_player.den_ceiling_speakers
+        expressive_scheme: content
+        panel: true
+        sync_player_across_dashboard: true
+        media_browser:
+          default_enqueue_mode: play_now_clear_queue
+          favorites:
+            podcasts:
+              enabled: false
+            audiobooks:
+              enabled: false
+            albums:
+              enabled: false
+          recommendations:
+            providers:
+              - ""
+          hide:
+            play_now_clear_queue_button: false
+            add_to_queue_button: false
+          recents:
+            album:
+              enabled: false
+            audiobooks:
+              enabled: false
+            podcasts:
+              enabled: false
+        expressive: true
+        download_local: true
+        default_section: music_player
+        uix:
+          style: |
+            ha-card {
+              --mass-player-card-height: calc(100dvh - 112px) !important;
+              border-radius: 0 !important;
+            }

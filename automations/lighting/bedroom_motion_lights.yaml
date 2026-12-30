@@ -1,4 +1,4 @@
-﻿- id: '1761876381224'
+- id: '1761876381224'
   alias: '[Motion] Bedroom Motion Lights'
   description: Manage bedroom lighting based on motion, time, and door state.
   triggers:
@@ -64,8 +64,15 @@
       target:
         entity_id: light.darrens_nightstand_light
     - wait_template: "{{ is_state('binary_sensor.ensuite_motion_sensors', 'off')\n
-        \  and not is_state('media_player.ensuite_tv', 'playing') }}\n   "
+        \  and not is_state('media_player.ensuite_tv_3_music_assistant', 'playing')\n
+        \  and not is_state('media_player.ensuite_tv_2', 'on') }}\n   "
     - delay: 1800
+    - condition: state
+      entity_id: light.jacuzzi_downlight
+      state: 'off'
+    - condition: state
+      entity_id: input_boolean.donna_s_alarm_triggered_today
+      state: "off"
     - action: light.turn_off
       target:
         entity_id: light.donnas_light

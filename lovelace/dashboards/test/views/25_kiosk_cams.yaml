@@ -1,0 +1,67 @@
+# View: Kiosk Exterior Cameras (Strictly Single-Stream Full-Bleed 16:9 + 80px Neon HUD Footer)
+# path: /dashboard-test/kiosk-cams
+type: panel
+path: kiosk-cams
+title: Kiosk Cameras
+icon: mdi:cctv
+cards:
+  - type: custom:neon-kiosk-cameras-card
+    select_entity: input_select.camera_hud_view
+    home_path: /dashboard-test/kiosk-den
+    default_camera: driveway
+    exterior:
+      - id: driveway
+        name: DRIVEWAY
+        icon: mdi:road-variant
+        entity: camera.driveway_cam_0
+        motion:
+          - binary_sensor.side_motion_sensor
+          - binary_sensor.driveway_motion
+      - id: frontyard
+        name: FRONT YARD
+        icon: mdi:cctv
+        entity: camera.go2rtc_streams_front_yard
+        motion:
+          - binary_sensor.front_yard_motion
+      - id: porch
+        name: PORCH
+        icon: mdi:cctv
+        entity: camera.go2rtc_streams_front_door
+        motion:
+          - binary_sensor.porch_motion_sensor
+          - binary_sensor.front_door_motion
+      - id: garage
+        name: GARAGE
+        icon: mdi:garage-variant
+        entity: camera.garage_cam_0
+        motion:
+          - binary_sensor.garage_motion_sensors
+      - id: patio
+        name: PATIO
+        icon: mdi:patio-heater
+        entity: camera.patio_camera
+        motion:
+          - binary_sensor.back_motion
+          - binary_sensor.backyard_cam2_motion
+      - id: backyard
+        name: BACKYARD
+        icon: mdi:pine-tree
+        entity: camera.backyard_camera
+        motion:
+          - binary_sensor.backyard_camera_motion
+    interior:
+      - id: entryway
+        name: ENTRYWAY
+        entity: camera.go2rtc_streams_entryway_cam_0
+      - id: den
+        name: DEN
+        entity: camera.den_cam_0
+      - id: kitchen
+        name: KITCHEN
+        entity: camera.go2rtc_streams_kitchen_cam_0
+      - id: hallway
+        name: HALLWAY
+        entity: camera.go2rtc_streams_hallway_cam_0
+      - id: rambo
+        name: RAMBO
+        entity: camera.go2rtc_streams_rambo_cam

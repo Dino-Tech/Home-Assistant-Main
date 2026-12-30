@@ -1,0 +1,255 @@
+# Popup: donna_battery_popup (source group: 02_people_health.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: donna_battery_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: Donna's Phone
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 22px 18px 18px 18px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 50% 14%, rgba(168, 85, 247, 0.24), transparent 56%),
+            radial-gradient(circle at 82% 84%, rgba(236, 72, 153, 0.14), rgba(9, 7, 22, 0.97) 68%) !important;
+          border: 1.5px solid rgba(192, 132, 252, 0.58) !important;
+          box-shadow: 0 0 24px rgba(168, 85, 247, 0.34), inset 0 0 30px rgba(236, 72, 153, 0.09) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      - type: custom:button-card
+        entity: sensor.pixel_10a_battery_level
+        triggers_update:
+          - sensor.pixel_10a_battery_level
+          - sensor.pixel_10a_battery_state
+          - sensor.pixel_10a_charger_type
+          - sensor.pixel_10a_battery_health
+          - sensor.pixel_10a_battery_temperature
+          - sensor.pixel_10a_battery_power
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        extra_styles: |
+          @keyframes neonPulse {
+            0%, 100% { filter: drop-shadow(0 0 7px currentColor) drop-shadow(0 0 16px currentColor); opacity: 1; }
+            50% { filter: drop-shadow(0 0 12px currentColor) drop-shadow(0 0 26px currentColor); opacity: 0.88; }
+          }
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hud"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hud:
+              - width: 100%
+        custom_fields:
+          hud: |
+            [[[
+              const pct = Math.max(0, Math.min(100, Number(states['sensor.pixel_10a_battery_level']?.state ?? 0)));
+              const rawState = String(states['sensor.pixel_10a_battery_state']?.state ?? 'unknown').toLowerCase();
+              const rawCharger = String(states['sensor.pixel_10a_charger_type']?.state ?? 'none').toLowerCase();
+              const rawHealth = String(states['sensor.pixel_10a_battery_health']?.state ?? 'unknown').toLowerCase();
+              const rawTemp = Number(states['sensor.pixel_10a_battery_temperature']?.state);
+              const tempStr = Number.isFinite(rawTemp) ? `${((rawTemp * 9 / 5) + 32).toFixed(0)}°F` : '';
+              const rawPwr = Number(states['sensor.pixel_10a_battery_power']?.state);
+              const pwrText = Number.isFinite(rawPwr) ? `${rawPwr > 0 ? '+' : ''}${rawPwr.toFixed(1)} W` : '—';
+              const pwrColor = Number.isFinite(rawPwr) && rawPwr > 0 ? '#ff4fd8' : '#c084fc';
+
+              const isCharging = rawState === 'charging';
+              const color = isCharging ? '#ff4fd8'
+                : pct >= 70 ? '#c084fc'
+                : pct >= 40 ? '#f472b6'
+                : pct >= 20 ? '#ffaa00'
+                : '#ff2d6b';
+
+              const stateLabels = {
+                charging: 'Charging',
+                discharging: 'Discharging',
+                full: 'Full',
+                not_charging: 'Limit Hold'
+              };
+              const chargerLabels = {
+                ac: 'AC Fast',
+                usb: 'USB',
+                wireless: 'Wireless',
+                dock: 'Dock',
+                none: 'Unplugged'
+              };
+              const stateText = stateLabels[rawState] || rawState.replace(/_/g, ' ');
+              const chargerText = chargerLabels[rawCharger] || rawCharger;
+              const chargerColor = rawCharger !== 'none' ? '#ff4fd8' : '#f472b6';
+              const healthText = rawHealth.charAt(0).toUpperCase() + rawHealth.slice(1);
+              const healthDisplay = tempStr ? `${healthText} · ${tempStr}` : healthText;
+              const healthColor = rawHealth === 'good' ? '#e879f9' : '#ffaa00';
+
+              const badge = isCharging
+                ? `⚡ CHARGING · ${chargerText.toUpperCase()}`
+                : rawState === 'full'
+                  ? '✦ FULLY CHARGED'
+                  : (rawState === 'not_charging' && rawCharger !== 'none')
+                    ? `◈ ${chargerText.toUpperCase()} · HOLD`
+                    : '▼ DISCHARGING';
+
+              const r = 84;
+              const circ = 2 * Math.PI * r;
+              const offset = (circ * (1 - pct / 100)).toFixed(2);
+              const pulseStyle = isCharging ? 'animation: neonPulse 2s ease-in-out infinite;' : `filter: drop-shadow(0 0 9px ${color});`;
+
+              return `
+                <div style="font-family: 'Orbitron', var(--ha-font-family-body), sans-serif; color: #f5f0ff; text-align: center; padding: 4px 2px 6px 2px;">
+                  <div style="font-size: 13px; letter-spacing: 2.6px; color: #e9d5ff; opacity: 0.95; text-transform: uppercase; text-shadow: 0 0 10px rgba(192,132,252,0.8), 0 0 20px rgba(236,72,153,0.45); margin-bottom: 16px;">
+                    PIXEL 10A &bull; BATTERY HUD
+                  </div>
+
+                  <div style="position: relative; width: 296px; height: 296px; margin: 0 auto 20px auto;">
+                    <svg viewBox="0 0 220 220" style="width: 100%; height: 100%; overflow: visible;">
+                      <circle cx="110" cy="110" r="100" fill="none" stroke="rgba(232,121,249,0.34)" stroke-width="1.5" stroke-dasharray="2 7" />
+                      <circle cx="110" cy="110" r="${r}" fill="none" stroke="rgba(42,18,66,0.92)" stroke-width="14" />
+                      <circle cx="110" cy="110" r="${r}" fill="none" stroke="${color}" stroke-width="14"
+                        stroke-linecap="round"
+                        stroke-dasharray="${circ.toFixed(2)}"
+                        stroke-dashoffset="${offset}"
+                        transform="rotate(-90 110 110)"
+                        style="color: ${color}; transition: stroke-dashoffset 0.7s ease, stroke 0.4s ease; ${pulseStyle}" />
+                    </svg>
+                    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                      <div style="font-size: 64px; font-weight: 700; line-height: 1; color: #ffffff; text-shadow: 0 0 16px ${color}, 0 0 34px ${color}77;">
+                        ${pct}<span style="font-size: 26px; color: ${color}; margin-left: 2px;">%</span>
+                      </div>
+                      <div style="margin-top: 12px; padding: 4px 13px; border-radius: 999px; font-size: 11px; letter-spacing: 1.2px; font-weight: 600; color: ${color}; background: rgba(16,8,30,0.88); border: 1px solid ${color}99; box-shadow: 0 0 12px ${color}4d;">
+                        ${badge}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; text-align: left;">
+                    <div style="background: rgba(20,10,38,0.78); border: 1px solid rgba(192,132,252,0.38); border-radius: 14px; padding: 12px 14px; box-shadow: inset 0 0 14px rgba(168,85,247,0.09);">
+                      <div style="font-size: 10px; letter-spacing: 1.6px; color: #c4b5fd; text-transform: uppercase;">STATUS</div>
+                      <div style="font-size: 15px; font-weight: 600; color: ${color}; margin-top: 4px; text-shadow: 0 0 9px ${color}66;">${stateText}</div>
+                    </div>
+                    <div style="background: rgba(20,10,38,0.78); border: 1px solid rgba(244,114,182,0.38); border-radius: 14px; padding: 12px 14px; box-shadow: inset 0 0 14px rgba(236,72,153,0.09);">
+                      <div style="font-size: 10px; letter-spacing: 1.6px; color: #c4b5fd; text-transform: uppercase;">CHARGER</div>
+                      <div style="font-size: 15px; font-weight: 600; color: ${chargerColor}; margin-top: 4px; text-shadow: 0 0 9px rgba(244,114,182,0.6);">${chargerText}</div>
+                    </div>
+                    <div style="background: rgba(20,10,38,0.78); border: 1px solid rgba(192,132,252,0.34); border-radius: 14px; padding: 12px 14px; box-shadow: inset 0 0 14px rgba(168,85,247,0.08);">
+                      <div style="font-size: 10px; letter-spacing: 1.6px; color: #c4b5fd; text-transform: uppercase;">HEALTH</div>
+                      <div style="font-size: 15px; font-weight: 600; color: ${healthColor}; margin-top: 4px; text-shadow: 0 0 9px ${healthColor}55;">${healthDisplay}</div>
+                    </div>
+                    <div style="background: rgba(20,10,38,0.78); border: 1px solid rgba(232,121,249,0.42); border-radius: 14px; padding: 12px 14px; box-shadow: inset 0 0 14px rgba(232,121,249,0.10);">
+                      <div style="font-size: 10px; letter-spacing: 1.6px; color: #c4b5fd; text-transform: uppercase;">POWER</div>
+                      <div style="font-size: 15px; font-weight: 600; color: ${pwrColor}; margin-top: 4px; text-shadow: 0 0 9px ${pwrColor}66;">${pwrText}</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+      - type: custom:mini-graph-card
+        name: 24H CHARGE CURVE
+        entities:
+          - entity: sensor.pixel_10a_battery_level
+            name: Battery
+        hours_to_show: 24
+        points_per_hour: 4
+        lower_bound: 0
+        upper_bound: 100
+        line_width: 3
+        height: 175
+        animate: true
+        smoothing: true
+        color_thresholds_transition: smooth
+        color_thresholds:
+          - value: 0
+            color: "#FF2D6B"
+          - value: 20
+            color: "#FFAA00"
+          - value: 40
+            color: "#F472B6"
+          - value: 70
+            color: "#C084FC"
+        show:
+          name: true
+          icon: false
+          state: false
+          extrema: true
+          labels: true
+          fill: fade
+        uix:
+          style: |
+            ha-card {
+              margin-top: 16px !important;
+              background: rgba(18, 9, 34, 0.78) !important;
+              border: 1px solid rgba(192, 132, 252, 0.36) !important;
+              border-radius: 16px !important;
+              box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.12) !important;
+              padding: 12px 12px 8px 12px !important;
+            }
+            .header {
+              margin-bottom: 4px !important;
+            }
+            .name > span {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-size: 11px !important;
+              letter-spacing: 2px !important;
+              color: #e9d5ff !important;
+              text-shadow: 0 0 8px rgba(192, 132, 252, 0.65) !important;
+            }
+            .states--secondary {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-size: 12px !important;
+              color: #f5d0fe !important;
+            }
+            .line {
+              filter: drop-shadow(0 0 5px rgba(192, 132, 252, 0.9)) drop-shadow(0 0 11px rgba(244, 114, 182, 0.45)) !important;
+            }

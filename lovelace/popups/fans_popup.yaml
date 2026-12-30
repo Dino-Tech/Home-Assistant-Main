@@ -1,0 +1,978 @@
+# Popup: fans_popup (source group: 05_hvac_climate.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: fans_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 14px 12px 14px 12px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 8%, rgba(0, 212, 255, 0.16), rgba(7, 11, 20, 0.96) 64%) !important;
+          border: 1.5px solid rgba(0, 212, 255, 0.45) !important;
+          box-shadow: 0 0 22px rgba(0, 212, 255, 0.28), inset 0 0 28px rgba(0, 212, 255, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. NEON AIRFLOW HEADER HUD ──
+      - type: custom:button-card
+        triggers_update:
+          - fan.bedroom_fan
+          - fan.den_fan_2
+          - fan.office_fan
+          - fan.guest_fan
+          - fan.hallway_fan
+          - fan.patio_fan
+          - input_boolean.den_fan_cycles
+          - input_boolean.guest_fan_cycles
+          - input_boolean.office_fan_cycles
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 6px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const fans = ['fan.bedroom_fan','fan.den_fan_2','fan.office_fan','fan.guest_fan','fan.hallway_fan','fan.patio_fan'];
+              const cycles = ['input_boolean.den_fan_cycles','input_boolean.guest_fan_cycles','input_boolean.office_fan_cycles'];
+              const activeFans = fans.filter(id => states[id]?.state === 'on').length;
+              const activeCycles = cycles.filter(id => states[id]?.state === 'on').length;
+              const fanColor = activeFans > 0 ? '#39FF14' : '#6f94b8';
+              const cycColor = activeCycles > 0 ? '#00F0FF' : '#6f94b8';
+              return `
+                <div style="font-family: 'Orbitron', var(--ha-font-family-body), sans-serif; text-align: center;">
+                  <div style="font-size: 13px; letter-spacing: 2.8px; color: #7cdfff; text-transform: uppercase; text-shadow: 0 0 10px rgba(0,212,255,0.65); margin-bottom: 5px;">
+                    AIRFLOW COMMAND &bull; NEON HUD
+                  </div>
+                  <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                    <span style="padding: 3px 11px; border-radius: 999px; font-size: 10px; letter-spacing: 1.3px; font-weight: 600; color: ${fanColor}; background: rgba(7,12,24,0.85); border: 1px solid ${fanColor}88; box-shadow: 0 0 10px ${fanColor}44;">
+                      ● ${activeFans} / 6 ACTIVE
+                    </span>
+                    <span style="padding: 3px 11px; border-radius: 999px; font-size: 10px; letter-spacing: 1.3px; font-weight: 600; color: ${cycColor}; background: rgba(7,12,24,0.85); border: 1px solid ${cycColor}88; box-shadow: 0 0 10px ${cycColor}44;">
+                      ↻ ${activeCycles} CYCLES ARMED
+                    </span>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 2. 6-FAN NEON TILES (2x3 GRID) ──
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: fan.bedroom_fan
+            name: BEDROOM
+            icon: mdi:fan
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            extra_styles: |
+              @keyframes fanSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            styles:
+              card:
+                - border-radius: 16px
+                - padding: 10px 10px
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - background: >
+                    [[[ return entity.state === 'on'
+                      ? 'radial-gradient(circle at 20% 20%, rgba(0,240,255,0.20), rgba(10,18,34,0.92) 72%)'
+                      : 'rgba(11,18,34,0.78)'; ]]]
+                - border: >
+                    [[[ return entity.state === 'on'
+                      ? '1.5px solid rgba(0,240,255,0.78)'
+                      : '1px solid rgba(0,212,255,0.22)'; ]]]
+                - box-shadow: >
+                    [[[ return entity.state === 'on'
+                      ? '0 0 16px rgba(0,240,255,0.32), inset 0 0 14px rgba(0,240,255,0.14)'
+                      : 'inset 0 0 10px rgba(0,212,255,0.04)'; ]]]
+              grid:
+                - grid-template-areas: '"i n" "i s"'
+                - grid-template-columns: 36px 1fr
+                - grid-template-rows: auto auto
+              icon:
+                - width: 26px
+                - height: 26px
+                - color: "[[[ return entity.state === 'on' ? '#00F0FF' : '#536d8a'; ]]]"
+                - filter: "[[[ return entity.state === 'on' ? 'drop-shadow(0 0 8px #00F0FF)' : 'none'; ]]]"
+                - animation: >
+                    [[[
+                      if (entity.state !== 'on') return 'none';
+                      const m = String(entity.attributes.preset_mode || '').toLowerCase();
+                      const spd = m === 'turbo' ? '0.4s' : m === 'max' ? '0.65s' : m === 'high' ? '0.95s' : m === 'low' ? '2.4s' : '1.45s';
+                      return `fanSpin ${spd} linear infinite`;
+                    ]]]
+              name:
+                - justify-self: start
+                - font-size: 11px
+                - font-weight: 700
+                - letter-spacing: 1.4px
+                - color: "[[[ return entity.state === 'on' ? '#ffffff' : '#9bb4ce'; ]]]"
+              state:
+                - justify-self: start
+                - font-size: 10px
+                - letter-spacing: 1.2px
+                - margin-top: 2px
+                - color: "[[[ return entity.state === 'on' ? '#00F0FF' : '#566d85'; ]]]"
+                - text-shadow: "[[[ return entity.state === 'on' ? '0 0 8px rgba(0,240,255,0.65)' : 'none'; ]]]"
+            state_display: >
+              [[[
+                if (entity.state !== 'on') return 'STANDBY';
+                const m = entity.attributes.preset_mode;
+                return m && m !== 'off' ? m.toUpperCase() : 'RUNNING';
+              ]]]
+
+          - type: custom:button-card
+            entity: fan.den_fan_2
+            name: DEN FAN
+            icon: mdi:fan
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            extra_styles: |
+              @keyframes fanSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            styles:
+              card:
+                - border-radius: 16px
+                - padding: 10px 10px
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - background: >
+                    [[[ return entity.state === 'on'
+                      ? 'radial-gradient(circle at 20% 20%, rgba(57,255,20,0.20), rgba(10,18,34,0.92) 72%)'
+                      : 'rgba(11,18,34,0.78)'; ]]]
+                - border: >
+                    [[[ return entity.state === 'on'
+                      ? '1.5px solid rgba(57,255,20,0.78)'
+                      : '1px solid rgba(0,212,255,0.22)'; ]]]
+                - box-shadow: >
+                    [[[ return entity.state === 'on'
+                      ? '0 0 16px rgba(57,255,20,0.32), inset 0 0 14px rgba(57,255,20,0.14)'
+                      : 'inset 0 0 10px rgba(0,212,255,0.04)'; ]]]
+              grid:
+                - grid-template-areas: '"i n" "i s"'
+                - grid-template-columns: 36px 1fr
+                - grid-template-rows: auto auto
+              icon:
+                - width: 26px
+                - height: 26px
+                - color: "[[[ return entity.state === 'on' ? '#39FF14' : '#536d8a'; ]]]"
+                - filter: "[[[ return entity.state === 'on' ? 'drop-shadow(0 0 8px #39FF14)' : 'none'; ]]]"
+                - animation: >
+                    [[[
+                      if (entity.state !== 'on') return 'none';
+                      const m = String(entity.attributes.preset_mode || '').toLowerCase();
+                      const spd = m === 'turbo' ? '0.35s' : m === 'max' ? '0.6s' : m === 'high' ? '0.9s' : m === 'low' ? '2.4s' : '1.45s';
+                      return `fanSpin ${spd} linear infinite`;
+                    ]]]
+              name:
+                - justify-self: start
+                - font-size: 11px
+                - font-weight: 700
+                - letter-spacing: 1.4px
+                - color: "[[[ return entity.state === 'on' ? '#ffffff' : '#9bb4ce'; ]]]"
+              state:
+                - justify-self: start
+                - font-size: 10px
+                - letter-spacing: 1.2px
+                - margin-top: 2px
+                - color: "[[[ return entity.state === 'on' ? '#39FF14' : '#566d85'; ]]]"
+                - text-shadow: "[[[ return entity.state === 'on' ? '0 0 8px rgba(57,255,20,0.65)' : 'none'; ]]]"
+            state_display: >
+              [[[
+                if (entity.state !== 'on') return 'STANDBY';
+                const m = entity.attributes.preset_mode;
+                return m && m !== 'off' ? m.toUpperCase() : 'RUNNING';
+              ]]]
+
+          - type: custom:button-card
+            entity: fan.office_fan
+            name: OFFICE
+            icon: mdi:fan
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            extra_styles: |
+              @keyframes fanSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            styles:
+              card:
+                - border-radius: 16px
+                - padding: 10px 10px
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - background: >
+                    [[[ return entity.state === 'on'
+                      ? 'radial-gradient(circle at 20% 20%, rgba(0,240,255,0.20), rgba(10,18,34,0.92) 72%)'
+                      : 'rgba(11,18,34,0.78)'; ]]]
+                - border: >
+                    [[[ return entity.state === 'on'
+                      ? '1.5px solid rgba(0,240,255,0.78)'
+                      : '1px solid rgba(0,212,255,0.22)'; ]]]
+                - box-shadow: >
+                    [[[ return entity.state === 'on'
+                      ? '0 0 16px rgba(0,240,255,0.32), inset 0 0 14px rgba(0,240,255,0.14)'
+                      : 'inset 0 0 10px rgba(0,212,255,0.04)'; ]]]
+              grid:
+                - grid-template-areas: '"i n" "i s"'
+                - grid-template-columns: 36px 1fr
+                - grid-template-rows: auto auto
+              icon:
+                - width: 26px
+                - height: 26px
+                - color: "[[[ return entity.state === 'on' ? '#00F0FF' : '#536d8a'; ]]]"
+                - filter: "[[[ return entity.state === 'on' ? 'drop-shadow(0 0 8px #00F0FF)' : 'none'; ]]]"
+                - animation: >
+                    [[[
+                      if (entity.state !== 'on') return 'none';
+                      const m = String(entity.attributes.preset_mode || '').toLowerCase();
+                      const spd = m === 'turbo' ? '0.4s' : m === 'max' ? '0.65s' : m === 'high' ? '0.95s' : m === 'low' ? '2.4s' : '1.45s';
+                      return `fanSpin ${spd} linear infinite`;
+                    ]]]
+              name:
+                - justify-self: start
+                - font-size: 11px
+                - font-weight: 700
+                - letter-spacing: 1.4px
+                - color: "[[[ return entity.state === 'on' ? '#ffffff' : '#9bb4ce'; ]]]"
+              state:
+                - justify-self: start
+                - font-size: 10px
+                - letter-spacing: 1.2px
+                - margin-top: 2px
+                - color: "[[[ return entity.state === 'on' ? '#00F0FF' : '#566d85'; ]]]"
+                - text-shadow: "[[[ return entity.state === 'on' ? '0 0 8px rgba(0,240,255,0.65)' : 'none'; ]]]"
+            state_display: >
+              [[[
+                if (entity.state !== 'on') return 'STANDBY';
+                const m = entity.attributes.preset_mode;
+                return m && m !== 'off' ? m.toUpperCase() : 'RUNNING';
+              ]]]
+
+          - type: custom:button-card
+            entity: fan.guest_fan
+            name: GUEST
+            icon: mdi:fan
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            extra_styles: |
+              @keyframes fanSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            styles:
+              card:
+                - border-radius: 16px
+                - padding: 10px 10px
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - background: >
+                    [[[ return entity.state === 'on'
+                      ? 'radial-gradient(circle at 20% 20%, rgba(0,240,255,0.20), rgba(10,18,34,0.92) 72%)'
+                      : 'rgba(11,18,34,0.78)'; ]]]
+                - border: >
+                    [[[ return entity.state === 'on'
+                      ? '1.5px solid rgba(0,240,255,0.78)'
+                      : '1px solid rgba(0,212,255,0.22)'; ]]]
+                - box-shadow: >
+                    [[[ return entity.state === 'on'
+                      ? '0 0 16px rgba(0,240,255,0.32), inset 0 0 14px rgba(0,240,255,0.14)'
+                      : 'inset 0 0 10px rgba(0,212,255,0.04)'; ]]]
+              grid:
+                - grid-template-areas: '"i n" "i s"'
+                - grid-template-columns: 36px 1fr
+                - grid-template-rows: auto auto
+              icon:
+                - width: 26px
+                - height: 26px
+                - color: "[[[ return entity.state === 'on' ? '#00F0FF' : '#536d8a'; ]]]"
+                - filter: "[[[ return entity.state === 'on' ? 'drop-shadow(0 0 8px #00F0FF)' : 'none'; ]]]"
+                - animation: "[[[ return entity.state === 'on' ? 'fanSpin 1.4s linear infinite' : 'none'; ]]]"
+              name:
+                - justify-self: start
+                - font-size: 11px
+                - font-weight: 700
+                - letter-spacing: 1.4px
+                - color: "[[[ return entity.state === 'on' ? '#ffffff' : '#9bb4ce'; ]]]"
+              state:
+                - justify-self: start
+                - font-size: 10px
+                - letter-spacing: 1.2px
+                - margin-top: 2px
+                - color: "[[[ return entity.state === 'on' ? '#00F0FF' : '#566d85'; ]]]"
+                - text-shadow: "[[[ return entity.state === 'on' ? '0 0 8px rgba(0,240,255,0.65)' : 'none'; ]]]"
+            state_display: "[[[ return entity.state === 'on' ? 'RUNNING' : 'STANDBY'; ]]]"
+
+          - type: custom:button-card
+            entity: fan.hallway_fan
+            name: HALLWAY
+            icon: mdi:fan
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            extra_styles: |
+              @keyframes fanSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            styles:
+              card:
+                - border-radius: 16px
+                - padding: 10px 10px
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - background: >
+                    [[[ return entity.state === 'on'
+                      ? 'radial-gradient(circle at 20% 20%, rgba(180,0,255,0.22), rgba(10,18,34,0.92) 72%)'
+                      : 'rgba(11,18,34,0.78)'; ]]]
+                - border: >
+                    [[[ return entity.state === 'on'
+                      ? '1.5px solid rgba(180,0,255,0.78)'
+                      : '1px solid rgba(0,212,255,0.22)'; ]]]
+                - box-shadow: >
+                    [[[ return entity.state === 'on'
+                      ? '0 0 16px rgba(180,0,255,0.34), inset 0 0 14px rgba(180,0,255,0.14)'
+                      : 'inset 0 0 10px rgba(0,212,255,0.04)'; ]]]
+              grid:
+                - grid-template-areas: '"i n" "i s"'
+                - grid-template-columns: 36px 1fr
+                - grid-template-rows: auto auto
+              icon:
+                - width: 26px
+                - height: 26px
+                - color: "[[[ return entity.state === 'on' ? '#d580ff' : '#536d8a'; ]]]"
+                - filter: "[[[ return entity.state === 'on' ? 'drop-shadow(0 0 8px #b400ff)' : 'none'; ]]]"
+                - animation: "[[[ return entity.state === 'on' ? 'fanSpin 1.2s linear infinite' : 'none'; ]]]"
+              name:
+                - justify-self: start
+                - font-size: 11px
+                - font-weight: 700
+                - letter-spacing: 1.4px
+                - color: "[[[ return entity.state === 'on' ? '#ffffff' : '#9bb4ce'; ]]]"
+              state:
+                - justify-self: start
+                - font-size: 10px
+                - letter-spacing: 1.2px
+                - margin-top: 2px
+                - color: "[[[ return entity.state === 'on' ? '#d580ff' : '#566d85'; ]]]"
+                - text-shadow: "[[[ return entity.state === 'on' ? '0 0 8px rgba(180,0,255,0.65)' : 'none'; ]]]"
+            state_display: "[[[ return entity.state === 'on' ? 'RUNNING' : 'STANDBY'; ]]]"
+
+          - type: custom:button-card
+            entity: fan.patio_fan
+            name: PATIO
+            icon: mdi:fan
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            extra_styles: |
+              @keyframes fanSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            styles:
+              card:
+                - border-radius: 16px
+                - padding: 10px 10px
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - background: >
+                    [[[ return entity.state === 'on'
+                      ? 'radial-gradient(circle at 20% 20%, rgba(255,170,0,0.22), rgba(10,18,34,0.92) 72%)'
+                      : 'rgba(11,18,34,0.78)'; ]]]
+                - border: >
+                    [[[ return entity.state === 'on'
+                      ? '1.5px solid rgba(255,170,0,0.78)'
+                      : '1px solid rgba(0,212,255,0.22)'; ]]]
+                - box-shadow: >
+                    [[[ return entity.state === 'on'
+                      ? '0 0 16px rgba(255,170,0,0.32), inset 0 0 14px rgba(255,170,0,0.14)'
+                      : 'inset 0 0 10px rgba(0,212,255,0.04)'; ]]]
+              grid:
+                - grid-template-areas: '"i n" "i s"'
+                - grid-template-columns: 36px 1fr
+                - grid-template-rows: auto auto
+              icon:
+                - width: 26px
+                - height: 26px
+                - color: "[[[ return entity.state === 'on' ? '#FFAA00' : '#536d8a'; ]]]"
+                - filter: "[[[ return entity.state === 'on' ? 'drop-shadow(0 0 8px #FFAA00)' : 'none'; ]]]"
+                - animation: "[[[ return entity.state === 'on' ? 'fanSpin 1.4s linear infinite' : 'none'; ]]]"
+              name:
+                - justify-self: start
+                - font-size: 11px
+                - font-weight: 700
+                - letter-spacing: 1.4px
+                - color: "[[[ return entity.state === 'on' ? '#ffffff' : '#9bb4ce'; ]]]"
+              state:
+                - justify-self: start
+                - font-size: 10px
+                - letter-spacing: 1.2px
+                - margin-top: 2px
+                - color: "[[[ return entity.state === 'on' ? '#FFAA00' : '#566d85'; ]]]"
+                - text-shadow: "[[[ return entity.state === 'on' ? '0 0 8px rgba(255,170,0,0.65)' : 'none'; ]]]"
+            state_display: "[[[ return entity.state === 'on' ? 'RUNNING' : 'STANDBY'; ]]]"
+
+      # ── 3. DEN FAN NEON SPEED SELECTOR (6 PRESETS) ──
+      - type: custom:vertical-stack-in-card
+        uix:
+          style: |
+            ha-card {
+              margin-top: 10px !important;
+              padding: 8px 10px 8px 10px !important;
+              border-radius: 16px !important;
+              background: rgba(10, 16, 30, 0.78) !important;
+              border: 1px solid rgba(57, 255, 20, 0.30) !important;
+              box-shadow: inset 0 0 14px rgba(57, 255, 20, 0.06) !important;
+            }
+        cards:
+          - type: custom:button-card
+            entity: fan.den_fan_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: none
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0 2px 5px 2px
+              grid:
+                - grid-template-areas: '"lbl"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                lbl:
+                  - width: 100%
+            custom_fields:
+              lbl: |
+                [[[
+                  const isOn = entity.state === 'on';
+                  const mode = isOn ? String(entity.attributes.preset_mode || 'on').toUpperCase() : 'OFF';
+                  const dir = String(entity.attributes.direction || '').toUpperCase();
+                  const col = !isOn ? '#6f94b8'
+                    : mode === 'TURBO' ? '#FF2D6B'
+                    : mode === 'MAX' ? '#FFAA00'
+                    : mode === 'HIGH' ? '#39FF14'
+                    : mode === 'MEDIUM' ? '#00FFAA'
+                    : '#00D4FF';
+                  return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Orbitron', var(--ha-font-family-body), sans-serif;">
+                      <span style="font-size:10px; letter-spacing:1.8px; color:#7cdfff; text-shadow:0 0 8px rgba(0,212,255,0.5);">DEN FAN SPEED</span>
+                      <span style="font-size:10px; letter-spacing:1.3px; color:${col}; text-shadow:0 0 8px ${col}66;">${mode}${dir ? ' · ' + dir : ''}</span>
+                    </div>
+                  `;
+                ]]]
+          - type: grid
+            columns: 6
+            square: false
+            cards:
+              - type: custom:button-card
+                entity: fan.den_fan_2
+                name: "OFF"
+                show_icon: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: fan.turn_off
+                  target:
+                    entity_id: fan.den_fan_2
+                styles:
+                  card:
+                    - border-radius: 10px
+                    - padding: 6px 2px
+                    - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                    - background: "[[[ return entity.state === 'off' ? 'rgba(148,163,184,0.22)' : 'rgba(7,12,24,0.85)'; ]]]"
+                    - border: "[[[ return entity.state === 'off' ? '1px solid #94a3b8' : '1px solid rgba(100,116,139,0.28)'; ]]]"
+                    - box-shadow: "[[[ return entity.state === 'off' ? '0 0 10px rgba(148,163,184,0.35)' : 'none'; ]]]"
+                  name:
+                    - font-size: 9px
+                    - font-weight: 700
+                    - letter-spacing: 0.6px
+                    - color: "[[[ return entity.state === 'off' ? '#ffffff' : '#64748b'; ]]]"
+              - type: custom:button-card
+                entity: fan.den_fan_2
+                name: LOW
+                show_icon: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: fan.set_preset_mode
+                  target:
+                    entity_id: fan.den_fan_2
+                  data:
+                    preset_mode: low
+                styles:
+                  card:
+                    - border-radius: 10px
+                    - padding: 6px 2px
+                    - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                    - background: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'low'; return a ? 'rgba(0,212,255,0.24)' : 'rgba(7,12,24,0.85)'; ]]]"
+                    - border: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'low'; return a ? '1px solid #00D4FF' : '1px solid rgba(0,212,255,0.22)'; ]]]"
+                    - box-shadow: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'low'; return a ? '0 0 12px rgba(0,212,255,0.55)' : 'none'; ]]]"
+                  name:
+                    - font-size: 9px
+                    - font-weight: 700
+                    - letter-spacing: 0.6px
+                    - color: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'low'; return a ? '#00F0FF' : '#7a95b3'; ]]]"
+              - type: custom:button-card
+                entity: fan.den_fan_2
+                name: MED
+                show_icon: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: fan.set_preset_mode
+                  target:
+                    entity_id: fan.den_fan_2
+                  data:
+                    preset_mode: medium
+                styles:
+                  card:
+                    - border-radius: 10px
+                    - padding: 6px 2px
+                    - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                    - background: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'medium'; return a ? 'rgba(0,255,170,0.24)' : 'rgba(7,12,24,0.85)'; ]]]"
+                    - border: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'medium'; return a ? '1px solid #00FFAA' : '1px solid rgba(0,212,255,0.22)'; ]]]"
+                    - box-shadow: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'medium'; return a ? '0 0 12px rgba(0,255,170,0.55)' : 'none'; ]]]"
+                  name:
+                    - font-size: 9px
+                    - font-weight: 700
+                    - letter-spacing: 0.6px
+                    - color: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'medium'; return a ? '#00FFAA' : '#7a95b3'; ]]]"
+              - type: custom:button-card
+                entity: fan.den_fan_2
+                name: HIGH
+                show_icon: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: fan.set_preset_mode
+                  target:
+                    entity_id: fan.den_fan_2
+                  data:
+                    preset_mode: high
+                styles:
+                  card:
+                    - border-radius: 10px
+                    - padding: 6px 2px
+                    - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                    - background: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'high'; return a ? 'rgba(57,255,20,0.24)' : 'rgba(7,12,24,0.85)'; ]]]"
+                    - border: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'high'; return a ? '1px solid #39FF14' : '1px solid rgba(0,212,255,0.22)'; ]]]"
+                    - box-shadow: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'high'; return a ? '0 0 12px rgba(57,255,20,0.55)' : 'none'; ]]]"
+                  name:
+                    - font-size: 9px
+                    - font-weight: 700
+                    - letter-spacing: 0.6px
+                    - color: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'high'; return a ? '#39FF14' : '#7a95b3'; ]]]"
+              - type: custom:button-card
+                entity: fan.den_fan_2
+                name: MAX
+                show_icon: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: fan.set_preset_mode
+                  target:
+                    entity_id: fan.den_fan_2
+                  data:
+                    preset_mode: max
+                styles:
+                  card:
+                    - border-radius: 10px
+                    - padding: 6px 2px
+                    - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                    - background: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'max'; return a ? 'rgba(255,170,0,0.24)' : 'rgba(7,12,24,0.85)'; ]]]"
+                    - border: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'max'; return a ? '1px solid #FFAA00' : '1px solid rgba(0,212,255,0.22)'; ]]]"
+                    - box-shadow: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'max'; return a ? '0 0 12px rgba(255,170,0,0.55)' : 'none'; ]]]"
+                  name:
+                    - font-size: 9px
+                    - font-weight: 700
+                    - letter-spacing: 0.6px
+                    - color: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'max'; return a ? '#FFAA00' : '#7a95b3'; ]]]"
+              - type: custom:button-card
+                entity: fan.den_fan_2
+                name: TURBO
+                show_icon: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: fan.set_preset_mode
+                  target:
+                    entity_id: fan.den_fan_2
+                  data:
+                    preset_mode: turbo
+                styles:
+                  card:
+                    - border-radius: 10px
+                    - padding: 6px 2px
+                    - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                    - background: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'turbo'; return a ? 'rgba(255,45,107,0.26)' : 'rgba(7,12,24,0.85)'; ]]]"
+                    - border: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'turbo'; return a ? '1px solid #FF2D6B' : '1px solid rgba(0,212,255,0.22)'; ]]]"
+                    - box-shadow: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'turbo'; return a ? '0 0 12px rgba(255,45,107,0.6)' : 'none'; ]]]"
+                  name:
+                    - font-size: 9px
+                    - font-weight: 700
+                    - letter-spacing: 0.4px
+                    - color: "[[[ const a = entity.state === 'on' && entity.attributes.preset_mode === 'turbo'; return a ? '#FF2D6B' : '#7a95b3'; ]]]"
+
+      # ── 4. AUTO-CYCLE TOGGLES (3-COLUMN NEON PILLS) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: input_boolean.den_fan_cycles
+            triggers_update:
+              - input_boolean.den_fan_cycles
+              - input_number.den_fan_cycle_on_time
+              - input_number.den_fan_cycle_off_time
+            name: DEN CYCLE
+            icon: "[[[ return entity.state === 'on' ? 'mdi:autorenew' : 'mdi:sync-off'; ]]]"
+            tap_action:
+              action: toggle
+            extra_styles: |
+              @keyframes slowSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            styles:
+              card:
+                - margin-top: 10px
+                - border-radius: 14px
+                - padding: 7px 6px
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - background: "[[[ return entity.state === 'on' ? 'radial-gradient(circle at 50% 20%, rgba(57,255,20,0.22), rgba(10,18,34,0.92) 78%)' : 'rgba(11,18,34,0.78)'; ]]]"
+                - border: "[[[ return entity.state === 'on' ? '1.5px solid rgba(57,255,20,0.82)' : '1px solid rgba(0,212,255,0.22)'; ]]]"
+                - box-shadow: "[[[ return entity.state === 'on' ? '0 0 14px rgba(57,255,20,0.34), inset 0 0 12px rgba(57,255,20,0.12)' : 'none'; ]]]"
+              icon:
+                - width: 20px
+                - height: 20px
+                - color: "[[[ return entity.state === 'on' ? '#39FF14' : '#536d8a'; ]]]"
+                - filter: "[[[ return entity.state === 'on' ? 'drop-shadow(0 0 6px #39FF14)' : 'none'; ]]]"
+                - animation: "[[[ return entity.state === 'on' ? 'slowSpin 3.5s linear infinite' : 'none'; ]]]"
+              name:
+                - font-size: 9.5px
+                - font-weight: 700
+                - letter-spacing: 1px
+                - margin-top: 4px
+                - color: "[[[ return entity.state === 'on' ? '#ffffff' : '#8ea7c2'; ]]]"
+              state:
+                - font-size: 9px
+                - margin-top: 3px
+                - color: "[[[ return entity.state === 'on' ? '#39FF14' : '#566d85'; ]]]"
+            state_display: >
+              [[[
+                const onV = Math.round(Number(states['input_number.den_fan_cycle_on_time']?.state || 0));
+                const offV = Math.round(Number(states['input_number.den_fan_cycle_off_time']?.state || 0));
+                const u = String(states['input_number.den_fan_cycle_on_time']?.attributes?.unit_of_measurement || 's').startsWith('m') ? 'm' : 's';
+                return `${onV}${u} / ${offV}${u}`;
+              ]]]
+
+          - type: custom:button-card
+            entity: input_boolean.guest_fan_cycles
+            triggers_update:
+              - input_boolean.guest_fan_cycles
+              - input_number.guest_fan_cycle_on_time
+              - input_number.guest_fan_cycle_off_time
+            name: GUEST CYCLE
+            icon: "[[[ return entity.state === 'on' ? 'mdi:autorenew' : 'mdi:sync-off'; ]]]"
+            tap_action:
+              action: toggle
+            extra_styles: |
+              @keyframes slowSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            styles:
+              card:
+                - margin-top: 10px
+                - border-radius: 14px
+                - padding: 7px 6px
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - background: "[[[ return entity.state === 'on' ? 'radial-gradient(circle at 50% 20%, rgba(57,255,20,0.22), rgba(10,18,34,0.92) 78%)' : 'rgba(11,18,34,0.78)'; ]]]"
+                - border: "[[[ return entity.state === 'on' ? '1.5px solid rgba(57,255,20,0.82)' : '1px solid rgba(0,212,255,0.22)'; ]]]"
+                - box-shadow: "[[[ return entity.state === 'on' ? '0 0 14px rgba(57,255,20,0.34), inset 0 0 12px rgba(57,255,20,0.12)' : 'none'; ]]]"
+              icon:
+                - width: 20px
+                - height: 20px
+                - color: "[[[ return entity.state === 'on' ? '#39FF14' : '#536d8a'; ]]]"
+                - filter: "[[[ return entity.state === 'on' ? 'drop-shadow(0 0 6px #39FF14)' : 'none'; ]]]"
+                - animation: "[[[ return entity.state === 'on' ? 'slowSpin 3.5s linear infinite' : 'none'; ]]]"
+              name:
+                - font-size: 9.5px
+                - font-weight: 700
+                - letter-spacing: 1px
+                - margin-top: 4px
+                - color: "[[[ return entity.state === 'on' ? '#ffffff' : '#8ea7c2'; ]]]"
+              state:
+                - font-size: 9px
+                - margin-top: 3px
+                - color: "[[[ return entity.state === 'on' ? '#39FF14' : '#566d85'; ]]]"
+            state_display: >
+              [[[
+                const onV = Math.round(Number(states['input_number.guest_fan_cycle_on_time']?.state || 0));
+                const offV = Math.round(Number(states['input_number.guest_fan_cycle_off_time']?.state || 0));
+                const u = String(states['input_number.guest_fan_cycle_on_time']?.attributes?.unit_of_measurement || 'm').startsWith('s') ? 's' : 'm';
+                return `${onV}${u} / ${offV}${u}`;
+              ]]]
+
+          - type: custom:button-card
+            entity: input_boolean.office_fan_cycles
+            triggers_update:
+              - input_boolean.office_fan_cycles
+              - input_number.office_fan_cycle_on_time
+              - input_number.office_fan_cycle_off_time
+            name: OFFICE CYCLE
+            icon: "[[[ return entity.state === 'on' ? 'mdi:autorenew' : 'mdi:sync-off'; ]]]"
+            tap_action:
+              action: toggle
+            extra_styles: |
+              @keyframes slowSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            styles:
+              card:
+                - margin-top: 10px
+                - border-radius: 14px
+                - padding: 7px 6px
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - background: "[[[ return entity.state === 'on' ? 'radial-gradient(circle at 50% 20%, rgba(57,255,20,0.22), rgba(10,18,34,0.92) 78%)' : 'rgba(11,18,34,0.78)'; ]]]"
+                - border: "[[[ return entity.state === 'on' ? '1.5px solid rgba(57,255,20,0.82)' : '1px solid rgba(0,212,255,0.22)'; ]]]"
+                - box-shadow: "[[[ return entity.state === 'on' ? '0 0 14px rgba(57,255,20,0.34), inset 0 0 12px rgba(57,255,20,0.12)' : 'none'; ]]]"
+              icon:
+                - width: 20px
+                - height: 20px
+                - color: "[[[ return entity.state === 'on' ? '#39FF14' : '#536d8a'; ]]]"
+                - filter: "[[[ return entity.state === 'on' ? 'drop-shadow(0 0 6px #39FF14)' : 'none'; ]]]"
+                - animation: "[[[ return entity.state === 'on' ? 'slowSpin 3.5s linear infinite' : 'none'; ]]]"
+              name:
+                - font-size: 9.5px
+                - font-weight: 700
+                - letter-spacing: 1px
+                - margin-top: 4px
+                - color: "[[[ return entity.state === 'on' ? '#ffffff' : '#8ea7c2'; ]]]"
+              state:
+                - font-size: 9px
+                - margin-top: 3px
+                - color: "[[[ return entity.state === 'on' ? '#39FF14' : '#566d85'; ]]]"
+            state_display: >
+              [[[
+                const onV = Math.round(Number(states['input_number.office_fan_cycle_on_time']?.state || 0));
+                const offV = Math.round(Number(states['input_number.office_fan_cycle_off_time']?.state || 0));
+                const u = String(states['input_number.office_fan_cycle_on_time']?.attributes?.unit_of_measurement || 'm').startsWith('s') ? 's' : 'm';
+                return `${onV}${u} / ${offV}${u}`;
+              ]]]
+
+      # ── 5. NEON CYCLE TIMERS (CUBE SWIPE CARD) ──
+      - type: custom:mod-card
+        uix:
+          style: |
+            :host {
+              --swiper-theme-color: #00F0FF !important;
+              --swiper-navigation-color: #00F0FF !important;
+              --swiper-pagination-color: #39FF14 !important;
+              --swiper-pagination-bullet-inactive-color: #6f94b8 !important;
+              --swiper-pagination-bullet-inactive-opacity: 0.45 !important;
+            }
+            ha-card {
+              margin-top: 10px !important;
+              background: transparent !important;
+              border: none !important;
+              box-shadow: none !important;
+            }
+        card:
+          type: custom:swipe-card
+          card_width: 100%
+          parameters:
+            effect: cube
+            shadow: true
+            shadowOffset: 20
+            shadowScale: 0.94
+            pagination:
+              clickable: true
+            navigation: null
+            keyboard:
+              enabled: true
+              onlyInViewport: true
+            loop: false
+          cards:
+            - type: custom:vertical-stack-in-card
+              uix:
+                style: |
+                  ha-card {
+                    padding: 8px 10px 20px 10px !important;
+                    border-radius: 16px !important;
+                    background: rgba(10, 16, 30, 0.88) !important;
+                    border: 1px solid rgba(0, 212, 255, 0.35) !important;
+                    box-shadow: inset 0 0 16px rgba(0, 212, 255, 0.08) !important;
+                    --primary-color: #7cdfff !important;
+                    --secondary-text-color: #7cdfff !important;
+                  }
+              cards:
+                - type: custom:button-card
+                  name: "OFFICE CYCLE TIMERS  ·  SWIPE ▸"
+                  show_icon: false
+                  show_state: false
+                  tap_action:
+                    action: none
+                  styles:
+                    card:
+                      - background: transparent
+                      - border: none
+                      - box-shadow: none
+                      - padding: 0 0 4px 0
+                    name:
+                      - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                      - font-size: 10px
+                      - letter-spacing: 2px
+                      - color: "#7cdfff"
+                      - text-shadow: "0 0 8px rgba(0,212,255,0.55)"
+                - type: custom:large-number-input-card
+                  entity: input_number.office_fan_cycle_on_time
+                - type: custom:large-number-input-card
+                  entity: input_number.office_fan_cycle_off_time
+
+            - type: custom:vertical-stack-in-card
+              uix:
+                style: |
+                  ha-card {
+                    padding: 8px 10px 20px 10px !important;
+                    border-radius: 16px !important;
+                    background: rgba(10, 16, 30, 0.88) !important;
+                    border: 1px solid rgba(180, 0, 255, 0.40) !important;
+                    box-shadow: inset 0 0 16px rgba(180, 0, 255, 0.10) !important;
+                    --primary-color: #d580ff !important;
+                    --secondary-text-color: #7cdfff !important;
+                  }
+              cards:
+                - type: custom:button-card
+                  name: "◂  GUEST CYCLE TIMERS  ▸"
+                  show_icon: false
+                  show_state: false
+                  tap_action:
+                    action: none
+                  styles:
+                    card:
+                      - background: transparent
+                      - border: none
+                      - box-shadow: none
+                      - padding: 0 0 4px 0
+                    name:
+                      - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                      - font-size: 10px
+                      - letter-spacing: 2px
+                      - color: "#d580ff"
+                      - text-shadow: "0 0 8px rgba(180,0,255,0.65)"
+                - type: custom:large-number-input-card
+                  entity: input_number.guest_fan_cycle_on_time
+                - type: custom:large-number-input-card
+                  entity: input_number.guest_fan_cycle_off_time
+
+            - type: custom:vertical-stack-in-card
+              uix:
+                style: |
+                  ha-card {
+                    padding: 8px 10px 20px 10px !important;
+                    border-radius: 16px !important;
+                    background: rgba(10, 16, 30, 0.88) !important;
+                    border: 1px solid rgba(57, 255, 20, 0.40) !important;
+                    box-shadow: inset 0 0 16px rgba(57, 255, 20, 0.08) !important;
+                    --primary-color: #39FF14 !important;
+                    --secondary-text-color: #7cdfff !important;
+                  }
+              cards:
+                - type: custom:button-card
+                  name: "◂  DEN CYCLE TIMERS"
+                  show_icon: false
+                  show_state: false
+                  tap_action:
+                    action: none
+                  styles:
+                    card:
+                      - background: transparent
+                      - border: none
+                      - box-shadow: none
+                      - padding: 0 0 4px 0
+                    name:
+                      - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                      - font-size: 10px
+                      - letter-spacing: 2px
+                      - color: "#39FF14"
+                      - text-shadow: "0 0 8px rgba(57,255,20,0.6)"
+                - type: custom:large-number-input-card
+                  entity: input_number.den_fan_cycle_on_time
+                - type: custom:large-number-input-card
+                  entity: input_number.den_fan_cycle_off_time

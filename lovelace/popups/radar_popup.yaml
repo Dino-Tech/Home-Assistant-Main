@@ -1,0 +1,132 @@
+# Popup: radar_popup (source group: 07_weather_radar.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: radar_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        ha-dialog, ha-adaptive-dialog {
+          --popup-padding-x: 4px !important;
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        wa-dialog::part(body) {
+          padding: 4px 4px 0 4px !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:neon-radar-hud-card
+    title: "RADAR · NEON HUD"
+    default_mode: rainviewer
+    alerts_entity: sensor.nws_alerts_alerts
+    weather_entity: weather.msn_weather
+    modes:
+      - id: rainviewer
+        label: RAINVIEWER
+        short: LIVE MAP
+        subtitle: "RAINVIEWER LIVE RADAR"
+        icon: mdi:map-marker-radius
+        accent: "#39ff14"
+        kind: weather_radar_card
+        card_config:
+          type: custom:weather-radar-card
+          data_source: RainViewer
+          theme_mode: dark
+          square_map: false
+          show_range: true
+          show_recenter: true
+          zoom_level: 8
+          center_latitude: 30.0000
+          center_longitude: -90.0000
+          markers:
+            - entity: person.darren
+              icon: entity_picture
+              track: entity
+      - id: khdc
+        label: NWS KHDC
+        short: DOPPLER
+        subtitle: "NWS SLIDELL / HAMMOND DOPPLER"
+        icon: mdi:radar
+        accent: "#00e5ff"
+        kind: image
+        url: "https://radar.weather.gov/ridge/standard/KHDC_loop.gif"
+      - id: noaa
+        label: NOAA MAP
+        short: GULF+WIND
+        subtitle: "NOAA REGIONAL + DWD WIND"
+        icon: mdi:weather-windy
+        accent: "#c084fc"
+        kind: weather_radar_card
+        card_config:
+          type: custom:weather-radar-card
+          data_source: NOAA
+          theme_mode: dark
+          square_map: false
+          show_range: true
+          show_recenter: true
+          zoom_level: 5
+          center_latitude: 30.0000
+          center_longitude: -90.0000
+          dwd_wind: "off"
+          dwd_wind_flow: true
+          wind_source: dwd_icon
+          markers:
+            - entity: person.darren
+              icon: entity_picture
+              track: entity
+      - id: goes
+        label: GOES-19 IR
+        short: SATELLITE
+        subtitle: "NOAA GOES-19 IR SATELLITE"
+        icon: mdi:satellite-variant
+        accent: "#ff9f1c"
+        kind: image
+        url: "https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/smv/13/GOES19-SMV-13-600x600.gif"
+      - id: wu
+        label: WU PRECIP
+        short: USMSY
+        subtitle: "WEATHER UNDERGROUND PRECIP"
+        icon: mdi:weather-pouring
+        accent: "#38bdf8"
+        kind: image
+        url: "https://s.w-x.co/staticmaps/wu/wu/wxtype1200_cur/usmsy/animate.png"
+      - id: windy
+        label: WINDY LIVE
+        short: INTERACTIVE
+        subtitle: "WINDY INTERACTIVE · NORTHSHORE"
+        icon: mdi:earth
+        accent: "#f472b6"
+        kind: iframe
+        url: "https://embed.windy.com/embed2.html?lat=30.000&lon=-90.000&detailLat=30.000&detailLon=-90.000&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&detail=&metricWind=mph&metricTemp=%C2%B0F&radarRange=-1"

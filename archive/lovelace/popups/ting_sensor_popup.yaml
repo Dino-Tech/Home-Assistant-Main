@@ -1,0 +1,128 @@
+# Popup: ting_sensor_popup (source group: 04_lighting_controls.yaml)
+# ARCHIVED (unreferenced popup — preserved for reference; not loaded by HA)
+
+- popup_card_id: ting_sensor_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 0 15px 15px 15px;
+          box-shadow: 0px 0px 8px 2px rgba(255, 152, 0, 0.5), 0px 0px 2px 1px var(--accent-color);
+          border-radius: 20px;
+          backdrop-filter: blur(9.6px) brightness(0.3) !important;
+          -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+          --ha-card-border-width: 0px;
+        }
+    cards:
+      # ── Header ──
+      #        - type: custom:mushroom-title-card
+      #          title: "⚡ Ting – Wilson Residence"
+      #          alignment: center
+      #          title_tap_action:
+      #            action: none
+      #          subtitle_tap_action:
+      #            action: none
+
+      # ── Voltage Section ──
+      - type: entities
+        uix:
+          style: |
+            ha-card {
+              background: transparent !important;
+              box-shadow: none !important;
+              border: none !important;
+              --ha-card-border-width: 0px;
+            }
+        entities:
+          - type: custom:text-divider-row
+            text: "Voltage"
+            align: left
+          - entity: sensor.wilson_residence_current_voltage
+            name: Current Voltage
+            icon: mdi:sine-wave
+          - entity: sensor.wilson_residence_voltage_high
+            name: Voltage High
+            icon: mdi:trending-up
+          - entity: sensor.wilson_residence_voltage_low
+            name: Voltage Low
+            icon: mdi:trending-down
+
+      # ── Fire Hazard Section ──
+      - type: entities
+        uix:
+          style: |
+            ha-card {
+              background: transparent !important;
+              box-shadow: none !important;
+              border: none !important;
+              --ha-card-border-width: 0px;
+            }
+        entities:
+          - type: custom:text-divider-row
+            text: "Fire Hazard"
+            align: left
+          - entity: binary_sensor.wilson_residence_fire_hazard
+            name: Fire Hazard
+            icon: mdi:fire
+          - entity: binary_sensor.wilson_residence_electrical_fire_hazard
+            name: Electrical Fire Hazard
+            icon: mdi:fire-alert
+          - entity: sensor.wilson_residence_electrical_fire_hazard_level
+            name: Electrical Fire Hazard Level
+            icon: mdi:gauge
+          - entity: sensor.wilson_residence_electrical_fire_hazard_status
+            name: Electrical Fire Hazard Status
+            icon: mdi:shield-alert
+          - entity: sensor.wilson_residence_electrical_fire_hazard_message
+            name: Electrical Fire Hazard Message
+            icon: mdi:message-alert
+          - entity: binary_sensor.wilson_residence_unverified_fire_hazard
+            name: Unverified Fire Hazard
+            icon: mdi:shield-search
+          - entity: sensor.wilson_residence_unverified_fire_hazard_status
+            name: Unverified Fire Hazard Status
+            icon: mdi:clipboard-search-outline
+          - entity: sensor.wilson_residence_unverified_fire_hazard_message
+            name: Unverified Fire Hazard Message
+            icon: mdi:message-question
+
+      # ── General Hazard & Status Section ──
+      - type: entities
+        uix:
+          style: |
+            ha-card {
+              background: transparent !important;
+              box-shadow: none !important;
+              border: none !important;
+              --ha-card-border-width: 0px;
+            }
+        entities:
+          - type: custom:text-divider-row
+            text: "General Hazard & Status"
+            align: left
+          - entity: sensor.wilson_residence_hazard_status
+            name: Hazard Status
+            icon: mdi:shield-alert-outline
+          - entity: sensor.wilson_residence_hazard_message
+            name: Hazard Message
+            icon: mdi:message-alert-outline
+          - entity: binary_sensor.wilson_residence_frozen_pipe_risk
+            name: Frozen Pipe Risk
+            icon: mdi:snowflake-alert

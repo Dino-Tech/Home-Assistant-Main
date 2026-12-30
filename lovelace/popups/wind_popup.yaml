@@ -1,0 +1,472 @@
+# Popup: wind_popup (source group: 06_environment_celestial.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: wind_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 15px 12px 14px 12px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 6%, rgba(0, 229, 255, 0.16), rgba(57, 255, 20, 0.05) 36%, rgba(6, 10, 19, 0.98) 72%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.50) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.24), inset 0 0 28px rgba(0, 229, 255, 0.06) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. NEON WIND COMMAND HEADER HUD ──
+      - type: custom:button-card
+        entity: sensor.msn_weather_wind_speed
+        triggers_update:
+          - sensor.home_wind_gust_safe
+          - sensor.msn_weather_wind_bearing
+          - sensor.msn_weather_wind_direction
+          - weather.msn_weather
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - padding: 0 0 12px 0
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const spd = parseFloat(states['sensor.msn_weather_wind_speed']?.state) || 0;
+              const gust = parseFloat(states['sensor.home_wind_gust_safe']?.state) || 0;
+              const spread = Math.max(0, Math.round(gust - spd));
+              const press = states['weather.msn_weather']?.attributes?.pressure;
+              const pressTxt = press != null ? `${Number(press).toFixed(2)} inHg` : '-- inHg';
+
+              let bft = 'CALM · BFT 0', bCol = '#94a3b8', bBg = 'rgba(148,163,184,0.12)', bBdr = 'rgba(148,163,184,0.45)';
+              if (spd >= 39)      { bft = 'GALE · BFT 8+';   bCol = '#e879f9'; bBg = 'rgba(217,70,239,0.18)';  bBdr = 'rgba(217,70,239,0.65)'; }
+              else if (spd >= 32) { bft = 'GALE · BFT 7';    bCol = '#ff3b5c'; bBg = 'rgba(255,59,92,0.18)';   bBdr = 'rgba(255,59,92,0.65)'; }
+              else if (spd >= 25) { bft = 'STRONG · BFT 6';  bCol = '#ff6b35'; bBg = 'rgba(255,107,53,0.16)';  bBdr = 'rgba(255,107,53,0.60)'; }
+              else if (spd >= 19) { bft = 'FRESH · BFT 5';   bCol = '#ff9f1c'; bBg = 'rgba(255,159,28,0.16)';  bBdr = 'rgba(255,159,28,0.58)'; }
+              else if (spd >= 13) { bft = 'MOD · BFT 4';     bCol = '#ffd60a'; bBg = 'rgba(255,214,10,0.14)';  bBdr = 'rgba(255,214,10,0.55)'; }
+              else if (spd >= 8)  { bft = 'GENTLE · BFT 3';  bCol = '#39ff14'; bBg = 'rgba(57,255,20,0.14)';   bBdr = 'rgba(57,255,20,0.55)'; }
+              else if (spd >= 4)  { bft = 'BREEZE · BFT 2';  bCol = '#00e5ff'; bBg = 'rgba(0,229,255,0.14)';   bBdr = 'rgba(0,229,255,0.55)'; }
+              else if (spd >= 1)  { bft = 'LIGHT · BFT 1';   bCol = '#7dd3fc'; bBg = 'rgba(125,211,252,0.12)'; bBdr = 'rgba(125,211,252,0.48)'; }
+
+              const gCol = spread >= 10 ? '#ff9f1c' : spread >= 4 ? '#ffd60a' : '#39ff14';
+              const gTxt = spread >= 2 ? `GUST +${spread}` : 'STEADY';
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:9px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:7px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:weather-windy" style="--mdc-icon-size:20px; color:#00e5ff; filter:drop-shadow(0 0 7px rgba(0,229,255,0.85));"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:13.5px; font-weight:800; letter-spacing:1.2px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.65); white-space:nowrap;">MADISONVILLE WIND · NEON HUD</span>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:5px; width:100%; box-sizing:border-box;">
+                    <span style="box-sizing:border-box; padding:5px 8.5px; border-radius:999px; background:${bBg}; border:1.5px solid ${bBdr}; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.3px; color:${bCol}; box-shadow:0 0 10px ${bBg}; white-space:nowrap; flex-shrink:0;">• ${bft}</span>
+                    <span style="box-sizing:border-box; padding:5px 8.5px; border-radius:999px; background:rgba(0,229,255,0.12); border:1.5px solid rgba(0,229,255,0.48); font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.3px; color:#bae6fd; white-space:nowrap; flex-shrink:0;">${pressTxt}</span>
+                    <span style="box-sizing:border-box; padding:5px 8.5px; border-radius:999px; background:rgba(255,159,28,0.12); border:1.5px solid rgba(255,159,28,0.48); font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.3px; color:${gCol}; white-space:nowrap; flex-shrink:0;">${gTxt}</span>
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. 3-COLUMN LIVE ANEMOMETER DECK ──
+      - type: grid
+        square: false
+        columns: 3
+        cards:
+          # SUSTAINED WIND TILE
+          - type: custom:button-card
+            entity: sensor.msn_weather_wind_speed
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const val = isNaN(v) ? '--' : (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1));
+                  const pct = isNaN(v) ? 0 : Math.min(100, Math.max(6, Math.round((v / 30) * 100)));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:102px; padding:10px 8px 9px 8px; border-radius:16px; background:linear-gradient(155deg, rgba(6,28,44,0.92), rgba(5,10,20,0.96)); border:1.5px solid rgba(0,229,255,0.52); box-shadow:inset 0 0 16px rgba(0,229,255,0.12), 0 0 10px rgba(0,229,255,0.10); display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.8px; color:#7dd3fc;">SUSTAINED</span>
+                      <div style="display:flex; align-items:baseline; gap:3px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:25px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 10px rgba(0,229,255,0.65);">${val}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:#00e5ff;">MPH</span>
+                      </div>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.92); border:1px solid rgba(0,229,255,0.22); overflow:hidden;">
+                        <div style="width:${pct}%; height:100%; border-radius:999px; background:linear-gradient(90deg, #00e5ff, #39ff14); box-shadow:0 0 8px rgba(0,229,255,0.75);"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # PEAK GUST TILE
+          - type: custom:button-card
+            entity: sensor.home_wind_gust_safe
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const val = isNaN(v) ? '--' : (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1));
+                  const pct = isNaN(v) ? 0 : Math.min(100, Math.max(6, Math.round((v / 40) * 100)));
+                  let col = '#39ff14', bdr = 'rgba(57,255,20,0.52)', bg1 = 'rgba(8,36,22,0.92)', grad = 'linear-gradient(90deg, #00e5ff, #39ff14)';
+                  if (v >= 30)      { col = '#ff3b5c'; bdr = 'rgba(255,59,92,0.62)';  bg1 = 'rgba(48,10,20,0.92)'; grad = 'linear-gradient(90deg, #ff9f1c, #ff3b5c)'; }
+                  else if (v >= 20) { col = '#ff9f1c'; bdr = 'rgba(255,159,28,0.58)'; bg1 = 'rgba(46,24,8,0.92)';  grad = 'linear-gradient(90deg, #ffd60a, #ff9f1c)'; }
+                  else if (v >= 12) { col = '#ffd60a'; bdr = 'rgba(255,214,10,0.55)'; bg1 = 'rgba(40,32,8,0.92)';  grad = 'linear-gradient(90deg, #39ff14, #ffd60a)'; }
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:102px; padding:10px 8px 9px 8px; border-radius:16px; background:linear-gradient(155deg, ${bg1}, rgba(5,10,20,0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 16px rgba(255,159,28,0.10), 0 0 10px rgba(255,159,28,0.08); display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.8px; color:${col};">PEAK GUST</span>
+                      <div style="display:flex; align-items:baseline; gap:3px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:25px; font-weight:800; line-height:1; color:#ffffff; text-shadow:0 0 10px ${bdr};">${val}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">MPH</span>
+                      </div>
+                      <div style="width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,0.92); border:1px solid ${bdr}; overflow:hidden;">
+                        <div style="width:${pct}%; height:100%; border-radius:999px; background:${grad}; box-shadow:0 0 8px ${bdr};"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          # LIVE COMPASS VECTOR TILE
+          - type: custom:button-card
+            entity: sensor.msn_weather_wind_bearing
+            triggers_update:
+              - sensor.msn_weather_wind_direction
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const deg = parseFloat(entity?.state);
+                  const rot = isNaN(deg) ? 0 : Math.round(deg);
+                  const degTxt = isNaN(deg) ? '--°' : `${rot}°`;
+                  const dir = (states['sensor.msn_weather_wind_direction']?.state || '--').toUpperCase();
+                  return `
+                    <div style="box-sizing:border-box; width:100%; height:102px; padding:9px 8px 8px 8px; border-radius:16px; background:linear-gradient(155deg, rgba(8,34,26,0.92), rgba(5,10,20,0.96)); border:1.5px solid rgba(57,255,20,0.50); box-shadow:inset 0 0 16px rgba(57,255,20,0.10), 0 0 10px rgba(57,255,20,0.08); display:flex; flex-direction:column; justify-content:space-between; align-items:center;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.8px; color:#86efac;">VECTOR</span>
+                      <div style="display:flex; align-items:center; justify-content:center; gap:7px;">
+                        <svg width="40" height="40" viewBox="0 0 36 36" style="flex-shrink:0; filter:drop-shadow(0 0 5px rgba(57,255,20,0.55));">
+                          <circle cx="18" cy="18" r="15" fill="rgba(4,12,24,0.88)" stroke="rgba(0,229,255,0.45)" stroke-width="1.3"/>
+                          <circle cx="18" cy="18" r="9.5" fill="none" stroke="rgba(0,229,255,0.18)" stroke-width="0.9" stroke-dasharray="2 2"/>
+                          <line x1="18" y1="2.5" x2="18" y2="5.5" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round"/>
+                          <g transform="rotate(${rot} 18 18)">
+                            <polygon points="18,16 14.2,5.8 18,8.5 21.8,5.8" fill="#39ff14"/>
+                            <circle cx="18" cy="18" r="2.2" fill="#00e5ff"/>
+                          </g>
+                        </svg>
+                        <div style="display:flex; flex-direction:column; align-items:flex-start; line-height:1.15;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:16.5px; font-weight:800; color:#ffffff; text-shadow:0 0 8px rgba(57,255,20,0.55);">${dir}</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; color:#39ff14;">${degTxt}</span>
+                        </div>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8px; font-weight:700; letter-spacing:0.7px; color:#94a3b8;">FROM BEARING</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 12px
+
+      # ── 3. NEON RADAR DOME (FRAMED & THEMED WINDROSE CARD) ──
+      - type: custom:windrose-card
+        refresh_interval: 300
+        windspeed_bar_location: bottom
+
+        buttons_config:
+          location: top
+          default_colors:
+            color: "#94a3b8"
+            bg_color: "rgba(9, 17, 32, 0.85)"
+            border_color: "rgba(0, 229, 255, 0.28)"
+            active_color: "#e0f2fe"
+            active_bg_color: "rgba(0, 229, 255, 0.22)"
+            active_border_color: "#00e5ff"
+          buttons:
+            - type: period_selector
+              button_text: "1H"
+              period_back: -1h
+            - type: period_selector
+              button_text: "8H"
+              period_back: -8h
+            - type: period_selector
+              button_text: "24H"
+              period_back: -24h
+              active: true
+            - type: period_selector
+              button_text: "10D"
+              period_back: -240h
+            - type: windrose_speed_selector
+              button_text: "SPEED ROSE"
+              windspeed_entity_index: 0
+              new_row: true
+              active: true
+              colors:
+                active_color: "#e0f2fe"
+                active_bg_color: "rgba(0, 229, 255, 0.20)"
+                active_border_color: "#00e5ff"
+            - type: windrose_speed_selector
+              button_text: "GUST ROSE"
+              windspeed_entity_index: 1
+              colors:
+                active_color: "#fef08a"
+                active_bg_color: "rgba(255, 159, 28, 0.22)"
+                active_border_color: "#ff9f1c"
+
+        rose_config:
+          rose_opacity: 0.94
+          circle_legend_text_size: 32
+          center_circle:
+            enabled: true
+            size: 62
+            text: "${calm-percentage}%"
+            text_size: 40
+
+        wind_direction_entity:
+          entity: sensor.msn_weather_wind_bearing
+          use_statistics: false
+          direction_compensation: 0
+
+        windspeed_entities:
+          - entity: sensor.msn_weather_wind_speed
+            name: Speed
+            use_for_windrose: true
+            speed_unit: auto
+            use_statistics: false
+            windspeed_bar_full: true
+            output_speed_unit: mph
+            output_speed_unit_label: "mph"
+            speed_range_beaufort: false
+            current_speed_arrow: true
+            bar_label_text_size: 38
+            bar_speed_text_size: 34
+            bar_percentage_text_size: 34
+            speed_ranges:
+              - from_value: 0
+                color: "#1e3a5f"
+              - from_value: 1
+                color: "#00e5ff"
+              - from_value: 4
+                color: "#39ff14"
+              - from_value: 8
+                color: "#ffd60a"
+              - from_value: 13
+                color: "#ff9f1c"
+              - from_value: 19
+                color: "#ff3b5c"
+              - from_value: 25
+                color: "#d946ef"
+          - entity: sensor.home_wind_gust_safe
+            name: Gust
+            speed_unit: auto
+            use_statistics: false
+            windspeed_bar_full: false
+            output_speed_unit: mph
+            output_speed_unit_label: "mph"
+            speed_range_beaufort: false
+            current_speed_arrow: true
+            bar_label_text_size: 38
+            bar_speed_text_size: 34
+            bar_percentage_text_size: 34
+            speed_ranges:
+              - from_value: 0
+                color: "#00e5ff"
+              - from_value: 8
+                color: "#39ff14"
+              - from_value: 15
+                color: "#ffd60a"
+              - from_value: 22
+                color: "#ff9f1c"
+              - from_value: 30
+                color: "#ff3b5c"
+              - from_value: 40
+                color: "#d946ef"
+
+        current_direction:
+          show_arrow: true
+          arrow_size: 56
+          hide_direction_below_speed: 1
+
+        direction_labels:
+          cardinal_direction_letters: NESW
+          show_cardinal_directions: true
+          show_intercardinal_directions: true
+          show_secondary_intercardinal_directions: true
+          cardinal_directions_text_size: 85
+          intercardinal_directions_text_size: 38
+          secondary_intercardinal_directions_text_size: 22
+
+        matching_strategy:
+          name: full-time
+
+        text_blocks:
+          bottom:
+            text: 'AVG <b style="color:#00e5ff">${average-speed}</b> mph &nbsp;·&nbsp; MAX <b style="color:#ff9f1c">${max-speed}</b> mph &nbsp;·&nbsp; CALM <b style="color:#39ff14">${calm-percentage}%</b>'
+            text_size: 11
+            text_color: "#94a3b8"
+            text_align: center
+
+        colors:
+          rose_lines: "rgba(0, 229, 255, 0.42)"
+          rose_cardinal_direction_labels: "#00e5ff"
+          rose_intercardinal_direction_labels: "rgba(186, 230, 253, 0.88)"
+          rose_secondary_intercardinal_direction_labels: "rgba(125, 211, 252, 0.52)"
+          rose_percentages: "#e2e8f0"
+          rose_center_percentage: "#00e5ff"
+          rose_center_background: "rgba(4, 10, 22, 0.94)"
+          rose_current_direction_arrow: "#39ff14"
+          bar_border: "rgba(0, 229, 255, 0.55)"
+          bar_unit_name: "#7dd3fc"
+          bar_name: "#00e5ff"
+          bar_unit_values: "rgba(226, 232, 240, 0.88)"
+          bar_percentages: "auto"
+
+        uix:
+          style: |
+            ha-card {
+              border-radius: 18px !important;
+              background: radial-gradient(circle at 50% 45%, rgba(0, 229, 255, 0.11), rgba(4, 10, 22, 0.95) 68%) !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.46) !important;
+              box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.10), 0 0 14px rgba(0, 229, 255, 0.12) !important;
+              margin-bottom: 0 !important;
+              overflow: hidden !important;
+            }
+            .card-content {
+              padding: 10px 10px 10px 10px !important;
+            }
+            #period-selector.top {
+              margin-bottom: 6px !important;
+              row-gap: 4px !important;
+            }
+            #period-selector > div {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-size: 10px !important;
+              font-weight: 700 !important;
+              letter-spacing: 0.8px !important;
+              border-radius: 10px !important;
+              padding: 5px 4px !important;
+              margin: 2px 3px !important;
+              transition: all 0.2s ease !important;
+            }
+            #period-selector > div.active {
+              box-shadow: 0 0 10px rgba(0, 229, 255, 0.35), inset 0 0 8px rgba(0, 229, 255, 0.18) !important;
+            }
+            #svg-container svg {
+              filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.16));
+            }
+            #text-block-bottom {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-weight: 700 !important;
+              letter-spacing: 0.7px !important;
+              margin: 6px 0 0 0 !important;
+              padding: 6px 8px !important;
+              border-radius: 10px !important;
+              background: rgba(0, 229, 255, 0.07) !important;
+              border: 1px solid rgba(0, 229, 255, 0.26) !important;
+            }

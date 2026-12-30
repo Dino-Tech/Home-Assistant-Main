@@ -1,17 +1,28 @@
-﻿- id: update_previous_unavailable_entity_helpers
+- id: update_previous_unavailable_entity_helpers
   alias: Update Previous Unavailable Entity Helpers
-  description: ''
+  description: >-
+    Stores the previous unavailable count and list. The list is truncated to
+    100 characters to match the input_text.previous_unavailable_list max length.
   triggers:
   - entity_id: sensor.unavailable_monitored_entities
     trigger: state
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.from_state is not none }}'
   actions:
   - target:
       entity_id: input_text.previous_unavailable_count
     data:
-      value: '{{ trigger.from_state.state }}'
+      value: '{{ (trigger.from_state.state | string)[:100] }}'
     action: input_text.set_value
+    continue_on_error: true
   - target:
       entity_id: input_text.previous_unavailable_list
     data:
-      value: '{{ trigger.from_state.attributes.unavailable }}'
+      value: >-
+        {% set u = trigger.from_state.attributes.unavailable | default('') %}
+        {% set s = u | join(', ') if (u is iterable and u is not string) else u | string %}
+        {{ s[:100] }}
     action: input_text.set_value
+    continue_on_error: true
+  mode: queued

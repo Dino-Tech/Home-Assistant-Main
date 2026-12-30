@@ -57,25 +57,24 @@
               tag: "garage_away_prompt"
     # Phase 2: Isolated LAN/cloud/media actions + non-blocking kiosk refresh
     - parallel:
-        - action: switch.turn_on
+        - action: homeassistant.turn_on
           continue_on_error: true
           target:
             entity_id:
               - switch.den_nightlight_plugs
               - switch.office_work_bench_zb
+              - switch.subwoofer # Christmas Tree seasonal
+              - light.foyer_accent_lights # Christmas Foyer table seasonal
         - action: switch.turn_on
           continue_on_error: true
           target:
             entity_id: switch.main_kiosk_screen
-        - action: switch.turn_off
-          continue_on_error: true
-          target:
-            entity_id: switch.guest_outlet
         - action: google_assistant_sdk.send_text_command
           continue_on_error: true
           data:
             command: turn on kitchen water heater
-        - sequence:
+        - alias: Reset kitchen volume & clear all non-empty Music Assistant queues
+          sequence:
             - action: media_player.volume_set
               continue_on_error: true
               target:
@@ -91,6 +90,54 @@
                   continue_on_error: true
                   target:
                     entity_id: media_player.kitchen_displays_music_assistant
+            - variables:
+                ma_players: >-
+                  {% set ns = namespace(seen=[], players=[]) %}
+                  {% for eid in integration_entities('music_assistant') | select('match', '^media_player\.') | sort %}
+                    {% set st = states(eid) %}
+                    {% set feat = state_attr(eid, 'supported_features') | int(0) %}
+                    {% set qid = state_attr(eid, 'active_queue') %}
+                    {% if st not in ['unavailable', 'unknown']
+                          and (feat | bitwise_and(8192)) > 0
+                          and (feat | bitwise_and(512)) > 0
+                          and qid
+                          and qid not in ns.seen %}
+                      {% set ns.seen = ns.seen + [qid] %}
+                      {% set ns.players = ns.players + [eid] %}
+                    {% endif %}
+                  {% endfor %}
+                  {{ ns.players }}
+            - if:
+                - condition: template
+                  value_template: "{{ ma_players | length > 0 }}"
+              then:
+                - action: music_assistant.get_queue
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ ma_players }}"
+                  response_variable: ma_queues
+                - variables:
+                    players_to_clear: >-
+                      {% set ns = namespace(targets=[]) %}
+                      {% if ma_queues is defined and ma_queues is mapping %}
+                        {% for eid, q in ma_queues.items() %}
+                          {% if q is mapping and ((q.get('items', 0) | int(0)) > 0 or q.get('current_item') is not none) %}
+                            {% set ns.targets = ns.targets + [eid] %}
+                          {% endif %}
+                        {% endfor %}
+                      {% endif %}
+                      {{ ns.targets }}
+                - if:
+                    - condition: template
+                      value_template: "{{ players_to_clear | length > 0 }}"
+                  then:
+                    - repeat:
+                        for_each: "{{ players_to_clear }}"
+                        sequence:
+                          - action: media_player.clear_playlist
+                            continue_on_error: true
+                            target:
+                              entity_id: "{{ repeat.item }}"
         - action: script.nest_set_home
           continue_on_error: true
         - action: climate.set_fan_mode

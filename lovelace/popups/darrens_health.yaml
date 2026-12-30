@@ -1,0 +1,650 @@
+# Popup: darrens_health (source group: 02_people_health.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: darrens_health
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 14px 14px 14px 14px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 8%, rgba(0, 212, 255, 0.16), rgba(7, 11, 20, 0.96) 64%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.45) !important;
+          box-shadow: 0 0 22px rgba(0, 229, 255, 0.24), inset 0 0 28px rgba(0, 229, 255, 0.06) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. BIO-TELEMETRY HEADER HUD ──
+      - type: custom:button-card
+        triggers_update:
+          - binary_sensor.bed_occupancy_sensor
+          - sensor.darren_resting_heart_rate
+          - sensor.google_pixel_watch_5_battery
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 12px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const inBed = states['binary_sensor.bed_occupancy_sensor']?.state === 'on';
+              const bedCol = inBed ? '#c084fc' : '#00e5ff';
+              const bedTxt = inBed ? 'IN BED' : 'OUT OF BED';
+              const rhr = Math.round(parseFloat(states['sensor.darren_resting_heart_rate']?.state));
+              const rhrTxt = isNaN(rhr) ? 'HR --' : `RHR ${rhr} BPM`;
+              const wb = Math.round(parseFloat(states['sensor.google_pixel_watch_5_battery']?.state));
+              const wbCol = isNaN(wb) ? '#64748b' : wb <= 20 ? '#ff3b5c' : wb <= 45 ? '#ff9f1c' : '#39ff14';
+              const wbTxt = isNaN(wb) ? 'WATCH --' : `WATCH ${wb}%`;
+              const pill = (c, t) => `
+                <div style="display:flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:${c}1a; border:1px solid ${c}66; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; letter-spacing:0.6px; color:${c}; white-space:nowrap;">
+                  <span style="width:6px; height:6px; border-radius:50%; background:${c}; box-shadow:0 0 7px ${c};"></span>
+                  ${t}
+                </div>`;
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:9px; width:100%;">
+                  <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14.5px; font-weight:800; letter-spacing:1.8px; color:#7dd3fc; text-shadow:0 0 10px rgba(0,229,255,0.55);">
+                    DARREN HEALTH &bull; NEON HUD
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:7px; flex-wrap:wrap; width:100%;">
+                    ${pill(bedCol, bedTxt)}
+                    ${pill('#ff3b5c', rhrTxt)}
+                    ${pill(wbCol, wbTxt)}
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 2. HERO ACTIVITY PROGRESS CARDS (STEPS & CALORIES) ──
+      - type: grid
+        square: false
+        columns: 2
+        cards:
+          - type: custom:button-card
+            entity: sensor.darren_steps
+            triggers_update:
+              - sensor.darren_steps
+              - sensor.darren_distance
+              - sensor.darren_floors
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 16px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const steps = Math.round(parseFloat(entity?.state) || 0);
+                  const goal = 10000;
+                  const pct = Math.min(100, Math.round((steps / goal) * 100));
+                  const dist = (parseFloat(states['sensor.darren_distance']?.state) || 0).toFixed(2);
+                  const flr = Math.round(parseFloat(states['sensor.darren_floors']?.state) || 0);
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:11px 12px; border-radius:16px; background:linear-gradient(150deg, rgba(8, 24, 42, 0.90), rgba(6, 10, 22, 0.96)); border:1.5px solid rgba(0, 229, 255, 0.50); box-shadow:inset 0 0 20px rgba(0, 229, 255, 0.08); display:flex; flex-direction:column; gap:8px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                        <div style="display:flex; align-items:center; gap:5px;">
+                          <ha-icon icon="mdi:shoe-print" style="--mdc-icon-size:19px; color:#00e5ff; filter:drop-shadow(0 0 6px #00e5ff);"></ha-icon>
+                          <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:#7dd3fc;">STEPS</span>
+                        </div>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; color:#39ff14; white-space:nowrap;">${pct}%</span>
+                      </div>
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:24px; font-weight:900; color:#ffffff; text-shadow:0 0 10px rgba(0,229,255,0.55); text-align:left; line-height:1.05;">
+                        ${steps.toLocaleString()}
+                      </div>
+                      <div style="height:8px; border-radius:999px; background:rgba(15,23,42,0.92); border:1px solid rgba(0,229,255,0.25); overflow:hidden;">
+                        <div style="height:100%; width:${Math.max(4, pct)}%; border-radius:999px; background:linear-gradient(90deg, #00e5ff, #39ff14); box-shadow:0 0 8px #00e5ff;"></div>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#94a3b8;">
+                        <span><b style="color:#f1f5f9;">${dist}</b> mi</span>
+                        <span><b style="color:#f1f5f9;">${flr}</b> flr</span>
+                      </div>
+                    </div>
+                  `;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.darren_total_calories
+            triggers_update:
+              - sensor.darren_total_calories
+              - sensor.darren_active_calories
+              - sensor.system_data_darren_active_zone_minutes
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 16px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const tot = Math.round(parseFloat(entity?.state) || 0);
+                  const act = Math.round(parseFloat(states['sensor.darren_active_calories']?.state) || 0);
+                  const azm = Math.round(parseFloat(states['sensor.system_data_darren_active_zone_minutes']?.state) || 0);
+                  const pct = Math.min(100, Math.round((act / 600) * 100));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:11px 12px; border-radius:16px; background:linear-gradient(150deg, rgba(44, 20, 8, 0.90), rgba(6, 10, 22, 0.96)); border:1.5px solid rgba(255, 159, 28, 0.52); box-shadow:inset 0 0 20px rgba(255, 159, 28, 0.08); display:flex; flex-direction:column; gap:8px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                        <div style="display:flex; align-items:center; gap:4px; min-width:0;">
+                          <ha-icon icon="mdi:fire" style="--mdc-icon-size:19px; color:#ff9f1c; filter:drop-shadow(0 0 6px #ff9f1c); flex-shrink:0;"></ha-icon>
+                          <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.3px; color:#fdba74; white-space:nowrap;">CALORIES</span>
+                        </div>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; color:#ff9f1c; white-space:nowrap; flex-shrink:0;">${azm} AZM</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; gap:5px; line-height:1.05;">
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:24px; font-weight:900; color:#ffffff; text-shadow:0 0 10px rgba(255,159,28,0.55);">${tot.toLocaleString()}</span>
+                        <span style="font-size:11.5px; font-weight:700; color:#fdba74;">kcal</span>
+                      </div>
+                      <div style="height:8px; border-radius:999px; background:rgba(15,23,42,0.92); border:1px solid rgba(255,159,28,0.26); overflow:hidden;">
+                        <div style="height:100%; width:${Math.max(4, pct)}%; border-radius:999px; background:linear-gradient(90deg, #ff9f1c, #ff3b5c); box-shadow:0 0 8px #ff9f1c;"></div>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#94a3b8;">
+                        <span>Active <b style="color:#fde047;">${act}</b></span>
+                        <span>kcal</span>
+                      </div>
+                    </div>
+                  `;
+                ]]]
+
+      # ── 3. 4-TILE BIOMETRIC VITALS STRIP ──
+      - type: grid
+        square: false
+        columns: 4
+        cards:
+          - type: custom:button-card
+            entity: sensor.darren_weight
+            triggers_update:
+              - sensor.darren_weight
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const w = parseFloat(entity?.state);
+                  const val = isNaN(w) ? '--' : w.toFixed(1);
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 4px; border-radius:14px; background:linear-gradient(155deg, rgba(10, 20, 38, 0.90), rgba(5, 9, 18, 0.96)); border:1px solid rgba(0, 229, 255, 0.44); box-shadow:inset 0 0 14px rgba(0, 229, 255, 0.07); display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:scale-bathroom" style="--mdc-icon-size:20px; color:#00e5ff;"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; color:#ffffff;">${val}</span>
+                      <span style="font-size:9.5px; font-weight:700; letter-spacing:0.3px; color:#7dd3fc; white-space:nowrap;">WEIGHT LB</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.darren_resting_heart_rate
+            triggers_update:
+              - sensor.darren_resting_heart_rate
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const hr = Math.round(parseFloat(entity?.state));
+                  const val = isNaN(hr) ? '--' : `${hr}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 4px; border-radius:14px; background:linear-gradient(155deg, rgba(38, 10, 22, 0.90), rgba(5, 9, 18, 0.96)); border:1px solid rgba(255, 59, 92, 0.48); box-shadow:inset 0 0 14px rgba(255, 59, 92, 0.08); display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:heart-pulse" style="--mdc-icon-size:20px; color:#ff3b5c; filter:drop-shadow(0 0 5px #ff3b5c);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; color:#ffffff;">${val}</span>
+                      <span style="font-size:9.5px; font-weight:700; letter-spacing:0.3px; color:#fda4af; white-space:nowrap;">REST BPM</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.system_data_darren_oxygen_saturation
+            triggers_update:
+              - sensor.system_data_darren_oxygen_saturation
+              - sensor.system_data_darren_heart_rate_variability
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const o2 = Math.round(parseFloat(entity?.state));
+                  const hrv = Math.round(parseFloat(states['sensor.system_data_darren_heart_rate_variability']?.state));
+                  const val = isNaN(o2) ? '--' : `${o2}%`;
+                  const sub = isNaN(hrv) ? 'SPO2' : `HRV ${hrv}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 4px; border-radius:14px; background:linear-gradient(155deg, rgba(22, 12, 42, 0.90), rgba(5, 9, 18, 0.96)); border:1px solid rgba(192, 132, 252, 0.48); box-shadow:inset 0 0 14px rgba(192, 132, 252, 0.08); display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:lungs" style="--mdc-icon-size:20px; color:#c084fc;"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; color:#ffffff;">${val}</span>
+                      <span style="font-size:9.5px; font-weight:700; letter-spacing:0.3px; color:#d8b4fe; white-space:nowrap;">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.google_pixel_watch_5_battery
+            triggers_update:
+              - sensor.google_pixel_watch_5_battery
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const b = parseInt(entity?.state, 10);
+                  const col = isNaN(b) ? '#94a3b8' : b <= 20 ? '#ff3b5c' : b <= 45 ? '#ff9f1c' : '#39ff14';
+                  const bdr = isNaN(b) ? 'rgba(100,116,139,0.44)' : b <= 20 ? 'rgba(255,59,92,0.65)' : b <= 45 ? 'rgba(255,159,28,0.60)' : 'rgba(57,255,20,0.52)';
+                  const val = isNaN(b) ? '--' : `${b}%`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 4px; border-radius:14px; background:linear-gradient(155deg, rgba(10, 22, 34, 0.90), rgba(5, 9, 18, 0.96)); border:1px solid ${bdr}; box-shadow:inset 0 0 14px ${col}14; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:watch-variant" style="--mdc-icon-size:20px; color:${col};"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; color:${col};">${val}</span>
+                      <span style="font-size:9.5px; font-weight:700; letter-spacing:0.3px; color:#cbd5e1; white-space:nowrap;">WATCH 5</span>
+                    </div>`;
+                ]]]
+
+      # ── 4. SLEEP ARCHITECTURE & STAGE BAR ──
+      - type: custom:button-card
+        entity: sensor.darren_time_asleep
+        triggers_update:
+          - sensor.darren_time_asleep
+          - sensor.darren_time_awake
+          - sensor.darren_time_in_bed
+          - sensor.darren_time_to_fall_asleep
+          - sensor.darren_time_after_waking_up
+          - sensor.system_data_darren_deep_sleep
+          - sensor.system_data_darren_rem_sleep
+          - sensor.system_data_darren_light_sleep
+          - sensor.system_data_darren_sleep_start_time
+          - sensor.system_data_darren_sleep_end_time
+          - sensor.system_data_darren_respiratory_rate
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - padding: 0
+            - border-radius: 16px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - margin-bottom: 11px
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              const fmtMin = m => {
+                const v = Math.max(0, Math.round(Number(m) || 0));
+                const h = Math.floor(v / 60);
+                const r = v % 60;
+                return h > 0 ? `${h}h ${String(r).padStart(2, '0')}m` : `${r}m`;
+              };
+              const asleep = Math.round(parseFloat(states['sensor.darren_time_asleep']?.state) || 0);
+              const awake = Math.round(parseFloat(states['sensor.darren_time_awake']?.state) || 0);
+              const inBed = Math.round(parseFloat(states['sensor.darren_time_in_bed']?.state) || 0);
+              const toSleep = Math.round(parseFloat(states['sensor.darren_time_to_fall_asleep']?.state) || 0);
+              const afterWake = Math.round(parseFloat(states['sensor.darren_time_after_waking_up']?.state) || 0);
+              const eff = inBed > 0 ? Math.min(100, Math.round((asleep / inBed) * 100)) : 0;
+
+              const deepM = Math.round((parseFloat(states['sensor.system_data_darren_deep_sleep']?.state) || 0) * 60);
+              const remM = Math.round((parseFloat(states['sensor.system_data_darren_rem_sleep']?.state) || 0) * 60);
+              const lightM = Math.round((parseFloat(states['sensor.system_data_darren_light_sleep']?.state) || 0) * 60);
+              const resp = parseFloat(states['sensor.system_data_darren_respiratory_rate']?.state);
+              const stageTot = Math.max(1, deepM + remM + lightM + awake);
+              const pDeep = (deepM / stageTot * 100).toFixed(1);
+              const pRem = (remM / stageTot * 100).toFixed(1);
+              const pLight = (lightM / stageTot * 100).toFixed(1);
+              const pAwake = (awake / stageTot * 100).toFixed(1);
+
+              const fmtClock = iso => {
+                if (!iso || iso === 'unknown' || iso === 'unavailable') return '';
+                const d = new Date(iso);
+                return isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+              };
+              const sStart = fmtClock(states['sensor.system_data_darren_sleep_start_time']?.state);
+              const sEnd = fmtClock(states['sensor.system_data_darren_sleep_end_time']?.state);
+              const winTxt = (sStart && sEnd) ? `${sStart} → ${sEnd}` : 'LAST SLEEP';
+
+              const stat = (k, v, col) => `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 4px; border-radius:10px; background:rgba(5,9,20,0.78); border:1px solid ${col}44;">
+                  <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; color:${col}; white-space:nowrap;">${v}</span>
+                  <span style="font-size:9px; font-weight:700; letter-spacing:0.3px; color:#cbd5e1; white-space:nowrap;">${k}</span>
+                </div>`;
+
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:12px 13px; border-radius:16px; background:linear-gradient(150deg, rgba(20, 12, 42, 0.90), rgba(6, 10, 22, 0.96)); border:1.5px solid rgba(168, 85, 247, 0.52); box-shadow:inset 0 0 22px rgba(168, 85, 247, 0.09); display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <ha-icon icon="mdi:weather-night" style="--mdc-icon-size:20px; color:#c084fc; filter:drop-shadow(0 0 6px #a855f7);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.9px; color:#e9d5ff;">SLEEP</span>
+                      <span style="font-size:11px; font-weight:600; color:#cbd5e1; white-space:nowrap;">${winTxt}</span>
+                    </div>
+                    <span style="padding:2px 9px; border-radius:999px; background:rgba(57,255,20,0.14); border:1px solid rgba(57,255,20,0.50); font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:800; color:#39ff14; white-space:nowrap;">${eff}% EFF</span>
+                  </div>
+
+                  <div style="display:flex; height:12px; border-radius:999px; overflow:hidden; background:rgba(15,23,42,0.92); border:1px solid rgba(168,85,247,0.32); gap:2px;">
+                    <div style="width:${pDeep}%; background:#818cf8; box-shadow:0 0 8px #818cf8;"></div>
+                    <div style="width:${pRem}%; background:#c084fc; box-shadow:0 0 8px #c084fc;"></div>
+                    <div style="width:${pLight}%; background:#00e5ff; box-shadow:0 0 8px #00e5ff;"></div>
+                    <div style="width:${pAwake}%; background:#ff9f1c; box-shadow:0 0 8px #ff9f1c;"></div>
+                  </div>
+
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:10px; font-weight:700; white-space:nowrap;">
+                    <span style="color:#a5b4fc;">&#9679; Deep ${fmtMin(deepM)}</span>
+                    <span style="color:#d8b4fe;">&#9679; REM ${fmtMin(remM)}</span>
+                    <span style="color:#7dd3fc;">&#9679; Light ${fmtMin(lightM)}</span>
+                    ${!isNaN(resp) ? `<span style="color:#cbd5e1;">Resp ${resp.toFixed(1)}</span>` : ''}
+                  </div>
+
+                  <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:7px;">
+                    ${stat('ASLEEP', fmtMin(asleep), '#00e5ff')}
+                    ${stat('IN BED', fmtMin(inBed), '#c084fc')}
+                    ${stat('AWAKE', fmtMin(awake), '#ff9f1c')}
+                  </div>
+                  <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:7px;">
+                    ${stat('TO FALL ASLEEP', fmtMin(toSleep), '#7dd3fc')}
+                    ${stat('AFTER WAKING UP', fmtMin(afterWake), '#39ff14')}
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 5. NEW BED SENSOR — OUT OF BED COUNT & TOTAL DURATION ──
+      - type: grid
+        square: false
+        columns: 2
+        cards:
+          - type: custom:button-card
+            entity: sensor.darren_out_of_bed_count
+            triggers_update:
+              - sensor.darren_out_of_bed_count
+              - binary_sensor.bed_occupancy_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 16px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const c = parseInt(entity?.state, 10) || 0;
+                  const col = c >= 3 ? '#ff9f1c' : '#00e5ff';
+                  const bdr = c >= 3 ? 'rgba(255, 159, 28, 0.65)' : 'rgba(0, 229, 255, 0.52)';
+                  const last = entity?.attributes?.last_exit_time;
+                  const sub = last && last !== 'None' ? `Last exit: ${last}` : 'Filters <15s shifts';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:11px 12px; border-radius:16px; background:linear-gradient(150deg, rgba(8, 28, 42, 0.90), rgba(6, 10, 22, 0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 20px ${col}14; display:flex; flex-direction:column; align-items:flex-start; gap:6px;">
+                      <div style="display:flex; align-items:center; gap:5px;">
+                        <ha-icon icon="mdi:bed-clock" style="--mdc-icon-size:19px; color:${col}; filter:drop-shadow(0 0 6px ${col});"></ha-icon>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:#7dd3fc;">OUT OF BED</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; gap:6px; line-height:1.05;">
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:26px; font-weight:900; color:${col}; text-shadow:0 0 10px ${col}88;">${c}</span>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:700; color:#e2e8f0;">${c === 1 ? 'TIME' : 'TIMES'}</span>
+                      </div>
+                      <span style="font-size:11.5px; font-weight:600; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.darren_out_of_bed_total_time
+            triggers_update:
+              - sensor.darren_out_of_bed_total_time
+              - sensor.darren_out_of_bed_count
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 16px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 11px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const secs = parseInt(entity?.state, 10) || 0;
+                  const fmt = entity?.attributes?.formatted || `${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, '0')}s`;
+                  const col = secs >= 600 ? '#ff9f1c' : '#c084fc';
+                  const bdr = secs >= 600 ? 'rgba(255, 159, 28, 0.65)' : 'rgba(192, 132, 252, 0.52)';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:11px 12px; border-radius:16px; background:linear-gradient(150deg, rgba(24, 12, 42, 0.90), rgba(6, 10, 22, 0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 20px ${col}14; display:flex; flex-direction:column; align-items:flex-start; gap:6px;">
+                      <div style="display:flex; align-items:center; gap:5px;">
+                        <ha-icon icon="mdi:timer-outline" style="--mdc-icon-size:19px; color:${col}; filter:drop-shadow(0 0 6px ${col});"></ha-icon>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:#d8b4fe;">OUT TOTAL</span>
+                      </div>
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:22px; font-weight:900; color:${col}; text-shadow:0 0 10px ${col}88; line-height:1.24; white-space:nowrap;">
+                        ${fmt}
+                      </div>
+                      <span style="font-size:11.5px; font-weight:600; color:#cbd5e1; white-space:nowrap;">${secs}s &bull; resets on Sleep</span>
+                    </div>`;
+                ]]]
+
+      # ── 6. LIVE BED PAD STATUS & NIGHT TRIP LOG ──
+      - type: custom:button-card
+        entity: binary_sensor.bed_occupancy_sensor
+        triggers_update:
+          - binary_sensor.bed_occupancy_sensor
+          - sensor.darren_out_of_bed_count
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - padding: 0
+            - border-radius: 15px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              const inBed = entity?.state === 'on';
+              const col = inBed ? '#c084fc' : '#00e5ff';
+              const bdr = inBed ? 'rgba(192, 132, 252, 0.58)' : 'rgba(0, 229, 255, 0.44)';
+              const batt = entity?.attributes?.battery_level;
+              const battTxt = batt !== undefined ? `BATT ${batt}%` : 'YOLOCAL';
+              const lc = entity?.last_changed ? new Date(entity.last_changed) : null;
+              let since = '';
+              if (lc && !isNaN(lc.getTime())) {
+                since = lc.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+              }
+              const trips = states['sensor.darren_out_of_bed_count']?.attributes?.trips;
+              const list = Array.isArray(trips) ? trips : [];
+              const pills = list.length > 0
+                ? list.map((t, i) => `<span style="padding:3px 9px; border-radius:999px; background:rgba(0,229,255,0.14); border:1px solid rgba(0,229,255,0.45); font-size:11.5px; font-weight:700; color:#bae6fd; white-space:nowrap;">#${i + 1} ${t}</span>`).join('')
+                : `<span style="font-size:12px; font-weight:600; color:#94a3b8;">No mid-sleep exits logged for current session</span>`;
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:11px 13px; border-radius:15px; background:linear-gradient(155deg, rgba(10, 18, 34, 0.90), rgba(5, 9, 18, 0.96)); border:1.5px solid ${bdr}; box-shadow:inset 0 0 18px ${col}12; display:flex; flex-direction:column; gap:7px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                    <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                      <ha-icon icon="mdi:bed" style="--mdc-icon-size:20px; color:${col}; filter:drop-shadow(0 0 6px ${col}); flex-shrink:0;"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:0.6px; color:#f8fafc; white-space:nowrap;">BED SENSOR</span>
+                      <span style="font-size:11px; font-weight:700; color:${col}; white-space:nowrap;">${inBed ? 'OCCUPIED' : 'EMPTY'}${since ? ' · ' + since : ''}</span>
+                    </div>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; color:#39ff14; white-space:nowrap; flex-shrink:0;">${battTxt}</span>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                    ${pills}
+                  </div>
+                </div>
+              `;
+            ]]]

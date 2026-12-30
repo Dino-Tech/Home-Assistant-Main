@@ -1,0 +1,109 @@
+# Popup: current_weather_popup (source group: 07_weather_radar.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: current_weather_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: Current Weather
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      .: |
+        ha-dialog, ha-adaptive-dialog {
+          --ha-dialog-width-md: 100vw !important;
+          --ha-dialog-max-width: 100vw !important;
+          --popup-width: 100vw !important;
+          --popup-max-width: 100vw !important;
+          --popup-padding-x: 0px !important;
+        }
+        ha-dialog > .content,
+        ha-adaptive-dialog > .content {
+          width: 100vw !important;
+          max-width: 100vw !important;
+          box-sizing: border-box !important;
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        .content .container {
+          padding: 4px 0px 12px 0px !important;
+          width: 100% !important;
+          box-sizing: border-box !important;
+        }
+        msn-weather-details-card {
+          --ha-card-border-radius: 0px !important;
+          --ha-card-border-width: 0px !important;
+          --ha-card-box-shadow: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        wa-dialog::part(dialog) {
+          width: 100vw !important;
+          max-width: 100vw !important;
+          margin: 0 !important;
+        }
+        wa-dialog::part(body) {
+          padding: 0 !important;
+          scrollbar-width: none !important;
+        }
+        wa-dialog::part(body)::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .body, [part="body"], dialog {
+          scrollbar-width: none !important;
+        }
+        .body::-webkit-scrollbar,
+        [part="body"]::-webkit-scrollbar,
+        dialog::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+      msn-weather-details-card $: |
+        ha-card {
+          padding: 6px 4px !important;
+          border-radius: 0 !important;
+          border: none !important;
+          box-shadow: none !important;
+        }
+        .head {
+          font-size: 18px !important;
+        }
+        .grid {
+          gap: 10px !important;
+        }
+        .tile {
+          height: 220px !important;
+        }
+        .tile .t {
+          font-size: 16px !important;
+        }
+        .tile .hl {
+          font-size: 16px !important;
+        }
+        .tile .sm {
+          font-size: 13.5px !important;
+          line-height: 1.28 !important;
+        }
+        .lbl {
+          font-size: 14px !important;
+        }
+  content:
+    type: custom:msn-weather-details-card
+    entity: weather.msn_weather
+    title: " "

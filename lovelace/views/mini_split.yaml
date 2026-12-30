@@ -1,0 +1,645 @@
+---
+# /config/lovelace/views/mini_split.yaml
+# ###################################################
+# Kitchen Mini Split - Neon Energy & Cost HUD
+# Sensors: includes/sensor.yaml (integration), includes/utility_meter.yaml,
+#          includes/template.yaml (rate + cost)
+# ###################################################
+title: Mini Split
+path: mini-split
+icon: mdi:air-conditioner
+background: rgba(0,0,0,0.0)
+cards:
+  # -------------------------------------------------
+  # 1. NEON HEADER + COST & ENERGY KPI HUD
+  # -------------------------------------------------
+  - type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 15px 13px 14px 13px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 6%, rgba(57, 255, 20, 0.13), rgba(0, 229, 255, 0.07) 36%, rgba(7, 11, 20, 0.96) 72%) !important;
+          border: 1.5px solid rgba(57, 255, 20, 0.44) !important;
+          box-shadow: 0 0 22px rgba(57, 255, 20, 0.18), inset 0 0 26px rgba(57, 255, 20, 0.05) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── HEADER & LIVE TELEMETRY PILLS ──
+      - type: custom:button-card
+        entity: sensor.air_conditioner_34f607_air_conditioner_power_usage
+        triggers_update:
+          - sensor.air_conditioner_34f607_air_conditioner_power_usage
+          - sensor.mini_split_marginal_rate
+          - climate.kitchen_minisplit
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.popup
+            data:
+              popup_card_id: kitchen_minisplit_popup
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 12px 0
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              const wRaw = parseFloat(entity?.state);
+              const w = isNaN(wRaw) ? 0 : wRaw;
+              const wTxt = w >= 100 ? `${Math.round(w)} W` : `${w.toFixed(1)} W`;
+              const wCol = w > 1100 ? '#ff3b5c' : w > 450 ? '#ffd60a' : '#39ff14';
+
+              const rRaw = parseFloat(states['sensor.mini_split_marginal_rate']?.state);
+              const rTxt = isNaN(rRaw) ? '--' : `$${rRaw.toFixed(3)}/kWh`;
+
+              const ac = states['climate.kitchen_minisplit'];
+              const st = ac?.state || 'off';
+              const tgt = ac?.attributes?.temperature;
+              const acCol = st === 'heat' ? '#ff7b47' : st === 'cool' ? '#00e5ff' : st === 'heat_cool' ? '#c084fc' : st === 'dry' ? '#ffd60a' : st === 'fan_only' ? '#2dd4bf' : '#94a3b8';
+              const acLbl = st === 'off' ? 'UNIT OFF' : `${st === 'heat_cool' ? 'AUTO' : st === 'fan_only' ? 'FAN' : st.toUpperCase()}${typeof tgt === 'number' ? ' · ' + Math.round(tgt) + '°' : ''}`;
+
+              const pill = (c, ico, t) => `
+                <div style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; background:${c}1a; border:1px solid ${c}66; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9px; font-weight:800; letter-spacing:0.5px; color:${c}; white-space:nowrap;">
+                  <ha-icon icon="${ico}" style="--mdc-icon-size:13px; color:${c};"></ha-icon>
+                  <span>${t}</span>
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:9px; width:100%;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <ha-icon icon="mdi:air-conditioner" style="--mdc-icon-size:21px; color:#39ff14; filter:drop-shadow(0 0 8px #39ff14);"></ha-icon>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; letter-spacing:1.6px; color:#ecfdf5; text-shadow:0 0 10px rgba(57,255,20,0.50);">
+                      MINI SPLIT &bull; ENERGY HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; width:100%;">
+                    ${pill(wCol, 'mdi:flash', wTxt)}
+                    ${pill('#00e5ff', 'mdi:currency-usd', rTxt)}
+                    ${pill(acCol, 'mdi:thermostat', acLbl)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── SECTION LABEL: CURRENT PERIOD ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 7px 0
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; gap:8px; width:100%;">
+                  <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:800; letter-spacing:1.3px; color:#86efac; white-space:nowrap;">CURRENT PERIOD</span>
+                  <div style="flex:1; height:1px; background:linear-gradient(90deg, rgba(57,255,20,0.45), transparent);"></div>
+                </div>`;
+            ]]]
+
+      # ── CURRENT PERIOD: COST & kWh 3x2 NEON GRID ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: sensor.mini_split_cost_today
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const txt = isNaN(v) ? '--' : `$${v.toFixed(2)}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 6px; border-radius:14px; background:linear-gradient(155deg, rgba(8,36,24,0.92), rgba(5,10,20,0.96)); border:1.5px solid rgba(57,255,20,0.52); box-shadow:inset 0 0 14px rgba(57,255,20,0.10); display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:calendar-today" style="--mdc-icon-size:18px; color:#39ff14; filter:drop-shadow(0 0 5px #39ff14);"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:16px; font-weight:800; color:#ffffff; text-shadow:0 0 8px rgba(57,255,20,0.45);">${txt}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.7px; color:#86efac;">TODAY</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: sensor.mini_split_cost_this_week
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const txt = isNaN(v) ? '--' : `$${v.toFixed(2)}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 6px; border-radius:14px; background:linear-gradient(155deg, rgba(8,36,24,0.92), rgba(5,10,20,0.96)); border:1.5px solid rgba(57,255,20,0.52); box-shadow:inset 0 0 14px rgba(57,255,20,0.10); display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:calendar-week" style="--mdc-icon-size:18px; color:#39ff14; filter:drop-shadow(0 0 5px #39ff14);"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:16px; font-weight:800; color:#ffffff; text-shadow:0 0 8px rgba(57,255,20,0.45);">${txt}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.7px; color:#86efac;">THIS WEEK</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: sensor.mini_split_cost_this_billing_cycle
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const txt = isNaN(v) ? '--' : `$${v.toFixed(2)}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 6px; border-radius:14px; background:linear-gradient(155deg, rgba(8,36,24,0.92), rgba(5,10,20,0.96)); border:1.5px solid rgba(57,255,20,0.52); box-shadow:inset 0 0 14px rgba(57,255,20,0.10); display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:calendar-month" style="--mdc-icon-size:18px; color:#39ff14; filter:drop-shadow(0 0 5px #39ff14);"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:16px; font-weight:800; color:#ffffff; text-shadow:0 0 8px rgba(57,255,20,0.45);">${txt}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.7px; color:#86efac;">THIS CYCLE</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: sensor.mini_split_energy_daily
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 12px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const txt = isNaN(v) ? '--' : `${v.toFixed(2)}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 6px; border-radius:14px; background:linear-gradient(155deg, rgba(36,28,8,0.90), rgba(5,10,20,0.96)); border:1.5px solid rgba(255,214,10,0.48); box-shadow:inset 0 0 14px rgba(255,214,10,0.09); display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:lightning-bolt" style="--mdc-icon-size:18px; color:#ffd60a; filter:drop-shadow(0 0 5px #ffd60a);"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:800; color:#fef08a;">${txt} <span style="font-size:9px; color:#eab308;">kWh</span></span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.7px; color:#fde047;">TODAY</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: sensor.mini_split_energy_weekly
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 12px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const txt = isNaN(v) ? '--' : `${v.toFixed(2)}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 6px; border-radius:14px; background:linear-gradient(155deg, rgba(36,28,8,0.90), rgba(5,10,20,0.96)); border:1.5px solid rgba(255,214,10,0.48); box-shadow:inset 0 0 14px rgba(255,214,10,0.09); display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:lightning-bolt" style="--mdc-icon-size:18px; color:#ffd60a; filter:drop-shadow(0 0 5px #ffd60a);"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:800; color:#fef08a;">${txt} <span style="font-size:9px; color:#eab308;">kWh</span></span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.7px; color:#fde047;">WEEK</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: sensor.mini_split_energy_billing_cycle
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - margin-bottom: 12px
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const txt = isNaN(v) ? '--' : `${v.toFixed(2)}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 6px; border-radius:14px; background:linear-gradient(155deg, rgba(36,28,8,0.90), rgba(5,10,20,0.96)); border:1.5px solid rgba(255,214,10,0.48); box-shadow:inset 0 0 14px rgba(255,214,10,0.09); display:flex; flex-direction:column; align-items:center; gap:4px;">
+                      <ha-icon icon="mdi:lightning-bolt" style="--mdc-icon-size:18px; color:#ffd60a; filter:drop-shadow(0 0 5px #ffd60a);"></ha-icon>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:800; color:#fef08a;">${txt} <span style="font-size:9px; color:#eab308;">kWh</span></span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.7px; color:#fde047;">CYCLE</span>
+                    </div>`;
+                ]]]
+
+      # ── SECTION LABEL: PREVIOUS PERIOD ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 7px 0
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; gap:8px; width:100%;">
+                  <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:800; letter-spacing:1.3px; color:#7dd3fc; white-space:nowrap;">PREVIOUS PERIOD</span>
+                  <div style="flex:1; height:1px; background:linear-gradient(90deg, rgba(0,229,255,0.45), transparent);"></div>
+                </div>`;
+            ]]]
+
+      # ── PREVIOUS PERIOD: 3-COLUMN COMPARISON TILES ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: sensor.mini_split_cost_yesterday
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const txt = isNaN(v) ? '--' : `$${v.toFixed(2)}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 6px; border-radius:14px; background:linear-gradient(155deg, rgba(10,22,40,0.88), rgba(5,10,20,0.96)); border:1px solid rgba(0,229,255,0.38); display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:800; color:#e0f2fe;">${txt}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.6px; color:#7dd3fc;">YESTERDAY</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: sensor.mini_split_cost_last_week
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const txt = isNaN(v) ? '--' : `$${v.toFixed(2)}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 6px; border-radius:14px; background:linear-gradient(155deg, rgba(10,22,40,0.88), rgba(5,10,20,0.96)); border:1px solid rgba(0,229,255,0.38); display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:800; color:#e0f2fe;">${txt}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.6px; color:#7dd3fc;">LAST WEEK</span>
+                    </div>`;
+                ]]]
+          - type: custom:button-card
+            entity: sensor.mini_split_cost_last_billing_cycle
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - padding: 0
+                - border-radius: 14px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const v = parseFloat(entity?.state);
+                  const txt = isNaN(v) ? '--' : `$${v.toFixed(2)}`;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:9px 6px; border-radius:14px; background:linear-gradient(155deg, rgba(10,22,40,0.88), rgba(5,10,20,0.96)); border:1px solid rgba(0,229,255,0.38); display:flex; flex-direction:column; align-items:center; gap:3px;">
+                      <span style="font-family:'Orbitron', sans-serif; font-size:15px; font-weight:800; color:#e0f2fe;">${txt}</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; letter-spacing:0.6px; color:#7dd3fc;">LAST CYCLE</span>
+                    </div>`;
+                ]]]
+
+  # -------------------------------------------------
+  # 2. NEON USAGE TRENDS PANEL
+  # -------------------------------------------------
+  - type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 14px 12px 12px 12px !important;
+          border-radius: 24px !important;
+          background: radial-gradient(circle at 50% 4%, rgba(0, 229, 255, 0.13), rgba(7, 11, 20, 0.96) 62%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.44) !important;
+          box-shadow: 0 0 22px rgba(0, 229, 255, 0.18), inset 0 0 24px rgba(0, 229, 255, 0.05) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      - type: custom:mini-graph-card
+        name: LIVE POWER (24H)
+        icon: mdi:flash
+        hours_to_show: 24
+        points_per_hour: 4
+        line_width: 3
+        animate: true
+        smoothing: true
+        show:
+          fill: fade
+          labels: true
+          extrema: true
+        color_thresholds:
+          - value: 0
+            color: "#39ff14"
+          - value: 600
+            color: "#ffd60a"
+          - value: 1200
+            color: "#ff3b5c"
+        entities:
+          - entity: sensor.air_conditioner_34f607_air_conditioner_power_usage
+            name: Power
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              background: rgba(6, 12, 24, 0.88) !important;
+              border: 1px solid rgba(0, 229, 255, 0.32) !important;
+              margin-bottom: 10px !important;
+            }
+            .header .name {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-size: 11px !important;
+              font-weight: 800 !important;
+              letter-spacing: 1px !important;
+              color: #7dd3fc !important;
+            }
+
+      # Long-term statistics - survives the 10-day recorder purge
+      - type: statistics-graph
+        title: Daily kWh (30 days)
+        entities:
+          - entity: sensor.mini_split_energy
+            name: Mini Split
+        stat_types:
+          - change
+        period: day
+        days_to_show: 30
+        chart_type: bar
+        hide_legend: true
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              background: rgba(6, 12, 24, 0.88) !important;
+              border: 1px solid rgba(0, 229, 255, 0.28) !important;
+              margin-bottom: 10px !important;
+            }
+
+      - type: statistics-graph
+        title: Weekly kWh (12 weeks)
+        entities:
+          - entity: sensor.mini_split_energy
+            name: Mini Split
+        stat_types:
+          - change
+        period: week
+        days_to_show: 84
+        chart_type: bar
+        hide_legend: true
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              background: rgba(6, 12, 24, 0.88) !important;
+              border: 1px solid rgba(0, 229, 255, 0.28) !important;
+              margin-bottom: 10px !important;
+            }
+
+      - type: statistics-graph
+        title: Monthly kWh (12 months)
+        entities:
+          - entity: sensor.mini_split_energy
+            name: Mini Split
+        stat_types:
+          - change
+        period: month
+        days_to_show: 365
+        chart_type: bar
+        hide_legend: true
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              background: rgba(6, 12, 24, 0.88) !important;
+              border: 1px solid rgba(0, 229, 255, 0.28) !important;
+            }
+
+  # -------------------------------------------------
+  # 3. BOTTOM NEON NAVIGATION DOCK
+  # -------------------------------------------------
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.popup
+            data:
+              popup_card_id: kitchen_minisplit_popup
+        extra_styles: |
+          ha-card:active { transform: scale(0.96); }
+        styles:
+          card:
+            - padding: 0
+            - border-radius: 16px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - transition: transform 0.12s ease
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              return `
+                <div style="box-sizing:border-box; width:100%; height:50px; border-radius:16px; background:linear-gradient(145deg, rgba(0,229,255,0.20), rgba(6,12,26,0.95)); border:1.5px solid rgba(0,229,255,0.62); box-shadow:0 0 14px rgba(0,229,255,0.20); display:flex; align-items:center; justify-content:center; gap:8px;">
+                  <ha-icon icon="mdi:air-conditioner" style="--mdc-icon-size:20px; color:#00e5ff; filter:drop-shadow(0 0 6px #00e5ff);"></ha-icon>
+                  <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:#e0f2fe;">AC CONTROLS</span>
+                </div>`;
+            ]]]
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: navigate
+          navigation_path: /lovelace/home
+        extra_styles: |
+          ha-card:active { transform: scale(0.96); }
+        styles:
+          card:
+            - padding: 0
+            - border-radius: 16px
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - transition: transform 0.12s ease
+          grid:
+            - grid-template-areas: '"c"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            c:
+              - width: 100%
+        custom_fields:
+          c: |
+            [[[
+              return `
+                <div style="box-sizing:border-box; width:100%; height:50px; border-radius:16px; background:linear-gradient(145deg, rgba(57,255,20,0.16), rgba(6,12,26,0.95)); border:1.5px solid rgba(57,255,20,0.55); box-shadow:0 0 14px rgba(57,255,20,0.16); display:flex; align-items:center; justify-content:center; gap:8px;">
+                  <ha-icon icon="mdi:home-outline" style="--mdc-icon-size:20px; color:#39ff14; filter:drop-shadow(0 0 6px #39ff14);"></ha-icon>
+                  <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:#ecfdf5;">BACK HOME</span>
+                </div>`;
+            ]]]

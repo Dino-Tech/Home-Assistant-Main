@@ -1,0 +1,215 @@
+# Popup: weather_swipe_popup (source group: 07_weather_radar.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: weather_swipe_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: custom:swipe-card
+    parameters:
+      effect: cube
+      shadow: true
+      shadowOffset: 20
+      shadowScale: 0.94
+      slideShadows: true
+      pagination:
+        type: bullets
+      navigation: null
+      keyboard:
+        enabled: true
+        onlyInViewport: true
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: custom:stack-in-card
+            uix:
+              style: |
+                ha-card {
+                  border-radius: 12px;
+                  box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                  background: rgba(15, 10, 10, 0.84);
+                  --state-icon-color: var(--accent-color);
+                  backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  height: 78vh;
+                }
+            mode: vertical
+            cards:
+              - type: vertical-stack
+                cards:
+                  - type: custom:clock-weather-card
+                    entity: weather.msn_weather
+                    sun_entity: sun.sun
+                    tap_action:
+                      action: none
+                    sections:
+                      forecast_strip:
+                        hide: true
+                      forecast_list:
+                        count: 8
+                      header:
+                        rows:
+                          - segments:
+                              - type: icon
+                                icon: mdi:thermometer
+                              - type: entity
+                                entity_id: sensor.outside_recent_temperature
+                              - type: icon
+                                icon: mdi:water-percent
+                              - type: entity
+                                entity_id: sensor.outside_humidity_at_home
+                              - type: spacer
+                              - type: weather
+                          - font_size: 4rem
+                            alignment: center
+                            segments:
+                              - type: time
+                                time_pattern: "h:mm a"
+                          - alignment: center
+                            segments:
+                              - type: icon
+                                icon: mdi:calendar
+                              - type: date
+                  - type: custom:button-card
+                    color_type: blank-card
+                    styles:
+                      card:
+                        - height: 40px
+                  - show_current: true
+                    show_forecast: true
+                    type: weather-forecast
+                    entity: weather.msn_weather
+                    forecast_type: hourly
+                    forecast_slots: 6
+                  - type: custom:button-card
+                    color_type: blank-card
+                    styles:
+                      card:
+                        - height: 8px
+                  - show_current: false
+                    show_forecast: true
+                    type: weather-forecast
+                    entity: weather.msn_weather
+                    forecast_type: daily
+                    forecast_slots: 5
+                    name: 5 Day Forecast
+                  - type: custom:button-card
+                    color_type: blank-card
+                    styles:
+                      card:
+                        - height: 2px
+      - type: vertical-stack
+        cards:
+          - type: custom:stack-in-card
+            uix:
+              style: |
+                ha-card {
+                  border-radius: 12px;
+                  box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                  background: rgba(15, 10, 10, 0.84);
+                  --state-icon-color: var(--accent-color);
+                  backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  height: 78vh;
+                }
+            mode: vertical
+            cards:
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 200px
+              - type: custom:fluid-level-background-card
+                card:
+                  type: vertical-stack
+                  cards:
+                    - type: custom:button-card
+                      color_type: blank-card
+                      styles:
+                        card:
+                          - height: 100px
+                    - type: custom:mushroom-title-card
+                      title: 24 Hour Rain Totals
+                      alignment: center
+                      title_tap_action:
+                        action: none
+                    - type: custom:button-card
+                      color_type: blank-card
+                      styles:
+                        card:
+                          - height: 330px
+                    - type: custom:bignumber-card
+                      entity: sensor.home_precipitation_last_24_hours_safe
+                entity: sensor.office_humidity_2
+                fill_entity: input_boolean.auto_tablet
+                level_color:
+                  - 24
+                  - 13
+                  - 229
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 30px
+      - type: vertical-stack
+        cards:
+          - type: custom:stack-in-card
+            uix:
+              style: |
+                ha-card {
+                  border-radius: 12px;
+                  box-shadow: 0px 0px 2px 1px var(--accent-color-lighter);
+                  background: rgba(15, 10, 10, 0.84);
+                  --state-icon-color: var(--accent-color);
+                  backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  -webkit-backdrop-filter: blur(9.6px) brightness(0.3) !important;
+                  height: 78vh;
+                }
+            mode: vertical
+            cards:
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 150px
+              - type: custom:mushroom-title-card
+                title: Northern Aurora
+                alignment: center
+                title_tap_action:
+                  action: none
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 20px
+              - type: picture-entity
+                image: >-
+                  https://services.swpc.noaa.gov/images/animations/ovation/north/latest.jpg
+                entity: sun.sun
+                show_state: false
+                show_name: false
+                camera_view: auto
+                aspect_ratio: 16x16
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 50px

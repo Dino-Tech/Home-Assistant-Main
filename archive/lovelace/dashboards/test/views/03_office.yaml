@@ -1,0 +1,137 @@
+# View: Office  path: /dashboard-test/office
+title: Office
+path: office
+icon: mdi:desk
+cards:
+  - clock_size: large
+    show_seconds: true
+    type: clock
+  - type: custom:nimbus-climate-card
+    entities:
+      - entity: climate.den
+        name: Den
+      - entity: climate.kitchen_minisplit
+        name: kitchen
+  - show_name: true
+    show_icon: true
+    type: button
+    entity: sun.sun
+    tap_action:
+      action: perform-action
+      confirmation:
+        text: Go back now?
+      perform_action: browser_mod.javascript
+      data:
+        code: history.back()
+      target: {}
+    icon: fa6-solid:backward-fast
+    show_state: false
+    name: BACK BUTTON
+  - features:
+      - type: target-temperature
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.popup
+            data:
+              popup_card_id: thermostat
+    type: tile
+    features_position: inline
+    vertical: false
+    entity: climate.den
+    hide_state: false
+    show_entity_picture: false
+    icon: mdi:home-thermometer
+    icon_tap_action:
+      action: perform-action
+      perform_action: browser_mod.popup
+      target: {}
+      data:
+        popup_card_id: lovelace/thermostat
+    tap_action:
+      action: perform-action
+      perform_action: browser_mod.popup
+      target: {}
+      data:
+        popup_card_id: lovelace/thermostat
+  - type: vertical-stack
+    cards:
+      - type: picture-entity
+        entity: image.tchefuncta_river_lake_pontchartrain_la_tide_chart
+        show_name: false
+        show_state: false
+      - type: entities
+        entities:
+          - entity: sensor.tchefuncta_river_lake_pontchartrain_la_current_tide_height
+          - entity: sensor.tchefuncta_river_lake_pontchartrain_la_tide_trend
+          - entity: sensor.tchefuncta_river_lake_pontchartrain_la_next_high_tide
+          - entity: sensor.tchefuncta_river_lake_pontchartrain_la_next_low_tide
+  - type: vertical-stack
+    cards:
+      - type: tile
+        entity: sensor.ac_runtime_today_cool
+        vertical: false
+        features_position: bottom
+      - type: tile
+        entity: sensor.ac_runtime_yesterday_cool
+        vertical: false
+        features_position: bottom
+      - type: tile
+        entity: sensor.ac_runtime_weekly_cool
+        vertical: false
+        features_position: bottom
+  - type: entities
+    entities:
+      - sensor.processor_use
+      - entity: sensor.disk_free
+        name: Disk free /
+      - entity: sensor.system_monitor_disk_use_percent
+        name: Disk usage /
+      - entity: sensor.disk_use
+        name: Disk use /
+      - entity: sensor.system_monitor_ipv4_address_docker0
+        name: IPv4 address docker0
+      - entity: sensor.system_monitor_ipv4_address_hassio
+        name: IPv4 address hassio
+      - entity: sensor.system_monitor_ipv4_address_lo
+        name: IPv4 address lo
+      - entity: sensor.last_boot
+        name: Last boot
+      - entity: sensor.load_1m
+        name: Load (1m)
+      - entity: sensor.system_monitor_load_5m
+        name: Load (5m)
+      - entity: sensor.memory_free
+        name: Memory free
+      - entity: sensor.memory_use
+        name: Memory use
+      - entity: sensor.system_monitor_network_out_docker0
+        name: Network out docker0
+      - entity: sensor.system_monitor_network_throughput_out_hassio
+        name: Network throughput out hassio
+      - entity: sensor.system_monitor_network_throughput_out_lo
+        name: Network throughput out lo
+      - entity: sensor.system_monitor_network_throughput_out_ztuze7vn6g
+        name: Network throughput out ztuze7vn6g
+      - entity: sensor.system_monitor_packets_in_hassio
+        name: Packets in hassio
+      - entity: sensor.system_monitor_packets_in_lo
+        name: Packets in lo
+      - entity: sensor.system_monitor_packets_out_docker0
+        name: Packets out docker0
+      - entity: sensor.system_monitor_packets_out_hassio
+        name: Packets out hassio
+      - entity: sensor.system_monitor_packets_out_lo
+        name: Packets out lo
+      - entity: sensor.system_monitor_packets_out_ztuze7vn6g
+        name: Packets out ztuze7vn6g
+      - entity: sensor.processor_temperature
+        name: Processor temperature
+      - sensor.memory_use_percent
+      - entity: sensor.swap_free
+        name: Swap free
+      - entity: sensor.swap_use_percent
+        name: Swap usage
+      - entity: sensor.swap_use
+        name: Swap use
+    title: System Monitor

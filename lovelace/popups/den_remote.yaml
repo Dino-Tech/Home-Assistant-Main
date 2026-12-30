@@ -1,0 +1,45 @@
+# Popup: den_remote (source group: 08_media_calendar_misc.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: den_remote
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  dismissable: false
+  uix:
+    style:
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+  content:
+    type: custom:firemote-card
+    entity: media_player.android_tv_192_168_1_128
+    device_family: chromecast
+    device_type: chromecast-4k
+    compatibility_mode: default
+    visible_name_text: Den TV
+    name_position: bottom
+    visible_name_text_color: "#f70202"
+    button_overrides:
+      mute-button:
+        script: tv_volume_mute
+      volume-down-button:
+        script: tv_volume_down
+      volume-up-button:
+        script: tv_volume_up
+    show_media_controls: false
+    app_launch_1: prime-video
+    app_launch_2: netflix
+    app_launch_3: discovery-plus
+    app_launch_4: paramount-plus
+    app_launch_5: tubi
+    app_launch_6: youtube
+    android_tv_remote_entity: remote.den_tv
+    defaultRemoteStyle_override: CC2

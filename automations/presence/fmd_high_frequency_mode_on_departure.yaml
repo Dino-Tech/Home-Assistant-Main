@@ -4,11 +4,16 @@
     zone.
   triggers:
   - entity_id: person.darren
+    not_from:
+    - unknown
+    - unavailable
     to: not_home
+    for:
+      minutes: 2
     trigger: state
   conditions:
   - condition: template
-    value_template: '{{ trigger.from_state.state != ''not_home'' }}'
+    value_template: "{{ trigger.from_state is not none and trigger.from_state.state != 'not_home' }}"
   actions:
   - target:
       entity_id: switch.fmd_pixel8pro_high_frequency_mode

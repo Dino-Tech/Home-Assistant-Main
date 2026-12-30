@@ -1,0 +1,82 @@
+# View: newStuff  path: /dashboard-test/t
+title: newStuff
+path: t
+icon: mdi:beaker-question-outline
+badges:
+  - type: entity
+    show_name: false
+    show_state: true
+    show_icon: true
+    entity: binary_sensor.office_motion_sensors
+cards:
+  - type: custom:weather-neon-card-webgl
+    entity: weather.msn_weather
+    forecast_type: daily
+    forecast_count: 5
+    alert_entity: sensor.nws_alerts_alerts
+    name: Madisonville
+    show_clock: true
+    clock_seconds: false
+    orbitron: true
+    reactive_bg: false
+    fx_glitch_nuit_dehors: false
+    fx_lune_rouge_toujours: false
+    fx_lune_etoile_toujours: false
+    fx_aurore_toujours: true
+    fx_feu_toujours: false
+    fx_feu_dates: 07-04, 12-31
+    fx_avril_toujours: false
+    show_pressure: false
+    condition_label: true
+    show_humidity: true
+    show_wind: true
+    show_atmo: true
+    fx_pluie_toujours: false
+    fx_aurore_opacite: 0.45
+    fx_noel_toujours: false
+    air_entity: sensor.aqi_today
+    air_entity_next: sensor.aqi_d_1
+    pollen_entity: sensor.pollen_today
+    pollen_entity_next: sensor.pollen_d_1
+    clock_format: 12h
+    clock_size: 74
+    neon_fx: true
+  - type: custom:room-summary-card
+    area: kitchen
+    entity: light.kitchen_lights
+    problem:
+      display: never
+    entities:
+      - light.kitchen_ceiling_lights_3
+      - light.under_cabinet_lights
+      - switch.coffee_maker
+    lights:
+      - light.kitchen_lights
+    sensors:
+      - binary_sensor.kitchen_occupancy_sensors
+      - binary_sensor.kitchen_motion_sensors
+    occupancy:
+      card_border_color: yellow
+      entities:
+        - binary_sensor.kitchen_occupancy
+      icon_color: accent
+      options:
+        - disable_icon_animation
+    smoke:
+      entities:
+        - binary_sensor.nest_protect_kitchen_smoke_status
+      card_border_color: red
+      icon_color: yellow
+    gas:
+      entities:
+        - null
+    water:
+      entities:
+        - null
+  - type: custom:neon-climate-card-webgl
+    entity: climate.kitchen_minisplit
+    humidity_entity: sensor.kitchen_humidity_2
+    power_entity: sensor.air_conditioner_34f607_air_conditioner_power_usage
+    name: Kitchen Mini Split
+    extra_climates:
+      - entity: climate.den

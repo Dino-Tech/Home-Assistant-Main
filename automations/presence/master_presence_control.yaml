@@ -16,6 +16,8 @@
       not_to:
         - "unknown"
         - "unavailable"
+      for:
+        minutes: 2
       id: darren
       trigger: state
     - entity_id: person.donna
@@ -32,6 +34,8 @@
       not_to:
         - "unknown"
         - "unavailable"
+      for:
+        minutes: 2
       id: donna
       trigger: state
     - entity_id: input_button.darren_arrives_home
@@ -44,7 +48,12 @@
     - choose:
         - conditions:
             - condition: template
-              value_template: "{{ is_arriving }}"
+              value_template: >-
+                {{ is_arriving and arrival_verified and (
+                     is_manual_button
+                     or (trigger.id == 'darren' and is_state('input_boolean.darren_home', 'off'))
+                     or (trigger.id == 'donna' and is_state('input_boolean.donna_home', 'off'))
+                   ) }}
           sequence:
             - parallel:
                 - if:
@@ -118,6 +127,37 @@
                           action: input_boolean.turn_off
         - conditions:
             - condition: template
+              value_template: >-
+                {{ is_arriving and not arrival_verified and (
+                     (trigger.id == 'darren' and is_state('input_boolean.darren_home', 'off'))
+                     or (trigger.id == 'donna' and is_state('input_boolean.donna_home', 'off'))
+                   ) }}
+          sequence:
+            - action: system_log.write
+              continue_on_error: true
+              data:
+                level: warning
+                logger: homeassistant.components.automation.master_presence_control
+                message: >-
+                  Blocked unverified arrival for {{ trigger.id }}:
+                  source={{ state_attr(trigger.entity_id, 'source') }},
+                  gps={{ states(gps_tracker) }} ({{ distance('zone.home', gps_tracker) | float(999) | round(2) }} mi),
+                  ping={{ states(ping_tracker) }},
+                  wifi={{ states(wifi_sensor) }}
+            - action: notify.send_message
+              continue_on_error: true
+              target:
+                entity_id: notify.darren_wilson
+              data:
+                message: |-
+                  <b>Presence Gate Blocked Unverified Arrival</b>
+                  Person: {{ trigger.id | title }}
+                  Source: {{ state_attr(trigger.entity_id, 'source') }}
+                  GPS: {{ states(gps_tracker) }} ({{ distance('zone.home', gps_tracker) | float(999) | round(2) }} mi)
+                  Ping: {{ states(ping_tracker) }} | Wi-Fi: {{ states(wifi_sensor) }}
+                  Alarmo disarm &amp; garage open were blocked.
+        - conditions:
+            - condition: template
               value_template: "{{ not is_arriving }}"
           sequence:
             - choose:
@@ -156,3 +196,17 @@
     is_arriving: >-
       {{ trigger.entity_id.startswith('input_button.')
          or trigger.to_state.state == 'home' }}
+    is_manual_button: "{{ trigger.entity_id.startswith('input_button.') }}"
+    gps_tracker: "{{ 'device_tracker.pixel_8_pro' if trigger.id == 'darren' else 'device_tracker.pixel_10a_2' }}"
+    ping_tracker: "{{ 'device_tracker.darren' if trigger.id == 'darren' else 'device_tracker.donna' }}"
+    wifi_sensor: "{{ 'sensor.pixel_8_pro_wi_fi_connection' if trigger.id == 'darren' else 'sensor.pixel_10a_wi_fi_connection' }}"
+    arrival_verified: >-
+      {% set is_btn = trigger.entity_id.startswith('input_button.') %}
+      {% set gps = 'device_tracker.pixel_8_pro' if trigger.id == 'darren' else 'device_tracker.pixel_10a_2' %}
+      {% set ping = 'device_tracker.darren' if trigger.id == 'darren' else 'device_tracker.donna' %}
+      {% set wifi = 'sensor.pixel_8_pro_wi_fi_connection' if trigger.id == 'darren' else 'sensor.pixel_10a_wi_fi_connection' %}
+      {% set dist = distance('zone.home', gps) | float(999) %}
+      {{ is_btn
+         or is_state(gps, 'home')
+         or (dist <= 0.35 and states(gps) not in ['unknown', 'unavailable'])
+         or (is_state(ping, 'home') and is_state(wifi, 'NewLife')) }}

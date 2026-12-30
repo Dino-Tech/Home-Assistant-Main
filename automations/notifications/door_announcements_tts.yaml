@@ -26,47 +26,16 @@
       binary_sensor.garage_door_sensor_zb: Garage door
     door_name: "{{ door_name_map.get(door_entity_id, 'Unknown door') }}"
   actions:
-    - parallel:
-        # TV overlay — fires immediately, no longer waits on audio
-        - if:
-            - condition: state
-              entity_id: binary_sensor.ping_den_tv_2
-              state: "on"
-            - condition: state
-              entity_id: binary_sensor.den_tv_screen
-              state: "on"
-          then:
-            - action: nfandroidtv.send_message
-              continue_on_error: true
-              target:
-                entity_id: notify.android_tv_fire_tv
-              data:
-                fontsize: large
-                position: bottom-right
-                duration:
-                  seconds: 3
-                transparency: 25%
-                background_color: grey
-                interactive: true
-                message: >-
-                  {%- set t = states('sensor.time_12_hour_am_pm') -%}
-                  {%- if door_entity_id == 'binary_sensor.garage_door_sensor_zb' -%}
-                    {{ door_name }}{{ '⚠️opened⚠️' if door_action == 'opened' else ' closed✅' }} {{ t }}
-                  {%- elif door_entity_id == 'binary_sensor.side_door_bt' -%}
-                    ⚠️{{ door_name }}🚪{{ door_action }} {{ t }}
-                  {%- else -%}
-                    {{ door_name }}🚪{{ door_action }} {{ t }}
-                  {%- endif -%}
-        # Audio — gated BEFORE the call
-        - if:
-            - condition: template
-              value_template: "{{ states('media_player.den_mini_2_music_assistant') not in ['unavailable', 'unknown'] }}"
-          then:
-            - action: music_assistant.play_announcement
-              continue_on_error: true
-              target:
-                entity_id: media_player.den_mini_2_music_assistant
-              data:
-                url: "http://192.168.1.134:8123/local/audio/doors/{{ door_name | slugify }}_{{ door_action | slugify }}.mp3"
-                announce_volume: 50
-                use_pre_announce: false
+    # Audio — gated BEFORE the call
+    - if:
+        - condition: template
+          value_template: "{{ states('media_player.den_mini_2_music_assistant') not in ['unavailable', 'unknown'] }}"
+      then:
+        - action: music_assistant.play_announcement
+          continue_on_error: true
+          target:
+            entity_id: media_player.den_mini_2_music_assistant
+          data:
+            url: "http://192.168.1.134:8123/local/audio/doors/{{ door_name | slugify }}_{{ door_action | slugify }}.mp3"
+            announce_volume: 50
+            use_pre_announce: false

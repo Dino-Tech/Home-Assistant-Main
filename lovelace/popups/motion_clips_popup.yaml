@@ -1,0 +1,228 @@
+# Popup: motion_clips_popup (source group: 01_security_garage.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: motion_clips_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 13px 16px 13px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 50% 4%, rgba(192, 132, 252, 0.22), transparent 52%),
+            radial-gradient(circle at 86% 92%, rgba(0, 229, 255, 0.14), rgba(6, 10, 20, 0.98) 68%) !important;
+          border: 1.5px solid rgba(192, 132, 252, 0.56) !important;
+          box-shadow: 0 0 26px rgba(168, 85, 247, 0.28), inset 0 0 28px rgba(192, 132, 252, 0.06) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. MOTION CLIPS HEADER HUD ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - overflow: visible
+            - padding: 0 0 10px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const pill = (color, text) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; background:${color}1a; border:1.5px solid ${color}75; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10px; font-weight:700; letter-spacing:0.6px; color:${color}; white-space:nowrap; box-shadow:0 0 10px ${color}24;">
+                  <span style="width:6px; height:6px; border-radius:50%; background:${color}; box-shadow:0 0 7px ${color};"></span>
+                  ${text}
+                </div>
+              `;
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:9px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:filmstrip-box-multiple" style="--mdc-icon-size:22px; color:#e879f9; filter:drop-shadow(0 0 8px #e879f9);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15.5px; font-weight:800; letter-spacing:1.6px; color:#f5d0fe; text-shadow:0 0 12px rgba(232,121,249,0.68); white-space:nowrap;">
+                      MOTION CLIPS &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:nowrap; width:100%;">
+                    ${pill('#e879f9', '4 CAM ZONES')}
+                    ${pill('#00e5ff', 'TAP CLIP TO PLAY')}
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 2. QUICK JUMP BACK TO LIVE CAMERAS ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: fire-dom-event
+          browser_mod:
+            service: browser_mod.popup
+            data:
+              popup_card_id: cameras_popup
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - overflow: visible
+            - padding: 0 0 12px 0
+          grid:
+            - grid-template-areas: '"btn"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            btn:
+              - width: 100%
+        custom_fields:
+          btn: |
+            [[[
+              return `
+                <div style="box-sizing:border-box; width:100%; height:42px; border-radius:13px; background:linear-gradient(135deg, rgba(0,229,255,0.18), rgba(10,20,36,0.92)); border:1.5px solid rgba(0,229,255,0.58); box-shadow:0 0 12px rgba(0,229,255,0.18); display:flex; align-items:center; justify-content:center; gap:8px; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:#7dd3fc;">
+                  <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                    <ha-icon icon="mdi:cctv" style="--mdc-icon-size:18px; color:#00e5ff; filter:drop-shadow(0 0 6px #00e5ff);"></ha-icon>
+                  </span>
+                  SWITCH TO LIVE CAMERAS
+                </div>`;
+            ]]]
+
+      # ── 3. DRIVEWAY CLIPS ──
+      - type: custom:camera-gallery-card
+        title: Driveway
+        source_mode: media
+        thumb_size: 200
+        style_variables: "--cgc-pill-size: 26px;"
+        path_datetime_format: YYYY-MM-DD_HH-mm-ss
+        media_sources:
+          - media-source://media_source/motion_clips/driveway
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              background: rgba(10, 16, 30, 0.88) !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.45) !important;
+              box-shadow: 0 0 14px rgba(0, 229, 255, 0.16) !important;
+              margin-bottom: 10px !important;
+              overflow: hidden !important;
+            }
+
+      # ── 4. FRONT YARD CLIPS ──
+      - type: custom:camera-gallery-card
+        title: Front Yard
+        source_mode: media
+        thumb_size: 200
+        style_variables: "--cgc-pill-size: 26px;"
+        path_datetime_format: YYYY-MM-DD_HH-mm-ss
+        media_sources:
+          - media-source://media_source/motion_clips/front_yard
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              background: rgba(10, 16, 30, 0.88) !important;
+              border: 1.5px solid rgba(192, 132, 252, 0.45) !important;
+              box-shadow: 0 0 14px rgba(168, 85, 247, 0.16) !important;
+              margin-bottom: 10px !important;
+              overflow: hidden !important;
+            }
+
+      # ── 5. PORCH CLIPS ──
+      - type: custom:camera-gallery-card
+        title: Porch
+        source_mode: media
+        thumb_size: 200
+        style_variables: "--cgc-pill-size: 26px;"
+        path_datetime_format: YYYY-MM-DD_HH-mm-ss
+        media_sources:
+          - media-source://media_source/motion_clips/porch
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              background: rgba(10, 16, 30, 0.88) !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.45) !important;
+              box-shadow: 0 0 14px rgba(0, 229, 255, 0.16) !important;
+              margin-bottom: 10px !important;
+              overflow: hidden !important;
+            }
+
+      # ── 6. PATIO CLIPS ──
+      - type: custom:camera-gallery-card
+        title: Patio
+        source_mode: media
+        thumb_size: 200
+        style_variables: "--cgc-pill-size: 26px;"
+        path_datetime_format: YYYY-MM-DD_HH-mm-ss
+        media_sources:
+          - media-source://media_source/motion_clips/patio
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              background: rgba(10, 16, 30, 0.88) !important;
+              border: 1.5px solid rgba(192, 132, 252, 0.45) !important;
+              box-shadow: 0 0 14px rgba(168, 85, 247, 0.16) !important;
+              overflow: hidden !important;
+            }

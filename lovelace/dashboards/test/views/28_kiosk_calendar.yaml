@@ -1,0 +1,351 @@
+# View: Kiosk Calendar (1280x800 Zero-Scroll Calendar Card Pro v7 Grid + To-Dos Sidebar)
+# path: /dashboard-test/kiosk-calendar
+#
+# Quick Tweak Guide (reload dashboard-test after editing):
+#   - Default layout (`view:`): grid | column | list | month | todos
+#   - Columns in Grid/Column (`days_to_show:`): 3 (matches reference screenshot), try 4 or 5
+#   - Left To-Do Sidebar (`todos.sidebar:`): open | auto | closed
+#   - Left Sidebar default tab (`todos.sidebar_mode:`): today | lists
+#   - Hourly range (`time_grid.start_time` / `end_time` / `hour_height`): e.g. "06:00"–"22:00", 44px
+type: panel
+path: kiosk-calendar
+title: Kiosk Calendar
+icon: mdi:calendar-month
+cards:
+  - type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          display: flex !important;
+          flex-direction: column !important;
+          height: 100dvh !important;
+          max-height: 100dvh !important;
+          width: 100% !important;
+          background: #060a14 !important;
+          border: none !important;
+          border-radius: 0 !important;
+          overflow: hidden !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        ha-card > div {
+          display: flex !important;
+          flex-direction: column !important;
+          height: 100% !important;
+          width: 100% !important;
+        }
+        hui-horizontal-stack-card {
+          flex: 0 0 56px !important;
+          height: 56px !important;
+          display: block !important;
+          background: #080d18 !important;
+          border-bottom: 1.5px solid rgba(0, 229, 255, 0.30) !important;
+          padding: 8px 14px !important;
+          box-sizing: border-box !important;
+        }
+        calendar-card-pro {
+          flex: 1 1 auto !important;
+          min-height: 0 !important;
+          height: calc(100dvh - 56px) !important;
+          display: block !important;
+        }
+    cards:
+      # ── 1. 56px NEON HUD TOP NAVIGATION BAR ──
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            name: "← HOME"
+            icon: mdi:home-floor-a
+            layout: icon_name
+            tap_action:
+              action: navigate
+              navigation_path: "[[[ return sessionStorage.getItem('neon_kiosk_home_path') || '/dashboard-test/kiosk-den'; ]]]"
+            styles:
+              card:
+                - height: 40px
+                - border-radius: 12px
+                - background: rgba(0, 229, 255, 0.14)
+                - border: 1.5px solid rgba(0, 229, 255, 0.72)
+                - overflow: visible
+              icon:
+                - color: "#00e5ff"
+                - width: 18px
+              name:
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - font-size: 11px
+                - font-weight: 800
+                - letter-spacing: 0.9px
+                - color: "#e0f2fe"
+
+          - type: custom:button-card
+            name: "SCHEDULE · NEON HUD"
+            show_icon: false
+            tap_action:
+              action: none
+            styles:
+              card:
+                - height: 40px
+                - background: transparent
+                - border: none
+                - box-shadow: none
+              name:
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - font-size: 13px
+                - font-weight: 800
+                - letter-spacing: 1.4px
+                - color: "#e0f2fe"
+                - text-shadow: 0 0 12px rgba(0, 229, 255, 0.55)
+
+          - type: custom:button-card
+            name: WEATHER
+            icon: mdi:weather-partly-cloudy
+            layout: icon_name
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-test/kiosk-weather
+            styles:
+              card:
+                - height: 40px
+                - border-radius: 12px
+                - background: rgba(15, 23, 42, 0.92)
+                - border: 1.5px solid rgba(0, 229, 255, 0.45)
+                - overflow: visible
+              icon:
+                - color: "#38bdf8"
+                - width: 18px
+              name:
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - font-size: 10.5px
+                - font-weight: 800
+                - letter-spacing: 0.8px
+                - color: "#cbd5e1"
+
+          - type: custom:button-card
+            name: SAVER
+            icon: mdi:television-shimmer
+            layout: icon_name
+            tap_action:
+              action: navigate
+              navigation_path: /lovelace/screen
+            styles:
+              card:
+                - height: 40px
+                - border-radius: 12px
+                - background: rgba(15, 23, 42, 0.92)
+                - border: 1.5px solid rgba(148, 163, 184, 0.32)
+                - overflow: visible
+              icon:
+                - color: "#94a3b8"
+                - width: 18px
+              name:
+                - font-family: "'Orbitron', var(--ha-font-family-body), sans-serif"
+                - font-size: 10.5px
+                - font-weight: 800
+                - letter-spacing: 0.8px
+                - color: "#cbd5e1"
+
+      # ── 2. FULLSCREEN CALENDAR CARD PRO v7 (GRID + LEFT TO-DOS SIDEBAR) ──
+      - type: custom:calendar-card-pro
+        config_version: 7
+        # ── PRIMARY LAYOUT TWEAKS ──
+        view: grid                # Options: grid | column | list | month | todos
+        days_to_show: 3           # Columns shown in Grid/Column (try 3, 4, or 5)
+        card_height: calc(100dvh - 56px)
+        # ── V7 PROFILES (5 LIVE CALENDARS + 6 LIVE TO-DO LISTS) ──
+        profiles:
+          - name: Darren
+            color: "#00e5ff"
+            person: person.darren
+            calendars:
+              - entity: calendar.alphaprops_dwilson_gmail_com
+                label: mdi:account-circle
+            todo_lists:
+              - entity: todo.my_tasks
+                name: My Tasks
+              - entity: todo.darren_wilson_s_list
+                name: Darren's List
+          - name: Family
+            color: "#39ff14"
+            calendars:
+              - entity: calendar.family
+                label: mdi:home-heart
+            todo_lists:
+              - entity: todo.grocery_list
+                name: Groceries
+              - entity: todo.house_projects
+                name: House Projects
+          - name: Church & Projects
+            color: "#ffd60a"
+            calendars:
+              - entity: calendar.dwilson_churchoftheking_com
+                label: mdi:church
+                show_time: true
+                show_location: true
+            todo_lists:
+              - entity: todo.garage_list
+                name: Garage
+              - entity: todo.home_improvement
+                name: Home Improvement
+          - name: Birthdays
+            color: "#f472b6"
+            calendars:
+              - entity: calendar.birthdays
+                label: mdi:party-popper
+                show_time: false
+                show_location: true
+          - name: Moon
+            color: "#c084fc"
+            calendars:
+              - entity: calendar.phases_of_the_moon
+                label: mdi:moon-waning-crescent
+                show_time: false
+        todos:
+          sidebar: open           # Options: open | auto | closed
+          sidebar_mode: today     # Options: today | lists
+          sidebar_width: 280px
+        # ── GRID & WEATHER OPTIONS ──
+        weather_entity: weather.msn_weather
+        time_grid:
+          start_time: "06:00"
+          end_time: "22:00"
+          hour_height: 44px
+          slot_minutes: 30
+          event_font_size: 13px
+          weather:
+            position: both
+            date:
+              show_conditions: true
+              show_high_temp: true
+              show_low_temp: false
+              icon_size: 16px
+              font_size: 13px
+              color: "#7dd3fc"
+            event:
+              show_conditions: true
+              show_temp: true
+              icon_size: 14px
+              font_size: 12px
+              color: "#e0f2fe"
+        list:
+          weather:
+            position: both
+            date:
+              show_conditions: true
+              show_high_temp: true
+              show_low_temp: true
+              icon_size: 15px
+              font_size: 12px
+              color: "#7dd3fc"
+            event:
+              show_conditions: true
+              show_temp: true
+              icon_size: 15px
+              font_size: 12.5px
+              color: "#e0f2fe"
+        column:
+          weather:
+            position: both
+            date:
+              show_conditions: true
+              show_high_temp: true
+              show_low_temp: false
+              icon_size: 15px
+              font_size: 12.5px
+              color: "#7dd3fc"
+        month:
+          weather:
+            position: event
+            event:
+              show_conditions: true
+              show_temp: true
+              icon_size: 14px
+              font_size: 11.5px
+              color: "#7dd3fc"
+        # ── TOOLBAR (ALL 5 VIEWS LIKE SCREENSHOT) ──
+        toolbar:
+          show: true
+          navigation: true
+          add_event: true
+          view_switcher: true
+          view_switcher_layouts:
+            - list
+            - column
+            - grid
+            - month
+            - todos
+          refresh: true
+          search: true
+          legend: menu
+          reset: false
+          overlay: false
+        # ── VISUAL & BEHAVIOR POLISH ──
+        show_empty_days: true
+        filter_duplicates: true
+        show_past_events: true
+        today_indicator: pulse
+        today_indicator_size: 8px
+        today_indicator_color: "#39ff14"
+        show_countdown: true
+        show_progress_bar: true
+        show_now_indicator: true
+        now_color: "#39ff14"
+        progress_bar_color: "#39ff14"
+        background_color: "#070c18"
+        accent_color: "#00e5ff"
+        vertical_line_width: 3px
+        event_background_opacity: 18
+        event_gap: 5px
+        event_spacing: 6px
+        day_separator_width: 1px
+        day_separator_color: "rgba(0, 229, 255, 0.22)"
+        weekday_font_size: 12px
+        weekday_color: "#7dd3fc"
+        day_font_size: 24px
+        day_color: "#f8fafc"
+        month_font_size: 11px
+        month_color: "#94a3b8"
+        today_weekday_color: "#39ff14"
+        today_day_color: "#00e5ff"
+        today_month_color: "#39ff14"
+        today_date_font_weight: bold
+        weekend_weekday_color: "#c084fc"
+        weekend_day_color: "#e9d5ff"
+        weekend_month_color: "#a855f7"
+        event_font_size: 13.5px
+        event_color: "#f8fafc"
+        time_font_size: 12px
+        time_color: "#7dd3fc"
+        location_font_size: 11.5px
+        location_color: "#94a3b8"
+        empty_day_color: "rgba(148, 163, 184, 0.45)"
+        tap_action:
+          action: none
+        event_tap_action:
+          action: details
+        uix:
+          style: |
+            :host {
+              --primary-color: #00e5ff !important;
+              --accent-color: #00e5ff !important;
+              --divider-color: rgba(0, 229, 255, 0.22) !important;
+              --calendar-card-toolbar-fill: rgba(12, 24, 46, 0.92) !important;
+              --calendar-card-toolbar-selected: rgba(0, 229, 255, 0.24) !important;
+            }
+            ha-card {
+              border-radius: 0 !important;
+              border: none !important;
+              background: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.08), #060a14 58%) !important;
+              padding: 8px 12px 10px 12px !important;
+              height: calc(100dvh - 56px) !important;
+              box-sizing: border-box !important;
+              overflow: hidden !important;
+            }
+            .toolbar-month {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+              font-weight: 800 !important;
+              letter-spacing: 0.8px !important;
+              color: #e0f2fe !important;
+            }
+            .weekday, .day, .month {
+              font-family: 'Orbitron', var(--ha-font-family-body), sans-serif !important;
+            }

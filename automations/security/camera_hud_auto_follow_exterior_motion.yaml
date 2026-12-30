@@ -1,0 +1,52 @@
+- id: camera_hud_auto_follow_exterior_motion
+  alias: "[Security] Camera HUD Auto-Follow Exterior Motion"
+  description: >-
+    Automatically points input_select.camera_hud_view to the latest exterior
+    camera detecting motion so cameras_popup opens right to the action. Enforces
+    a 60-second cooldown after any manual selection or previous switch to
+    prevent stream ping-ponging.
+  mode: single
+  max_exceeded: silent
+  triggers:
+    - trigger: state
+      id: driveway
+      entity_id: binary_sensor.driveway_motion
+      to: "on"
+    - trigger: state
+      id: frontyard
+      entity_id: binary_sensor.front_yard_motion
+      to: "on"
+    - trigger: state
+      id: porch
+      entity_id:
+        - binary_sensor.front_door_motion
+        - binary_sensor.front_porch_motion
+      to: "on"
+    - trigger: state
+      id: garage
+      entity_id: binary_sensor.garage_motion_sensors
+      to: "on"
+    - trigger: state
+      id: patio
+      entity_id:
+        - binary_sensor.back_motion
+        - binary_sensor.backyard_cam2_motion
+      to: "on"
+    - trigger: state
+      id: backyard
+      entity_id: binary_sensor.backyard_camera_motion
+      to: "on"
+  conditions:
+    - condition: template
+      value_template: >-
+        {% set sel = states.input_select.camera_hud_view %}
+        {{ sel is not none
+           and sel.state != trigger.id
+           and (now() - sel.last_changed).total_seconds() >= 60 }}
+  actions:
+    - action: input_select.select_option
+      continue_on_error: true
+      target:
+        entity_id: input_select.camera_hud_view
+      data:
+        option: "{{ trigger.id }}"

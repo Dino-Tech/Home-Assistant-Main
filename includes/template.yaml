@@ -64,8 +64,15 @@
 
     - unique_id: bedroom_fan
       name: Bedroom Fan
-      availability: "{{ states('light.bedroom_ceiling_fan') in ['on', 'off'] }}"
-      state: "{{ states('light.bedroom_ceiling_fan') }}"
+      availability: "{{ states('fan.bedroom_fan_zw') in ['on', 'off'] }}"
+      state: "{{ states('fan.bedroom_fan_zw') }}"
+      speed_count: 4
+      percentage: >-
+        {% if is_state('fan.bedroom_fan_zw', 'on') %}
+          {{ state_attr('fan.bedroom_fan_zw', 'percentage') | int(0) }}
+        {% else %}
+          0
+        {% endif %}
       preset_modes:
         - "off"
         - low
@@ -73,31 +80,53 @@
         - high
         - max
       turn_on:
-        - action: light.turn_on
+        - action: fan.turn_on
           target:
-            entity_id: light.bedroom_ceiling_fan
+            entity_id: fan.bedroom_fan_zw
       turn_off:
-        - action: light.turn_off
+        - action: fan.turn_off
           target:
-            entity_id: light.bedroom_ceiling_fan
+            entity_id: fan.bedroom_fan_zw
+      set_percentage:
+        - if:
+            - condition: template
+              value_template: "{{ percentage | int(0) <= 0 }}"
+          then:
+            - action: fan.turn_off
+              target:
+                entity_id: fan.bedroom_fan_zw
+          else:
+            - action: fan.set_percentage
+              target:
+                entity_id: fan.bedroom_fan_zw
+              data:
+                percentage: "{{ percentage | int }}"
       set_preset_mode:
-        - action: light.turn_on
-          target:
-            entity_id: light.bedroom_ceiling_fan
-          data:
-            brightness: >
-              {% set mapper = {'max': 255, 'high': 191, 'medium': 127, 'low': 63} %}
-              {{ mapper.get(preset_mode, 0) }}
-      preset_mode: >
-        {% if is_state('light.bedroom_ceiling_fan', 'on') %}
-          {% set b = state_attr('light.bedroom_ceiling_fan', 'brightness') | int(0) %}
-          {% if b >= 250 %} max
-          {% elif b >= 180 %} high
-          {% elif b >= 120 %} medium
-          {% elif b >= 60 %} low
-          {% else %} unknown
+        - if:
+            - condition: template
+              value_template: "{{ preset_mode | lower == 'off' }}"
+          then:
+            - action: fan.turn_off
+              target:
+                entity_id: fan.bedroom_fan_zw
+          else:
+            - action: fan.set_percentage
+              target:
+                entity_id: fan.bedroom_fan_zw
+              data:
+                percentage: >-
+                  {% set mapper = {'low': 25, 'medium': 50, 'high': 75, 'max': 100} %}
+                  {{ mapper.get(preset_mode | lower, 25) }}
+      preset_mode: >-
+        {% if is_state('fan.bedroom_fan_zw', 'on') %}
+          {% set p = state_attr('fan.bedroom_fan_zw', 'percentage') | int(0) %}
+          {% if p >= 88 %}max
+          {% elif p >= 63 %}high
+          {% elif p >= 38 %}medium
+          {% elif p > 0 %}low
+          {% else %}off
           {% endif %}
-        {% else %} off
+        {% else %}off
         {% endif %}
 
     - unique_id: guest_fan
@@ -332,6 +361,102 @@
         - action: input_boolean.turn_on
           target:
             entity_id: input_boolean.cabinet_leds_state
+
+    - unique_id: cabinet_lights_zw_group
+      name: "Cabinet Lights ZW"
+      icon: mdi:led-strip-variant
+      availability: >-
+        {{ states('switch.mini_smart_plug') in ['on', 'off']
+           or states('switch.cabinet_right_side') in ['on', 'off'] }}
+      state: >-
+        {{ is_state('switch.mini_smart_plug', 'on')
+           or is_state('switch.cabinet_right_side', 'on') }}
+      turn_on:
+        - variables:
+            targets_off: >-
+              {{ ['switch.mini_smart_plug', 'switch.cabinet_right_side']
+                 | select('is_state', 'off') | list }}
+        - choose:
+            - conditions:
+                - condition: template
+                  value_template: "{{ targets_off | length == 2 }}"
+              sequence:
+                - action: zwave_js.multicast_set_value
+                  continue_on_error: true
+                  target:
+                    entity_id:
+                      - switch.mini_smart_plug
+                      - switch.cabinet_right_side
+                  data:
+                    command_class: "37"
+                    endpoint: 0
+                    property: targetValue
+                    value: true
+                - delay:
+                    milliseconds: 500
+                - variables:
+                    missed_on: >-
+                      {{ ['switch.mini_smart_plug', 'switch.cabinet_right_side']
+                         | select('is_state', 'off') | list }}
+                - if:
+                    - condition: template
+                      value_template: "{{ missed_on | length > 0 }}"
+                  then:
+                    - action: switch.turn_on
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ missed_on }}"
+            - conditions:
+                - condition: template
+                  value_template: "{{ targets_off | length == 1 }}"
+              sequence:
+                - action: switch.turn_on
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ targets_off }}"
+      turn_off:
+        - variables:
+            targets_on: >-
+              {{ ['switch.mini_smart_plug', 'switch.cabinet_right_side']
+                 | select('is_state', 'on') | list }}
+        - choose:
+            - conditions:
+                - condition: template
+                  value_template: "{{ targets_on | length == 2 }}"
+              sequence:
+                - action: zwave_js.multicast_set_value
+                  continue_on_error: true
+                  target:
+                    entity_id:
+                      - switch.mini_smart_plug
+                      - switch.cabinet_right_side
+                  data:
+                    command_class: "37"
+                    endpoint: 0
+                    property: targetValue
+                    value: false
+                - delay:
+                    milliseconds: 500
+                - variables:
+                    missed_off: >-
+                      {{ ['switch.mini_smart_plug', 'switch.cabinet_right_side']
+                         | select('is_state', 'on') | list }}
+                - if:
+                    - condition: template
+                      value_template: "{{ missed_off | length > 0 }}"
+                  then:
+                    - action: switch.turn_off
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ missed_off }}"
+            - conditions:
+                - condition: template
+                  value_template: "{{ targets_on | length == 1 }}"
+              sequence:
+                - action: switch.turn_off
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ targets_on }}"
 
 # -------------------------------------------------------------------
 # COVER
@@ -773,4 +898,136 @@
         {% else %}
           0.0
         {% endif %}
+
+# ----------------------------------------------------------
+# Darren Bed Occupancy — Mid-Sleep Out-of-Bed Counter & Duration
+# Tracks verified mid-sleep exits (>=15s and <=60m to filter brief
+# roll-overs and final morning wake-up). Resets on Sleep Mode ON
+# (or first bedtime entry >=21:00 if >8h since previous session).
+# ----------------------------------------------------------
+- triggers:
+    - trigger: event
+      id: init
+      event_type: event_template_reloaded
+    - trigger: homeassistant
+      id: init
+      event: start
+    - trigger: state
+      id: reset
+      entity_id: input_boolean.house_mode_sleep
+      to: "on"
+    - trigger: state
+      id: left_bed
+      entity_id: binary_sensor.bed_occupancy_sensor
+      from: "on"
+      to: "off"
+    - trigger: state
+      id: returned_bed
+      entity_id: binary_sensor.bed_occupancy_sensor
+      from: "off"
+      to: "on"
+  actions:
+    - variables:
+        tid: "{{ trigger.id }}"
+        prev_count: "{{ states('sensor.darren_out_of_bed_count') | int(0) }}"
+        prev_total: "{{ state_attr('sensor.darren_out_of_bed_count', 'total_seconds') | int(0) }}"
+        prev_left: "{{ state_attr('sensor.darren_out_of_bed_count', 'left_at') }}"
+        prev_trips: >-
+          {% set t = state_attr('sensor.darren_out_of_bed_count', 'trips') %}
+          {{ t if (t is iterable and t is not string) else [] }}
+        prev_last: "{{ state_attr('sensor.darren_out_of_bed_count', 'last_exit_time') }}"
+        prev_started: "{{ state_attr('sensor.darren_out_of_bed_count', 'session_started') }}"
+        in_sleep_window: >-
+          {{ is_state('input_boolean.house_mode_sleep', 'on')
+             or (is_state('input_boolean.darren_is_awake', 'off') and (now().hour >= 21 or now().hour < 12)) }}
+        auto_reset_new_night: >-
+          {{ tid == 'returned_bed'
+             and prev_left in [none, '', 'None']
+             and is_state('input_boolean.house_mode_sleep', 'off')
+             and (now().hour >= 21 or now().hour < 5)
+             and (prev_started in [none, '', 'None']
+                  or (as_timestamp(now()) - as_timestamp(prev_started, 0)) > 28800) }}
+        do_reset: "{{ tid == 'reset' or (auto_reset_new_night | bool(false)) }}"
+        elapsed_s: >-
+          {{ [0, (as_timestamp(now()) - as_timestamp(prev_left, as_timestamp(now()))) | round(0) | int] | max
+             if (tid == 'returned_bed' and prev_left not in [none, '', 'None']) else 0 }}
+        valid_trip: >-
+          {{ tid == 'returned_bed'
+             and not (do_reset | bool(false))
+             and prev_left not in [none, '', 'None']
+             and (elapsed_s | int(0)) >= 15
+             and (elapsed_s | int(0)) <= 3600 }}
+        new_count: >-
+          {{ 0 if (do_reset | bool(false))
+             else ((prev_count | int(0) + 1) if (valid_trip | bool(false))
+                   else (prev_count | int(0))) }}
+        new_total: >-
+          {{ 0 if (do_reset | bool(false))
+             else ((prev_total | int(0) + (elapsed_s | int(0))) if (valid_trip | bool(false))
+                   else (prev_total | int(0))) }}
+        new_left: >-
+          {%- if tid == 'left_bed' and (in_sleep_window | bool(false)) -%}
+            {{ now().isoformat() }}
+          {%- elif tid in ['reset', 'returned_bed'] or (do_reset | bool(false)) -%}
+            {{ none }}
+          {%- else -%}
+            {{ prev_left if prev_left not in [none, '', 'None'] else none }}
+          {%- endif -%}
+        new_started: >-
+          {{ now().isoformat() if ((do_reset | bool(false)) or prev_started in [none, '', 'None'])
+             else prev_started }}
+        new_last: >-
+          {%- if do_reset | bool(false) -%}
+            {{ none }}
+          {%- elif valid_trip | bool(false) -%}
+            {{ as_datetime(prev_left).strftime('%I:%M %p').lstrip('0') }}
+          {%- else -%}
+            {{ prev_last if prev_last not in [none, '', 'None'] else none }}
+          {%- endif -%}
+        new_trips: >-
+          {%- if do_reset | bool(false) -%}
+            {{ [] }}
+          {%- elif valid_trip | bool(false) -%}
+            {%- set es = elapsed_s | int(0) -%}
+            {%- set tm = es // 60 -%}
+            {%- set ts = es % 60 -%}
+            {%- set tstr = (tm ~ 'm ' ~ '%02d' | format(ts) ~ 's') if tm > 0 else (ts ~ 's') -%}
+            {%- set entry = as_datetime(prev_left).strftime('%I:%M %p').lstrip('0') ~ ' · ' ~ tstr -%}
+            {{ (prev_trips + [entry])[-20:] }}
+          {%- else -%}
+            {{ prev_trips }}
+          {%- endif -%}
+        new_formatted: >-
+          {%- set tot = new_total | int(0) -%}
+          {%- set h = tot // 3600 -%}
+          {%- set m = (tot % 3600) // 60 -%}
+          {%- set s = tot % 60 -%}
+          {%- if h > 0 -%}{{ h }}h {{ m }}m {{ '%02d' | format(s) }}s{%- else -%}{{ m }}m {{ '%02d' | format(s) }}s{%- endif -%}
+  sensor:
+    - name: "Darren Out of Bed Count"
+      unique_id: darren_out_of_bed_count
+      unit_of_measurement: "times"
+      state_class: measurement
+      icon: mdi:bed-clock
+      state: "{{ new_count | int(0) }}"
+      attributes:
+        total_seconds: "{{ new_total | int(0) }}"
+        formatted_duration: "{{ new_formatted }}"
+        left_at: "{{ none if new_left in [none, '', 'None'] else new_left }}"
+        last_exit_time: "{{ new_last }}"
+        trips: "{{ new_trips }}"
+        session_started: "{{ new_started }}"
+
+    - name: "Darren Out of Bed Total Time"
+      unique_id: darren_out_of_bed_total_time
+      unit_of_measurement: "s"
+      device_class: duration
+      state_class: measurement
+      icon: mdi:timer-outline
+      state: "{{ new_total | int(0) }}"
+      attributes:
+        formatted: "{{ new_formatted }}"
+        exit_count: "{{ new_count | int(0) }}"
+        trips: "{{ new_trips }}"
+
 

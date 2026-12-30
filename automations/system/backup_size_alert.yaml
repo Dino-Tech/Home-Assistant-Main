@@ -1,0 +1,26 @@
+- id: watchdog_automatic_backup_size_alert
+  alias: 'Watchdog: Automatic Backup Size Alert'
+  description: Alerts when the last successful automatic backup size approaches the 5 GB Home Assistant Cloud limit.
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.backup_last_successful_automatic_backup_size
+    above: 3500
+  actions:
+  - action: notify.mobile_app_pixel_8_pro
+    continue_on_error: true
+    data:
+      title: ⚠️ Large Automatic Backup Detected
+      message: >-
+        The last automatic backup was {{ states('sensor.backup_last_successful_automatic_backup_size') }} {{ state_attr('sensor.backup_last_successful_automatic_backup_size', 'unit_of_measurement') | default('MiB') }} (threshold: 3,500 MiB). Check /share or /media for bloated files before it hits the 5 GB Nabu Casa Cloud limit.
+      data:
+        tag: backup_size_alert
+        clickAction: /config/backup
+  - action: persistent_notification.create
+    continue_on_error: true
+    data:
+      title: ⚠️ Large Automatic Backup Detected
+      message: >-
+        The last automatic backup was {{ states('sensor.backup_last_successful_automatic_backup_size') }} {{ state_attr('sensor.backup_last_successful_automatic_backup_size', 'unit_of_measurement') | default('MiB') }} (threshold: 3,500 MiB). Check `/share` or `/media` for bloated files before it hits the 5 GB Nabu Casa Cloud limit.
+      notification_id: backup_size_alert
+  mode: single
+

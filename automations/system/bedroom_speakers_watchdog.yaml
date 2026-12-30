@@ -1,0 +1,117 @@
+- id: bedroom_speakers_watchdog
+  alias: "[Watchdog] Bedroom Speakers Auto Power-Cycle"
+  description: >-
+    Automatically power-cycles switch.bedroom_speakers_outlet if media_player.bedroom_stereo
+    drops unavailable for 10 minutes while Music Assistant/Cast is otherwise healthy.
+    Includes a 2-hour anti-loop cooldown, avoids deep-sleep boot chimes (23:00-04:45
+    during sleep mode), and recovers before Donna's alarm or when sleep mode ends.
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: media_player.bedroom_stereo
+      to: unavailable
+      for:
+        minutes: 10
+      id: dropped_offline
+    - trigger: state
+      entity_id: input_boolean.house_mode_sleep
+      from: "on"
+      to: "off"
+      id: sleep_ended
+    - trigger: time
+      at: "04:45:00"
+      id: pre_alarm_check
+  conditions:
+    # Speaker must currently be unavailable and its smart plug must be ON
+    - condition: state
+      entity_id: media_player.bedroom_stereo
+      state: unavailable
+    - condition: state
+      entity_id: switch.bedroom_speakers_outlet
+      state: "on"
+    # Verify Cast/Music Assistant itself is online (avoid cycling during HA boot or Wi-Fi outage)
+    - condition: template
+      value_template: >-
+        {{ states('media_player.office_display_music_assistant') not in ['unavailable', 'unknown']
+           or states('media_player.ensuite_speaker_music_assistant') not in ['unavailable', 'unknown'] }}
+    # 2-hour cooldown prevents infinite power-cycle loops
+    - condition: template
+      value_template: >-
+        {{ this.attributes.last_triggered is none
+           or (now() - this.attributes.last_triggered) > timedelta(hours=2) }}
+    # WAF sleep guard: avoid 23:00-04:45 boot chimes during sleep mode; heal before Donna's alarm or on wakeup
+    - condition: or
+      conditions:
+        - condition: trigger
+          id: sleep_ended
+        - condition: and
+          conditions:
+            - condition: trigger
+              id: pre_alarm_check
+            - condition: template
+              value_template: >-
+                {% set next_alarm = as_timestamp(states('sensor.pixel_10a_next_alarm'), 0) %}
+                {% set delta = next_alarm - as_timestamp(now()) %}
+                {{ delta > 0 and delta <= 7200 }}
+        - condition: and
+          conditions:
+            - condition: trigger
+              id: dropped_offline
+            - condition: or
+              conditions:
+                - condition: state
+                  entity_id: input_boolean.house_mode_sleep
+                  state: "off"
+                - condition: time
+                  after: "04:45:00"
+                  before: "23:00:00"
+  actions:
+    - action: switch.turn_off
+      continue_on_error: true
+      target:
+        entity_id: switch.bedroom_speakers_outlet
+    - delay:
+        seconds: 15
+    # Retry turn_on up to 3 times to protect against transient Zigbee NWK_NO_ROUTE
+    - repeat:
+        count: 3
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ not is_state('switch.bedroom_speakers_outlet', 'on') }}"
+            then:
+              - action: switch.turn_on
+                continue_on_error: true
+                target:
+                  entity_id: switch.bedroom_speakers_outlet
+              - delay:
+                  seconds: 10
+    - wait_template: "{{ states('media_player.bedroom_stereo') not in ['unavailable', 'unknown'] }}"
+      timeout:
+        minutes: 2
+      continue_on_timeout: true
+    - if:
+        - condition: template
+          value_template: "{{ states('media_player.bedroom_stereo') not in ['unavailable', 'unknown'] }}"
+      then:
+        - action: logbook.log
+          continue_on_error: true
+          data:
+            name: Bedroom Speakers Watchdog
+            entity_id: media_player.bedroom_stereo
+            message: "Recovered automatically after power-cycling switch.bedroom_speakers_outlet."
+      else:
+        - action: logbook.log
+          continue_on_error: true
+          data:
+            name: Bedroom Speakers Watchdog
+            entity_id: media_player.bedroom_stereo
+            message: "Power-cycled switch.bedroom_speakers_outlet, but Bedroom Speakers remained unavailable after 2 minutes."
+        - action: notify.send_message
+          continue_on_error: true
+          target:
+            entity_id: notify.darren_wilson
+          data:
+            message: |-
+              <b>⚠️ Bedroom Speakers Watchdog</b>
+              Power-cycled <code>switch.bedroom_speakers_outlet</code> after <code>media_player.bedroom_stereo</code> stayed offline, but it did not recover within 2 minutes.

@@ -1,11 +1,11 @@
-﻿- id: '17016739887151444'
+- id: '17016739887151444'
   alias: Reboot Kiosk
   mode: restart
   triggers:
   - trigger: state
     entity_id:
     - switch.main_kiosk_screen
-    - light.main_kiosk_screen
+    - light.main_kiosk
     to: 'off'
     for:
       seconds: 10
@@ -13,17 +13,29 @@
   - condition: time
     after: 05:00:00
     before: '23:00:00'
+  - condition: state
+    entity_id: input_select.house_mode
+    state:
+    - home
+    - guest
   actions:
   - action: switch.turn_on
+    continue_on_error: true
     target:
       entity_id: switch.main_kiosk_screen
   - delay:
-      seconds: 5
-  - action: light.turn_on
-    target:
-      entity_id: light.main_kiosk_screen
+      seconds: 10
+  - if:
+    - condition: template
+      value_template: "{{ states('light.main_kiosk') not in ['unavailable', 'unknown'] }}"
+    then:
+    - action: light.turn_on
+      continue_on_error: true
+      target:
+        entity_id: light.main_kiosk
   - delay:
       seconds: 5
   - action: button.press
+    continue_on_error: true
     target:
       entity_id: button.main_kiosk_load_start_url

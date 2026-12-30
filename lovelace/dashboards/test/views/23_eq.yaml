@@ -1,0 +1,205 @@
+# View: Return Home  path: /dashboard-test/eq
+type: panel
+path: eq
+title: Return Home
+icon: mdi:tune
+subview: true
+cards:
+  - type: vertical-stack
+    cards:
+      - type: grid
+        title: Sound Presets
+        square: false
+        columns: 3
+        cards:
+          - show_name: true
+            show_icon: true
+            type: button
+            name: Loudness
+            icon: mdi:volume-vibrate
+            show_state: false
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: script.den_ceiling_speakers_apply_eq_preset
+              data:
+                preset: Loudness
+            uix:
+              style: |
+                ha-card { border-radius: 12px; padding: 10px 4px; }
+          - type: button
+            name: Pop
+            icon: mdi:music-circle-outline
+            show_state: false
+            icon_height: 28px
+            uix:
+              style: |
+                ha-card { border-radius: 12px; padding: 10px 4px; }
+            tap_action:
+              action: perform-action
+              perform_action: script.den_ceiling_speakers_apply_eq_preset
+              data:
+                preset: Pop
+          - type: button
+            name: Rock
+            icon: mdi:guitar-electric
+            show_state: false
+            icon_height: 28px
+            uix:
+              style: |
+                ha-card { border-radius: 12px; padding: 10px 4px; }
+            tap_action:
+              action: perform-action
+              perform_action: script.den_ceiling_speakers_apply_eq_preset
+              data:
+                preset: Rock
+          - type: button
+            name: News / Vocal
+            icon: mdi:microphone-message
+            show_state: false
+            icon_height: 28px
+            uix:
+              style: |
+                ha-card { border-radius: 12px; padding: 10px 4px; }
+            tap_action:
+              action: perform-action
+              perform_action: script.den_ceiling_speakers_apply_eq_preset
+              data:
+                preset: News / Vocal
+          - type: button
+            name: Late Night
+            icon: mdi:weather-night
+            show_state: false
+            icon_height: 28px
+            uix:
+              style: |
+                ha-card { border-radius: 12px; padding: 10px 4px; }
+            tap_action:
+              action: perform-action
+              perform_action: script.den_ceiling_speakers_apply_eq_preset
+              data:
+                preset: Late Night
+          - type: button
+            name: Flat (Reset)
+            icon: mdi:tune-variant
+            show_state: false
+            icon_height: 28px
+            uix:
+              style: |
+                ha-card { border-radius: 12px; padding: 10px 4px; }
+            tap_action:
+              action: perform-action
+              perform_action: script.den_ceiling_speakers_apply_eq_preset
+              data:
+                preset: Flat
+      - type: grid
+        square: false
+        columns: 2
+        cards:
+          - type: tile
+            entity: switch.den_ceiling_speakers_enable_dac
+            name: Amplifier DAC
+            icon: mdi:amplifier
+            color: green
+          - type: tile
+            entity: input_select.den_ceiling_speakers_eq_preset
+            name: Active Preset
+            icon: mdi:tune-vertical
+            color: purple
+            features:
+              - type: select-options
+      - type: entities
+        title: Audio Routing & Fine Tuning
+        show_header_toggle: false
+        state_color: true
+        uix:
+          style: |
+            ha-card { border-radius: 12px; }
+        entities:
+          - entity: select.den_ceiling_speakers_mixer_mode
+            name: Output Channel Mode
+            icon: mdi:speaker-multiple
+          - entity: number.den_ceiling_speakers_volume_left
+            name: Left Channel Trim (dB)
+            icon: mdi:volume-medium
+          - entity: number.den_ceiling_speakers_volume_right
+            name: Right Channel Trim (dB)
+            icon: mdi:volume-medium
+          - entity: select.den_ceiling_speakers_eq_mode
+            name: Hardware DSP Mode
+            icon: mdi:equalizer
+          - type: custom:fold-entity-row
+            head:
+              type: section
+              label: Sub-Bass & Bass (20 Hz – 200 Hz)
+            entities:
+              - entity: number.den_ceiling_speakers_left_20hz
+                name: 20 Hz (Sub-Bass)
+                icon: mdi:sine-wave
+              - entity: number.den_ceiling_speakers_left_31_5hz
+                name: 31.5 Hz (Sub-Bass)
+                icon: mdi:sine-wave
+              - entity: number.den_ceiling_speakers_left_50hz
+                name: 50 Hz (Deep Bass)
+                icon: mdi:sine-wave
+              - entity: number.den_ceiling_speakers_left_80hz
+                name: 80 Hz (Mid Bass)
+                icon: mdi:sine-wave
+              - entity: number.den_ceiling_speakers_left_125hz
+                name: 125 Hz (Upper Bass)
+                icon: mdi:sine-wave
+              - entity: number.den_ceiling_speakers_left_200hz
+                name: 200 Hz (Warmth)
+                icon: mdi:sine-wave
+          - type: custom:fold-entity-row
+            head:
+              type: section
+              label: Midrange (315 Hz – 2 kHz)
+            entities:
+              - entity: number.den_ceiling_speakers_left_315hz
+                name: 315 Hz (Low Mid)
+                icon: mdi:waveform
+              - entity: number.den_ceiling_speakers_left_500hz
+                name: 500 Hz (Center Mid)
+                icon: mdi:waveform
+              - entity: number.den_ceiling_speakers_left_800hz
+                name: 800 Hz (Vocal Body)
+                icon: mdi:waveform
+              - entity: number.den_ceiling_speakers_left_1250hz
+                name: 1.25 kHz (Upper Mid)
+                icon: mdi:waveform
+              - entity: number.den_ceiling_speakers_left_2000hz
+                name: 2 kHz (Vocal Clarity)
+                icon: mdi:waveform
+          - type: custom:fold-entity-row
+            head:
+              type: section
+              label: Presence & Treble (3.15 kHz – 16 kHz)
+            entities:
+              - entity: number.den_ceiling_speakers_left_3150hz
+                name: 3.15 kHz (Presence)
+                icon: mdi:treble-clef
+              - entity: number.den_ceiling_speakers_left_5000hz
+                name: 5 kHz (Definition)
+                icon: mdi:treble-clef
+              - entity: number.den_ceiling_speakers_left_8000hz
+                name: 8 kHz (Brilliance)
+                icon: mdi:treble-clef
+              - entity: number.den_ceiling_speakers_left_16000hz
+                name: 16 kHz (Air)
+                icon: mdi:treble-clef
+          - type: custom:fold-entity-row
+            head:
+              type: section
+              label: Announcements & Maintenance
+            entities:
+              - entity: number.den_ceiling_speakers_announce_volume
+                name: TTS Announce Volume
+                icon: mdi:bullhorn-outline
+              - entity: light.den_ceiling_speakers_led
+                name: Status LED
+              - entity: update.den_ceiling_speakers_firmware
+                name: ESPHome Firmware
+              - entity: button.den_ceiling_speakers_reboot
+                name: Reboot Audio Brick
+                icon: mdi:restart-alert

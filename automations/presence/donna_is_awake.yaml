@@ -1,4 +1,4 @@
-﻿- id: '170343250676301455712'
+- id: '170343250676301455712'
   alias: Donna is awake
   triggers:
   - trigger: state
@@ -10,14 +10,34 @@
     before: '11:00:00'
     after: 05:00:00
   actions:
-  - wait_for_trigger:
-    - trigger: state
+  - if:
+    - condition: state
       entity_id: binary_sensor.bedroom_door
-      to: 'on'
+      state: 'off'
+    then:
+    - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.bedroom_door
+        to: 'on'
+      timeout: '02:00:00'
+      continue_on_timeout: false
+    else:
+    - wait_for_trigger:
+      - trigger: state
+        entity_id:
+        - binary_sensor.bedroom_motion_sensors
+        - binary_sensor.ensuite_ceiling_motion
+        - binary_sensor.den_main_motion
+        - binary_sensor.kitchen_motion_sensors
+        to: 'on'
+      timeout: '02:00:00'
+      continue_on_timeout: false
   - action: input_boolean.turn_on
+    continue_on_error: true
     target:
       entity_id: input_boolean.donna_is_awake
   - action: switch.turn_on
+    continue_on_error: true
     target:
       entity_id: switch.office_work_bench_zb
   mode: restart

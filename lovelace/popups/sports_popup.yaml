@@ -1,0 +1,440 @@
+# Popup: sports_popup (source group: 08_media_calendar_misc.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: sports_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 12px 16px 12px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 18% 6%, rgba(0, 229, 255, 0.20), transparent 48%),
+            radial-gradient(circle at 86% 88%, rgba(253, 186, 49, 0.16), rgba(5, 9, 20, 0.98) 65%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.56) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.26), inset 0 0 32px rgba(168, 85, 247, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. GAMEDAY HEADER + LIVE 5-TEAM STATUS PILLS ──
+      - type: custom:button-card
+        entity: sensor.titans
+        triggers_update:
+          - sensor.titans
+          - sensor.saints
+          - sensor.predators
+          - sensor.lsu
+          - sensor.atlanta_braves
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 0 14px 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const ids = ['sensor.titans','sensor.saints','sensor.predators','sensor.lsu','sensor.atlanta_braves'];
+              const live = ids.filter(i => states[i]?.state === 'IN').length;
+              const pre = ids.filter(i => states[i]?.state === 'PRE').length;
+              const post = ids.filter(i => states[i]?.state === 'POST').length;
+
+              const pill = (col, txt) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; background:${col}1a; border:1.5px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.4px; color:${col}; white-space:nowrap; box-shadow:0 0 9px ${col}22;">
+                  <span style="width:5px; height:5px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 5px;"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:23px; height:23px; flex:0 0 23px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:trophy-outline" style="--mdc-icon-size:23px; color:#fdba31; filter:drop-shadow(0 0 8px #fdba31);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:16px; font-weight:800; letter-spacing:1.6px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.68); white-space:nowrap;">
+                      GAMEDAY &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:nowrap; width:100%;">
+                    ${pill(live > 0 ? '#39ff14' : '#64748b', live > 0 ? `${live} LIVE NOW` : '0 LIVE')}
+                    ${pill('#00e5ff', `${pre} UPCOMING`)}
+                    ${pill('#fdba31', `${post} FINAL · 5 TEAMS`)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. 3-SLIDE TEAMTRACKER NEON SWIPE DECK (2 BIG CARDS PER SLIDE) ──
+      - type: custom:swipe-card
+        start_card: 1
+        parameters:
+          effect: slide
+          spaceBetween: 14
+          autoHeight: false
+          pagination:
+            type: bullets
+            clickable: true
+          keyboard:
+            enabled: true
+            onlyInViewport: true
+        uix:
+          style: |
+            :host {
+              --swiper-pagination-color: #00e5ff !important;
+              --swiper-pagination-bullet-inactive-color: #64748b !important;
+              --swiper-pagination-bullet-inactive-opacity: 0.55 !important;
+              --swiper-pagination-bullet-size: 9px !important;
+            }
+            .swiper-container, .swiper {
+              padding-bottom: 30px !important;
+            }
+        cards:
+          # ── SLIDE 1: NFL FOOTBALL (TITANS + SAINTS) ──
+          - type: vertical-stack
+            cards:
+              - type: custom:button-card
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: none
+                styles:
+                  card:
+                    - background: transparent
+                    - border: none
+                    - box-shadow: none
+                    - border-radius: 0
+                    - padding: 0 2px 6px 2px
+                    - overflow: visible
+                  grid:
+                    - grid-template-areas: '"h"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    h:
+                      - width: 100%
+                custom_fields:
+                  h: |
+                    [[[
+                      return `
+                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:#4495d2;">NFL &bull; TITANS &amp; SAINTS</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#7dd3fc;">SLIDE 1 / 3 &rsaquo;</span>
+                        </div>`;
+                    ]]]
+
+              - type: custom:teamtracker-card
+                entity: sensor.titans
+                outline: true
+                outline_color: "#4495d2"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(10, 26, 52, 0.94), rgba(5, 10, 22, 0.98)) !important;
+                      border: 1.5px solid rgba(68, 149, 210, 0.72) !important;
+                      box-shadow: 0 0 18px rgba(68, 149, 210, 0.28), inset 0 0 20px rgba(68, 149, 210, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 10px
+
+              - type: custom:teamtracker-card
+                entity: sensor.saints
+                outline: true
+                outline_color: "#d3bc8d"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(36, 28, 14, 0.94), rgba(8, 10, 18, 0.98)) !important;
+                      border: 1.5px solid rgba(211, 188, 141, 0.72) !important;
+                      box-shadow: 0 0 18px rgba(211, 188, 141, 0.28), inset 0 0 20px rgba(211, 188, 141, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+          # ── SLIDE 2: NHL & COLLEGE FOOTBALL (PREDATORS + LSU) ──
+          - type: vertical-stack
+            cards:
+              - type: custom:button-card
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: none
+                styles:
+                  card:
+                    - background: transparent
+                    - border: none
+                    - box-shadow: none
+                    - border-radius: 0
+                    - padding: 0 2px 6px 2px
+                    - overflow: visible
+                  grid:
+                    - grid-template-areas: '"h"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    h:
+                      - width: 100%
+                custom_fields:
+                  h: |
+                    [[[
+                      return `
+                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:#fdba31;">NHL &amp; NCAAF &bull; PREDS &amp; LSU</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#7dd3fc;">&lsaquo; SLIDE 2 / 3 &rsaquo;</span>
+                        </div>`;
+                    ]]]
+
+              - type: custom:teamtracker-card
+                entity: sensor.predators
+                outline: true
+                outline_color: "#fdba31"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(44, 32, 8, 0.94), rgba(6, 12, 26, 0.98)) !important;
+                      border: 1.5px solid rgba(253, 186, 49, 0.78) !important;
+                      box-shadow: 0 0 18px rgba(253, 186, 49, 0.30), inset 0 0 20px rgba(253, 186, 49, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 10px
+
+              - type: custom:teamtracker-card
+                entity: sensor.lsu
+                outline: true
+                outline_color: "#a855f7"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(42, 14, 66, 0.94), rgba(14, 8, 28, 0.98)) !important;
+                      border: 1.5px solid rgba(192, 132, 252, 0.78) !important;
+                      box-shadow: 0 0 18px rgba(168, 85, 247, 0.34), inset 0 0 20px rgba(253, 208, 35, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+          # ── SLIDE 3: MLB BRAVES + ALL 5 TEAMS QUICK-GLANCE SCOREBOARD ──
+          - type: vertical-stack
+            cards:
+              - type: custom:button-card
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: none
+                styles:
+                  card:
+                    - background: transparent
+                    - border: none
+                    - box-shadow: none
+                    - border-radius: 0
+                    - padding: 0 2px 6px 2px
+                    - overflow: visible
+                  grid:
+                    - grid-template-areas: '"h"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    h:
+                      - width: 100%
+                custom_fields:
+                  h: |
+                    [[[
+                      return `
+                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; letter-spacing:1px; color:#ff3b5c;">MLB &bull; BRAVES &amp; ALL-5 BOARD</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:#7dd3fc;">&lsaquo; SLIDE 3 / 3</span>
+                        </div>`;
+                    ]]]
+
+              - type: custom:teamtracker-card
+                entity: sensor.atlanta_braves
+                outline: true
+                outline_color: "#ff3b5c"
+                show_rank: true
+                uix:
+                  style: |
+                    ha-card {
+                      border-radius: 18px !important;
+                      background: linear-gradient(145deg, rgba(48, 10, 22, 0.94), rgba(8, 12, 26, 0.98)) !important;
+                      border: 1.5px solid rgba(255, 59, 92, 0.74) !important;
+                      box-shadow: 0 0 18px rgba(255, 59, 92, 0.30), inset 0 0 20px rgba(255, 59, 92, 0.10) !important;
+                      padding: 6px 4px !important;
+                    }
+
+              - type: custom:button-card
+                color_type: blank-card
+                styles:
+                  card:
+                    - height: 10px
+
+              - type: custom:button-card
+                entity: sensor.titans
+                triggers_update:
+                  - sensor.titans
+                  - sensor.saints
+                  - sensor.predators
+                  - sensor.lsu
+                  - sensor.atlanta_braves
+                show_icon: false
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: none
+                styles:
+                  card:
+                    - background: transparent
+                    - border: none
+                    - box-shadow: none
+                    - border-radius: 0
+                    - padding: 0
+                    - overflow: visible
+                  grid:
+                    - grid-template-areas: '"b"'
+                    - grid-template-columns: 1fr
+                  custom_fields:
+                    b:
+                      - width: 100%
+                custom_fields:
+                  b: |
+                    [[[
+                      const list = [
+                        { id: 'sensor.titans', name: 'TITANS', col: '#4495d2' },
+                        { id: 'sensor.saints', name: 'SAINTS', col: '#d3bc8d' },
+                        { id: 'sensor.predators', name: 'PREDS', col: '#fdba31' },
+                        { id: 'sensor.lsu', name: 'LSU', col: '#c084fc' },
+                        { id: 'sensor.atlanta_braves', name: 'BRAVES', col: '#ff3b5c' }
+                      ];
+                      const rows = list.map(t => {
+                        const s = states[t.id];
+                        const st = s?.state || 'NOT_FOUND';
+                        const a = s?.attributes || {};
+                        const opp = a.opponent_abbr || a.opponent_name || '--';
+                        const vs = a.team_homeaway === 'away' ? `@ ${opp}` : `vs ${opp}`;
+                        const badgeCol = st === 'IN' ? '#39ff14' : (st === 'PRE' ? '#00e5ff' : '#94a3b8');
+                        const badge = st === 'IN' ? 'LIVE' : (st === 'PRE' ? 'NEXT' : (st === 'POST' ? 'FINAL' : 'OFF'));
+                        const info = (st === 'IN' || st === 'POST')
+                          ? `${a.team_score ?? 0}-${a.opponent_score ?? 0} · ${a.clock || ''}`
+                          : (st === 'PRE' ? (a.clock || a.kickoff_in || 'Scheduled') : 'Off-Season');
+                        return `
+                          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border-radius:10px; background:rgba(8,14,28,0.88); border:1px solid ${t.col}44;">
+                            <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                              <span style="width:7px; height:7px; border-radius:50%; background:${t.col}; box-shadow:0 0 6px ${t.col}; flex:0 0 7px;"></span>
+                              <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#f8fafc;">${t.name}</span>
+                              <span style="font-size:10.5px; font-weight:700; color:#94a3b8; white-space:nowrap;">${st === 'NOT_FOUND' ? '' : vs}</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+                              <span style="font-size:10.5px; font-weight:700; color:#e2e8f0; white-space:nowrap;">${info}</span>
+                              <span style="padding:2px 6px; border-radius:6px; background:${badgeCol}1f; border:1px solid ${badgeCol}66; font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:800; color:${badgeCol};">${badge}</span>
+                            </div>
+                          </div>`;
+                      }).join('');
+                      return `
+                        <div style="box-sizing:border-box; width:100%; padding:12px 12px; border-radius:18px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid rgba(0,229,255,0.38); display:flex; flex-direction:column; gap:6px;">
+                          <div style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:0.8px; color:#7dd3fc; margin-bottom:2px;">ALL 5 TEAMS &bull; QUICK BOARD</div>
+                          ${rows}
+                        </div>`;
+                    ]]]
+
+      # ── 3. SWIPE NAVIGATION HINT FOOTER ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"f"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            f:
+              - width: 100%
+        custom_fields:
+          f: |
+            [[[
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:9px 12px; border-radius:12px; background:rgba(8,18,32,0.82); border:1px solid rgba(0,229,255,0.24); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#7dd3fc;">SWIPE OR TAP DOTS</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#fdba31;">NFL &middot; NHL/NCAA &middot; MLB</span>
+                </div>`;
+            ]]]

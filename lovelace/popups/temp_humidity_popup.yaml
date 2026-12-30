@@ -1,0 +1,1118 @@
+# Popup: temp_humidity_popup (source group: 05_hvac_climate.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: temp_humidity_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 16px 12px 14px 12px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 16% 6%, rgba(0, 229, 255, 0.20), transparent 48%),
+            radial-gradient(circle at 86% 88%, rgba(57, 255, 20, 0.12), rgba(5, 9, 20, 0.98) 65%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.56) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.26), inset 0 0 32px rgba(56, 189, 248, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. CLIMATE MATRIX HEADER + 3 LIVE PILLS ──
+      - type: custom:button-card
+        entity: sensor.den_temperature
+        triggers_update:
+          - sensor.den_temperature
+          - sensor.den_humidity
+          - sensor.kitchen_temperature_2
+          - sensor.kitchen_humidity_2
+          - sensor.bedroom_temperature_2
+          - sensor.bedroom_humidity_2
+          - sensor.office_temperature_2
+          - sensor.office_humidity_2
+          - sensor.guest_room_temperature
+          - sensor.guest_room_humidity
+          - sensor.bathroom_temperature_2
+          - sensor.bathroom_humidity_2
+          - sensor.ensuite_temperature_2
+          - sensor.ensuite_humidity_2
+          - sensor.side_door_light_am2301_temperature
+          - sensor.side_door_light_am2301_humidity
+          - sensor.garage_fridge_temperature
+          - sensor.kitchen_refrigerator_temperature
+          - binary_sensor.kitchen_refrigerator_door
+          - sensor.kitchen_freezer_temperature
+          - binary_sensor.kitchen_freezer_door
+          - sensor.patio_temperature_2
+          - sensor.patio_humidity_2
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 0 10px 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const tIds = [
+                'sensor.den_temperature', 'sensor.kitchen_temperature_2',
+                'sensor.bedroom_temperature_2', 'sensor.office_temperature_2',
+                'sensor.guest_room_temperature', 'sensor.bathroom_temperature_2',
+                'sensor.ensuite_temperature_2', 'sensor.side_door_light_am2301_temperature'
+              ];
+              const hIds = [
+                'sensor.den_humidity', 'sensor.kitchen_humidity_2',
+                'sensor.bedroom_humidity_2', 'sensor.office_humidity_2',
+                'sensor.guest_room_humidity', 'sensor.bathroom_humidity_2',
+                'sensor.ensuite_humidity_2', 'sensor.side_door_light_am2301_humidity'
+              ];
+              const tVals = tIds.map(i => parseFloat(states[i]?.state)).filter(Number.isFinite);
+              const hVals = hIds.map(i => parseFloat(states[i]?.state)).filter(Number.isFinite);
+              const avgT = tVals.length ? (tVals.reduce((a, b) => a + b, 0) / tVals.length) : NaN;
+              const avgH = hVals.length ? (hVals.reduce((a, b) => a + b, 0) / hVals.length) : NaN;
+              const inTxt = Number.isFinite(avgT)
+                ? `IN ${avgT.toFixed(1)}°${Number.isFinite(avgH) ? ' · ' + Math.round(avgH) + '%' : ''}`
+                : 'IN --°';
+
+              const pT = parseFloat(states['sensor.patio_temperature_2']?.state);
+              const pH = parseFloat(states['sensor.patio_humidity_2']?.state);
+              const outTxt = Number.isFinite(pT)
+                ? `OUT ${pT.toFixed(1)}°${Number.isFinite(pH) ? ' · ' + Math.round(pH) + '%' : ''}`
+                : 'OUT --°';
+
+              const gfT = parseFloat(states['sensor.garage_fridge_temperature']?.state);
+              const kfT = parseFloat(states['sensor.kitchen_refrigerator_temperature']?.state);
+              const kzT = parseFloat(states['sensor.kitchen_freezer_temperature']?.state);
+              const kfDoor = states['binary_sensor.kitchen_refrigerator_door']?.state === 'on';
+              const kzDoor = states['binary_sensor.kitchen_freezer_door']?.state === 'on';
+              const coldCrit = (Number.isFinite(gfT) && gfT > 44) || (Number.isFinite(kfT) && kfT > 44) || (Number.isFinite(kzT) && kzT > 26);
+              const coldWarn = (Number.isFinite(gfT) && gfT > 40) || (Number.isFinite(kfT) && kfT > 41) || (Number.isFinite(kzT) && kzT > 18);
+              let fCol = '#38bdf8';
+              let fTxt = '3 COLD OK';
+              if (kfDoor || kzDoor) {
+                fCol = '#ff3b5c';
+                fTxt = (kfDoor && kzDoor) ? 'DOORS OPEN!' : (kfDoor ? 'FRIDGE OPEN!' : 'FRZR OPEN!');
+              } else if (coldCrit) {
+                fCol = '#ff3b5c';
+                fTxt = 'COLD ALERT!';
+              } else if (coldWarn) {
+                fCol = '#ff9f1c';
+                fTxt = 'COLD WARM';
+              } else if (!Number.isFinite(gfT) && !Number.isFinite(kfT) && !Number.isFinite(kzT)) {
+                fCol = '#94a3b8';
+                fTxt = 'COLD --';
+              }
+
+              const pill = (col, txt) => `
+                <div style="display:flex; align-items:center; gap:4px; padding:4px 8px; border-radius:999px; background:${col}1a; border:1.5px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.2px; font-weight:700; letter-spacing:0.3px; color:${col}; white-space:nowrap; box-shadow:0 0 9px ${col}20;">
+                  <span style="width:5px; height:5px; border-radius:50%; background:${col}; box-shadow:0 0 6px ${col}; flex:0 0 5px;"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:9px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:home-thermometer-outline" style="--mdc-icon-size:22px; color:#00e5ff; filter:drop-shadow(0 0 8px #00e5ff);"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15.5px; font-weight:800; letter-spacing:1.5px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.68); white-space:nowrap;">
+                      CLIMATE MATRIX &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:5px; flex-wrap:nowrap; width:100%;">
+                    ${pill('#39ff14', inTxt)}
+                    ${pill('#c084fc', outTxt)}
+                    ${pill(fCol, fTxt)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. INDOOR ZONES SECTION LABEL ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 2px 6px 2px
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"h"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            h:
+              - width: 100%
+        custom_fields:
+          h: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; letter-spacing:1px; color:#7dd3fc;">INDOOR ZONES &bull; 8 ROOMS</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:#64748b;">TEMP &middot; HUMIDITY</span>
+                </div>`;
+            ]]]
+
+      # ── 3. INDOOR ROOMS GRID (2 × 4 = 8 ROOMS) ──
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: sensor.den_temperature
+            triggers_update:
+              - sensor.den_temperature
+              - sensor.den_humidity
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.den_humidity
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.den_humidity']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t < 64 ? '#38bdf8' : (t <= 72 ? '#39ff14' : (t <= 76 ? '#ff9f1c' : '#ff3b5c')));
+                  const hCol = !Number.isFinite(h) ? '#64748b' : (h > 65 || h < 30 ? '#ff9f1c' : '#00e5ff');
+                  const pct = Number.isFinite(t) ? Math.min(100, Math.max(8, ((t - 55) / 30) * 100)) : 0;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px 9px 11px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}4c; display:flex; flex-direction:column; gap:6px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="mdi:sofa" style="--mdc-icon-size:18px; color:${tCol}; filter:drop-shadow(0 0 5px ${tCol});"></ha-icon>
+                          </span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#e2e8f0; white-space:nowrap;">DEN</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:${hCol}1a; border:1px solid ${hCol}55; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${hCol};">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1;">${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${tCol};">°F</span>
+                      </div>
+                      <div style="height:4px; width:100%; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${tCol}; box-shadow:0 0 6px ${tCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.kitchen_temperature_2
+            triggers_update:
+              - sensor.kitchen_temperature_2
+              - sensor.kitchen_humidity_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.kitchen_humidity_2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.kitchen_humidity_2']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t < 64 ? '#38bdf8' : (t <= 72 ? '#39ff14' : (t <= 76 ? '#ff9f1c' : '#ff3b5c')));
+                  const hCol = !Number.isFinite(h) ? '#64748b' : (h > 65 || h < 30 ? '#ff9f1c' : '#00e5ff');
+                  const pct = Number.isFinite(t) ? Math.min(100, Math.max(8, ((t - 55) / 30) * 100)) : 0;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px 9px 11px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}4c; display:flex; flex-direction:column; gap:6px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="mdi:silverware-fork-knife" style="--mdc-icon-size:18px; color:${tCol}; filter:drop-shadow(0 0 5px ${tCol});"></ha-icon>
+                          </span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#e2e8f0; white-space:nowrap;">KITCHEN</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:${hCol}1a; border:1px solid ${hCol}55; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${hCol};">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1;">${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${tCol};">°F</span>
+                      </div>
+                      <div style="height:4px; width:100%; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${tCol}; box-shadow:0 0 6px ${tCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.bedroom_temperature_2
+            triggers_update:
+              - sensor.bedroom_temperature_2
+              - sensor.bedroom_humidity_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.bedroom_humidity_2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.bedroom_humidity_2']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t < 64 ? '#38bdf8' : (t <= 72 ? '#39ff14' : (t <= 76 ? '#ff9f1c' : '#ff3b5c')));
+                  const hCol = !Number.isFinite(h) ? '#64748b' : (h > 65 || h < 30 ? '#ff9f1c' : '#00e5ff');
+                  const pct = Number.isFinite(t) ? Math.min(100, Math.max(8, ((t - 55) / 30) * 100)) : 0;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px 9px 11px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}4c; display:flex; flex-direction:column; gap:6px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="mdi:bed-king" style="--mdc-icon-size:18px; color:${tCol}; filter:drop-shadow(0 0 5px ${tCol});"></ha-icon>
+                          </span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#e2e8f0; white-space:nowrap;">BEDROOM</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:${hCol}1a; border:1px solid ${hCol}55; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${hCol};">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1;">${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${tCol};">°F</span>
+                      </div>
+                      <div style="height:4px; width:100%; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${tCol}; box-shadow:0 0 6px ${tCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.office_temperature_2
+            triggers_update:
+              - sensor.office_temperature_2
+              - sensor.office_humidity_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.office_humidity_2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.office_humidity_2']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t < 64 ? '#38bdf8' : (t <= 72 ? '#39ff14' : (t <= 76 ? '#ff9f1c' : '#ff3b5c')));
+                  const hCol = !Number.isFinite(h) ? '#64748b' : (h > 65 || h < 30 ? '#ff9f1c' : '#00e5ff');
+                  const pct = Number.isFinite(t) ? Math.min(100, Math.max(8, ((t - 55) / 30) * 100)) : 0;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px 9px 11px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}4c; display:flex; flex-direction:column; gap:6px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="mdi:desktop-classic" style="--mdc-icon-size:18px; color:${tCol}; filter:drop-shadow(0 0 5px ${tCol});"></ha-icon>
+                          </span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#e2e8f0; white-space:nowrap;">OFFICE</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:${hCol}1a; border:1px solid ${hCol}55; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${hCol};">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1;">${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${tCol};">°F</span>
+                      </div>
+                      <div style="height:4px; width:100%; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${tCol}; box-shadow:0 0 6px ${tCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.guest_room_temperature
+            triggers_update:
+              - sensor.guest_room_temperature
+              - sensor.guest_room_humidity
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.guest_room_humidity
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.guest_room_humidity']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t < 64 ? '#38bdf8' : (t <= 72 ? '#39ff14' : (t <= 76 ? '#ff9f1c' : '#ff3b5c')));
+                  const hCol = !Number.isFinite(h) ? '#64748b' : (h > 65 || h < 30 ? '#ff9f1c' : '#00e5ff');
+                  const pct = Number.isFinite(t) ? Math.min(100, Math.max(8, ((t - 55) / 30) * 100)) : 0;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px 9px 11px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}4c; display:flex; flex-direction:column; gap:6px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="mdi:bed" style="--mdc-icon-size:18px; color:${tCol}; filter:drop-shadow(0 0 5px ${tCol});"></ha-icon>
+                          </span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#e2e8f0; white-space:nowrap;">GUEST</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:${hCol}1a; border:1px solid ${hCol}55; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${hCol};">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1;">${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${tCol};">°F</span>
+                      </div>
+                      <div style="height:4px; width:100%; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${tCol}; box-shadow:0 0 6px ${tCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.bathroom_temperature_2
+            triggers_update:
+              - sensor.bathroom_temperature_2
+              - sensor.bathroom_humidity_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.bathroom_humidity_2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.bathroom_humidity_2']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t < 64 ? '#38bdf8' : (t <= 72 ? '#39ff14' : (t <= 76 ? '#ff9f1c' : '#ff3b5c')));
+                  const hCol = !Number.isFinite(h) ? '#64748b' : (h > 65 || h < 30 ? '#ff9f1c' : '#00e5ff');
+                  const pct = Number.isFinite(t) ? Math.min(100, Math.max(8, ((t - 55) / 30) * 100)) : 0;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px 9px 11px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}4c; display:flex; flex-direction:column; gap:6px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="mdi:shower" style="--mdc-icon-size:18px; color:${tCol}; filter:drop-shadow(0 0 5px ${tCol});"></ha-icon>
+                          </span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#e2e8f0; white-space:nowrap;">BATHROOM</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:${hCol}1a; border:1px solid ${hCol}55; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${hCol};">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1;">${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${tCol};">°F</span>
+                      </div>
+                      <div style="height:4px; width:100%; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${tCol}; box-shadow:0 0 6px ${tCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.ensuite_temperature_2
+            triggers_update:
+              - sensor.ensuite_temperature_2
+              - sensor.ensuite_humidity_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.ensuite_humidity_2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.ensuite_humidity_2']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t < 64 ? '#38bdf8' : (t <= 72 ? '#39ff14' : (t <= 76 ? '#ff9f1c' : '#ff3b5c')));
+                  const hCol = !Number.isFinite(h) ? '#64748b' : (h > 65 || h < 30 ? '#ff9f1c' : '#00e5ff');
+                  const pct = Number.isFinite(t) ? Math.min(100, Math.max(8, ((t - 55) / 30) * 100)) : 0;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px 9px 11px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}4c; display:flex; flex-direction:column; gap:6px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="mdi:bathtub-outline" style="--mdc-icon-size:18px; color:${tCol}; filter:drop-shadow(0 0 5px ${tCol});"></ha-icon>
+                          </span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#e2e8f0; white-space:nowrap;">EN SUITE</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:${hCol}1a; border:1px solid ${hCol}55; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${hCol};">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1;">${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${tCol};">°F</span>
+                      </div>
+                      <div style="height:4px; width:100%; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${tCol}; box-shadow:0 0 6px ${tCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.side_door_light_am2301_temperature
+            triggers_update:
+              - sensor.side_door_light_am2301_temperature
+              - sensor.side_door_light_am2301_humidity
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.side_door_light_am2301_humidity
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.side_door_light_am2301_humidity']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t < 64 ? '#38bdf8' : (t <= 72 ? '#39ff14' : (t <= 76 ? '#ff9f1c' : '#ff3b5c')));
+                  const hCol = !Number.isFinite(h) ? '#64748b' : (h > 65 || h < 30 ? '#ff9f1c' : '#00e5ff');
+                  const pct = Number.isFinite(t) ? Math.min(100, Math.max(8, ((t - 55) / 30) * 100)) : 0;
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:10px 11px 9px 11px; border-radius:14px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}4c; display:flex; flex-direction:column; gap:6px;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                          <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 18px; overflow:hidden; line-height:1;">
+                            <ha-icon icon="mdi:door-closed" style="--mdc-icon-size:18px; color:${tCol}; filter:drop-shadow(0 0 5px ${tCol});"></ha-icon>
+                          </span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:#e2e8f0; white-space:nowrap;">ENTRYWAY</span>
+                        </div>
+                        <span style="padding:2px 7px; border-radius:999px; background:${hCol}1a; border:1px solid ${hCol}55; font-family:'Orbitron', sans-serif; font-size:9.5px; font-weight:700; color:${hCol};">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:21px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1;">${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}</span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:9px; font-weight:700; color:${tCol};">°F</span>
+                      </div>
+                      <div style="height:4px; width:100%; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+                        <div style="height:100%; width:${pct}%; background:${tCol}; box-shadow:0 0 6px ${tCol}; border-radius:999px;"></div>
+                      </div>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 9px
+
+      # ── 4. COLD STORAGE SECTION LABEL ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 2px 5px 2px
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"h"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            h:
+              - width: 100%
+        custom_fields:
+          h: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.9px; color:#38bdf8;">COLD STORAGE &bull; 3 ZONES</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:#64748b;">DOOR &middot; SETPOINT</span>
+                </div>`;
+            ]]]
+
+      # ── 5. COLD STORAGE GRID (3 × 1) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: sensor.kitchen_refrigerator_temperature
+            triggers_update:
+              - sensor.kitchen_refrigerator_temperature
+              - sensor.kitchen_refrigerator_setting_temperature
+              - binary_sensor.kitchen_refrigerator_door
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.kitchen_refrigerator_setting_temperature
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const sp = parseFloat(states['sensor.kitchen_refrigerator_setting_temperature']?.state);
+                  const open = states['binary_sensor.kitchen_refrigerator_door']?.state === 'on';
+                  const tCol = open ? '#ff3b5c' : (!Number.isFinite(t) ? '#64748b' : (t <= 41 ? '#00e5ff' : (t <= 44 ? '#ff9f1c' : '#ff3b5c')));
+                  const dCol = open ? '#ff3b5c' : '#39ff14';
+                  const dTxt = open ? 'OPEN!' : 'SHUT';
+                  const bg = open
+                    ? 'linear-gradient(145deg, rgba(60,10,24,0.94), rgba(14,8,20,0.97))'
+                    : 'linear-gradient(145deg, rgba(8,26,44,0.92), rgba(6,10,22,0.97))';
+                  const shd = open ? '0 0 14px rgba(255,59,92,0.42), inset 0 0 12px rgba(255,59,92,0.16)' : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; min-height:76px; padding:8px 8px 7px 8px; border-radius:13px; background:${bg}; border:1.5px solid ${tCol}${open ? 'cc' : '58'}; box-shadow:${shd}; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+                      <div style="display:flex; align-items:center; gap:4px; min-width:0;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; flex:0 0 14px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:fridge-outline" style="--mdc-icon-size:14px; color:${tCol}; filter:drop-shadow(0 0 4px ${tCol});"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:8.4px; font-weight:800; letter-spacing:0.1px; color:#e2e8f0; white-space:nowrap;">KIT FRIDGE</span>
+                      </div>
+                      <div style="font-family:'Orbitron', sans-serif; font-size:18.5px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1.05; text-align:left;">
+                        ${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:3px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:7.6px; font-weight:700; color:#7dd3fc; white-space:nowrap;">${Number.isFinite(sp) ? 'SET ' + Math.round(sp) + '°' : 'MIDEA'}</span>
+                        <span style="padding:1px 5px; border-radius:999px; background:${dCol}20; border:1px solid ${dCol}${open ? 'cc' : '66'}; font-family:'Orbitron', sans-serif; font-size:7.4px; font-weight:800; color:${dCol}; white-space:nowrap; box-shadow:${open ? '0 0 7px #ff3b5c66' : 'none'};">${dTxt}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.kitchen_freezer_temperature
+            triggers_update:
+              - sensor.kitchen_freezer_temperature
+              - sensor.kitchen_freezer_setting_temperature
+              - binary_sensor.kitchen_freezer_door
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.kitchen_freezer_setting_temperature
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const sp = parseFloat(states['sensor.kitchen_freezer_setting_temperature']?.state);
+                  const open = states['binary_sensor.kitchen_freezer_door']?.state === 'on';
+                  const tCol = open ? '#ff3b5c' : (!Number.isFinite(t) ? '#64748b' : (t <= 18 ? '#38bdf8' : (t <= 26 ? '#ff9f1c' : '#ff3b5c')));
+                  const dCol = open ? '#ff3b5c' : '#39ff14';
+                  const dTxt = open ? 'OPEN!' : 'SHUT';
+                  const bg = open
+                    ? 'linear-gradient(145deg, rgba(60,10,24,0.94), rgba(14,8,20,0.97))'
+                    : 'linear-gradient(145deg, rgba(8,22,46,0.92), rgba(6,10,22,0.97))';
+                  const shd = open ? '0 0 14px rgba(255,59,92,0.42), inset 0 0 12px rgba(255,59,92,0.16)' : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; min-height:76px; padding:8px 8px 7px 8px; border-radius:13px; background:${bg}; border:1.5px solid ${tCol}${open ? 'cc' : '58'}; box-shadow:${shd}; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+                      <div style="display:flex; align-items:center; gap:4px; min-width:0;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; flex:0 0 14px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:snowflake" style="--mdc-icon-size:14px; color:${tCol}; filter:drop-shadow(0 0 4px ${tCol});"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:8.2px; font-weight:800; letter-spacing:0.1px; color:#e2e8f0; white-space:nowrap;">KIT FREEZER</span>
+                      </div>
+                      <div style="font-family:'Orbitron', sans-serif; font-size:18.5px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1.05; text-align:left;">
+                        ${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:3px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:7.6px; font-weight:700; color:#7dd3fc; white-space:nowrap;">${Number.isFinite(sp) ? 'SET ' + Math.round(sp) + '°' : 'MIDEA'}</span>
+                        <span style="padding:1px 5px; border-radius:999px; background:${dCol}20; border:1px solid ${dCol}${open ? 'cc' : '66'}; font-family:'Orbitron', sans-serif; font-size:7.4px; font-weight:800; color:${dCol}; white-space:nowrap; box-shadow:${open ? '0 0 7px #ff3b5c66' : 'none'};">${dTxt}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.garage_fridge_temperature
+            triggers_update:
+              - sensor.garage_fridge_temperature
+              - sensor.garage_fridge_humidity
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.garage_fridge_humidity
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.garage_fridge_humidity']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t <= 32 ? '#38bdf8' : (t <= 40 ? '#00e5ff' : (t <= 44 ? '#ff9f1c' : '#ff3b5c')));
+                  const tag = !Number.isFinite(t) ? '--' : (t <= 32 ? 'FROZEN' : (t <= 40 ? 'CHILL' : (t <= 44 ? 'WARM' : 'ALERT!')));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; min-height:76px; padding:8px 8px 7px 8px; border-radius:13px; background:linear-gradient(145deg, rgba(8,26,44,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}58; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+                      <div style="display:flex; align-items:center; gap:4px; min-width:0;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; flex:0 0 14px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:fridge-outline" style="--mdc-icon-size:14px; color:${tCol}; filter:drop-shadow(0 0 4px ${tCol});"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:8.4px; font-weight:800; letter-spacing:0.1px; color:#e2e8f0; white-space:nowrap;">GAR FRIDGE</span>
+                      </div>
+                      <div style="font-family:'Orbitron', sans-serif; font-size:18.5px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1.05; text-align:left;">
+                        ${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:3px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:7.6px; font-weight:700; color:#7dd3fc; white-space:nowrap;">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                        <span style="padding:1px 5px; border-radius:999px; background:${tCol}1c; border:1px solid ${tCol}58; font-family:'Orbitron', sans-serif; font-size:7.4px; font-weight:800; color:${tCol}; white-space:nowrap;">${tag}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 8px
+
+      # ── 6. GARAGE & EXTERIOR SECTION LABEL ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 2px 5px 2px
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"h"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            h:
+              - width: 100%
+        custom_fields:
+          h: |
+            [[[
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; letter-spacing:0.9px; color:#c084fc;">GARAGE &amp; EXTERIOR &bull; 4 SENSORS</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:#64748b;">TAP: GRAPH</span>
+                </div>`;
+            ]]]
+
+      # ── 7. GARAGE & EXTERIOR GRID (3 × 1) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: sensor.garage_ht_temperature
+            triggers_update:
+              - sensor.garage_ht_temperature
+              - sensor.garage_ht_humidity
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.garage_ht_humidity
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.garage_ht_humidity']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t <= 40 ? '#38bdf8' : (t <= 80 ? '#a78bfa' : '#ff9f1c'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; min-height:70px; padding:8px 8px 7px 8px; border-radius:13px; background:linear-gradient(145deg, rgba(16,16,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}55; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+                      <div style="display:flex; align-items:center; gap:4px; min-width:0;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; flex:0 0 14px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:garage" style="--mdc-icon-size:14px; color:${tCol}; filter:drop-shadow(0 0 4px ${tCol});"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:8.6px; font-weight:800; color:#e2e8f0; white-space:nowrap;">GARAGE</span>
+                      </div>
+                      <div style="font-family:'Orbitron', sans-serif; font-size:18px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1.05; text-align:left;">
+                        ${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:3px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:7.5px; font-weight:700; color:${tCol}; white-space:nowrap;">SHELLY</span>
+                        <span style="padding:1px 5px; border-radius:999px; background:${tCol}1a; border:1px solid ${tCol}55; font-family:'Orbitron', sans-serif; font-size:7.6px; font-weight:700; color:${tCol}; white-space:nowrap;">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.patio_temperature_2
+            triggers_update:
+              - sensor.patio_temperature_2
+              - sensor.patio_humidity_2
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.patio_humidity_2
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const t = parseFloat(entity?.state);
+                  const h = parseFloat(states['sensor.patio_humidity_2']?.state);
+                  const tCol = !Number.isFinite(t) ? '#64748b' : (t <= 45 ? '#38bdf8' : (t <= 78 ? '#39ff14' : (t <= 88 ? '#ff9f1c' : '#ff3b5c')));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; min-height:70px; padding:8px 8px 7px 8px; border-radius:13px; background:linear-gradient(145deg, rgba(16,16,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${tCol}55; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+                      <div style="display:flex; align-items:center; gap:4px; min-width:0;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; flex:0 0 14px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:pine-tree" style="--mdc-icon-size:14px; color:${tCol}; filter:drop-shadow(0 0 4px ${tCol});"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:8.6px; font-weight:800; color:#e2e8f0; white-space:nowrap;">PATIO</span>
+                      </div>
+                      <div style="font-family:'Orbitron', sans-serif; font-size:18px; font-weight:900; color:#f8fafc; text-shadow:0 0 8px ${tCol}55; line-height:1.05; text-align:left;">
+                        ${Number.isFinite(t) ? t.toFixed(1) + '°' : '--'}
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:3px;">
+                        <span style="font-family:'Orbitron', sans-serif; font-size:7.5px; font-weight:700; color:${tCol}; white-space:nowrap;">OUTDOOR</span>
+                        <span style="padding:1px 5px; border-radius:999px; background:${tCol}1a; border:1px solid ${tCol}55; font-family:'Orbitron', sans-serif; font-size:7.6px; font-weight:700; color:${tCol}; white-space:nowrap;">${Number.isFinite(h) ? Math.round(h) + '%' : '--'}</span>
+                      </div>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: sensor.porch_motion_sensor_temperature
+            triggers_update:
+              - sensor.porch_motion_sensor_temperature
+              - sensor.side_motion_sensor_temperature
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            hold_action:
+              action: more-info
+              entity: sensor.side_motion_sensor_temperature
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const p = parseFloat(entity?.state);
+                  const s = parseFloat(states['sensor.side_motion_sensor_temperature']?.state);
+                  const col = '#38bdf8';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; min-height:70px; padding:8px 8px 7px 8px; border-radius:13px; background:linear-gradient(145deg, rgba(10,20,38,0.92), rgba(6,10,22,0.97)); border:1.5px solid ${col}50; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+                      <div style="display:flex; align-items:center; gap:4px; min-width:0;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; flex:0 0 14px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:thermometer" style="--mdc-icon-size:14px; color:${col};"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:8px; font-weight:800; color:#e2e8f0; white-space:nowrap;">PORCH/SIDE</span>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; padding-top:2px;">
+                        <div style="display:flex; flex-direction:column; align-items:flex-start;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:14.5px; font-weight:900; color:#f8fafc; line-height:1.05;">${Number.isFinite(p) ? p.toFixed(0) + '°' : '--'}</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:7.2px; font-weight:700; color:#7dd3fc;">FRONT</span>
+                        </div>
+                        <div style="width:1px; height:22px; background:rgba(125,211,252,0.22);"></div>
+                        <div style="display:flex; flex-direction:column; align-items:flex-end;">
+                          <span style="font-family:'Orbitron', sans-serif; font-size:14.5px; font-weight:900; color:#f8fafc; line-height:1.05;">${Number.isFinite(s) ? s.toFixed(0) + '°' : '--'}</span>
+                          <span style="font-family:'Orbitron', sans-serif; font-size:7.2px; font-weight:700; color:#c084fc;">SIDE</span>
+                        </div>
+                      </div>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 8px
+
+      # ── 8. COMPACT HINT FOOTER ──
+      - type: custom:button-card
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"f"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            f:
+              - width: 100%
+        custom_fields:
+          f: |
+            [[[
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:7px 11px; border-radius:12px; background:rgba(8,18,32,0.78); border:1px solid rgba(0,229,255,0.24); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:#7dd3fc;">TAP: TEMP GRAPH</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:8.5px; font-weight:700; color:#c084fc;">HOLD: RH / SETPOINT</span>
+                </div>`;
+            ]]]

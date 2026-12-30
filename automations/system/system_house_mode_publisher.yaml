@@ -8,6 +8,10 @@
     - trigger: homeassistant
       event: start
       id: ha_start
+  conditions:
+    - condition: template
+      value_template: >
+        {{ trigger.id == 'ha_start' or (trigger.from_state is defined and trigger.to_state is defined and trigger.from_state.state != trigger.to_state.state) }}
   actions:
     - event: house_mode_changed
       event_data:

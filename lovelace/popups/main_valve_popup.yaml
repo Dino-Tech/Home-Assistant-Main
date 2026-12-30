@@ -1,0 +1,798 @@
+# Popup: main_valve_popup (source group: 01_security_garage.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: main_valve_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 20px 14px 18px 14px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 18% 6%, rgba(0, 229, 255, 0.22), transparent 50%),
+            radial-gradient(circle at 86% 88%, rgba(57, 255, 20, 0.13), rgba(5, 9, 20, 0.98) 65%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.56) !important;
+          box-shadow: 0 0 26px rgba(0, 229, 255, 0.28), inset 0 0 32px rgba(56, 189, 248, 0.08) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. MAIN WATER HEADER + 3 LIVE TELEMETRY PILLS ──
+      - type: custom:button-card
+        entity: valve.main_water_valve
+        triggers_update:
+          - valve.main_water_valve
+          - binary_sensor.main_valve_water_is_flowing
+          - sensor.home_main_valve_temperature
+          - binary_sensor.main_valve_moisture
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 0 16px 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const vState = states['valve.main_water_valve']?.state;
+              const isOpen = vState === 'open';
+              const vCol = isOpen ? '#39ff14' : '#ff3b5c';
+              const vTxt = isOpen ? 'VALVE OPEN' : (vState === 'closed' ? 'VALVE CLOSED' : (vState || 'UNKNOWN').toUpperCase());
+
+              const flowing = states['binary_sensor.main_valve_water_is_flowing']?.state === 'on';
+              const fCol = flowing ? '#00e5ff' : '#7dd3fc';
+              const fTxt = flowing ? 'FLOWING' : 'FLOW IDLE';
+
+              const tRaw = parseFloat(states['sensor.home_main_valve_temperature']?.state);
+              const hasT = Number.isFinite(tRaw);
+              const tCol = !hasT ? '#94a3b8' : (tRaw <= 36 ? '#ff3b5c' : (tRaw <= 45 ? '#ff9f1c' : '#38bdf8'));
+              const tTxt = hasT ? `PIPE ${tRaw.toFixed(1)}°F` : 'PIPE --°F';
+
+              const pill = (col, txt) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:6px 11px; border-radius:999px; background:${col}1a; border:1.5px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.5px; color:${col}; white-space:nowrap; box-shadow:0 0 9px ${col}22;">
+                  <span style="width:6px; height:6px; border-radius:50%; background:${col}; box-shadow:0 0 7px ${col}; flex:0 0 6px;"></span>
+                  ${txt}
+                </div>`;
+
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:11px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:pipe-valve" style="--mdc-icon-size:24px; color:${vCol}; filter:drop-shadow(0 0 8px ${vCol});"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:16.5px; font-weight:800; letter-spacing:1.6px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.68); white-space:nowrap;">
+                      MAIN WATER &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:nowrap; width:100%;">
+                    ${pill(vCol, vTxt)}
+                    ${pill(fCol, fTxt)}
+                    ${pill(tCol, tTxt)}
+                  </div>
+                </div>`;
+            ]]]
+
+      # ── 2. HERO WATER METER + FLOW & BATTERY DECK ──
+      - type: custom:button-card
+        entity: sensor.main_valve_water_meter_reading
+        triggers_update:
+          - sensor.main_valve_water_meter_reading
+          - valve.main_water_valve
+          - binary_sensor.main_valve_water_is_flowing
+          - binary_sensor.main_valve_moisture
+          - sensor.main_valve_battery
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"hero"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hero:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          hero: |
+            [[[
+              const galRaw = parseFloat(entity?.state);
+              const galStr = Number.isFinite(galRaw)
+                ? galRaw.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+                : '--.-';
+              const flowing = states['binary_sensor.main_valve_water_is_flowing']?.state === 'on';
+              const wet = states['binary_sensor.main_valve_moisture']?.state === 'on';
+              const isOpen = states['valve.main_water_valve']?.state === 'open';
+              const batt = Math.min(100, Math.max(0, Math.round(parseFloat(states['sensor.main_valve_battery']?.state) || 0)));
+
+              const accent = wet ? '#ff3b5c' : (!isOpen ? '#ff3b5c' : (flowing ? '#00e5ff' : '#38bdf8'));
+              const battCol = batt >= 50 ? '#39ff14' : (batt >= 20 ? '#ff9f1c' : '#ff3b5c');
+
+              const lc = states['valve.main_water_valve']?.last_changed;
+              let changedTxt = '';
+              if (lc) {
+                const ms = Math.max(0, Date.now() - Date.parse(lc));
+                const mins = Math.floor(ms / 60000);
+                const hrs = Math.floor(mins / 60);
+                const days = Math.floor(hrs / 24);
+                const rel = days > 0 ? `${days}d ${hrs % 24}h ago` : (hrs > 0 ? `${hrs}h ${mins % 60}m ago` : `${mins}m ago`);
+                changedTxt = `Valve ${isOpen ? 'open' : 'closed'} · ${rel}`;
+              }
+
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:18px 16px 16px 16px; border-radius:18px; background:linear-gradient(145deg, rgba(8,28,46,0.92), rgba(6,10,24,0.97)); border:1.5px solid ${accent}88; box-shadow:0 0 20px ${accent}24, inset 0 0 24px ${accent}12; display:flex; flex-direction:column; gap:14px;">
+                  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+                    <div style="display:flex; flex-direction:column; gap:5px; min-width:0;">
+                      <div style="display:flex; align-items:center; gap:7px;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; flex:0 0 22px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:water-pump" style="--mdc-icon-size:22px; color:${accent}; filter:drop-shadow(0 0 6px ${accent});"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12px; font-weight:700; letter-spacing:1px; color:#7dd3fc;">TOTAL WATER METER</span>
+                      </div>
+                      <div style="display:flex; align-items:baseline; gap:8px; margin-top:2px;">
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:35px; font-weight:900; color:#f0f9ff; text-shadow:0 0 14px ${accent}88; letter-spacing:0.5px; line-height:1.05;">${galStr}</span>
+                        <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; color:${accent};">GAL</span>
+                      </div>
+                      <span style="font-size:13px; font-weight:600; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${changedTxt || 'Tap for meter history'}</span>
+                    </div>
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:7px; flex-shrink:0;">
+                      <div style="padding:6px 11px; border-radius:10px; background:${flowing ? 'rgba(0,229,255,0.20)' : 'rgba(15,23,42,0.85)'}; border:1.5px solid ${flowing ? '#00e5ff' : 'rgba(125,211,252,0.34)'}; font-family:'Orbitron', sans-serif; font-size:11px; font-weight:800; color:${flowing ? '#00e5ff' : '#94a3b8'}; box-shadow:${flowing ? '0 0 12px rgba(0,229,255,0.36)' : 'none'};">
+                        ${flowing ? '● ACTIVE FLOW' : '○ NO FLOW'}
+                      </div>
+                      <div style="padding:5px 10px; border-radius:10px; background:${wet ? 'rgba(255,59,92,0.22)' : 'rgba(57,255,20,0.12)'}; border:1px solid ${wet ? '#ff3b5c' : 'rgba(57,255,20,0.45)'}; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:700; color:${wet ? '#ff3b5c' : '#39ff14'};">
+                        ${wet ? '⚠ VALVE WET' : '✓ PROBE DRY'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display:flex; flex-direction:column; gap:6px; padding-top:10px; border-top:1px solid rgba(125,211,252,0.16);">
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                      <div style="display:flex; align-items:center; gap:7px;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; flex:0 0 19px; overflow:hidden; line-height:1;">
+                          <ha-icon icon="mdi:battery-high" style="--mdc-icon-size:19px; color:${battCol}; filter:drop-shadow(0 0 5px ${battCol});"></ha-icon>
+                        </span>
+                        <span style="font-family:'Orbitron', sans-serif; font-size:11.5px; font-weight:700; letter-spacing:0.6px; color:#cbd5e1;">VALVE BATTERY</span>
+                      </div>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:13.5px; font-weight:800; color:${battCol}; text-shadow:0 0 8px ${battCol}66;">${batt}%</span>
+                    </div>
+                    <div style="height:9px; width:100%; border-radius:999px; background:rgba(255,255,255,0.09); overflow:hidden;">
+                      <div style="height:100%; width:${batt}%; border-radius:999px; background:linear-gradient(90deg, ${battCol}aa, ${battCol}); box-shadow:0 0 10px ${battCol};"></div>
+                    </div>
+                  </div>
+                </div>`;
+            ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 15px
+
+      # ── 3. PRIMARY VALVE COMMAND DECK (OPEN VALVE | SHUT OFF) ──
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: valve.main_water_valve
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: valve.open_valve
+              target:
+                entity_id: valve.main_water_valve
+              confirmation:
+                text: Open the Main Water Valve?
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  const isOpen = entity?.state === 'open';
+                  const col = '#39ff14';
+                  const bg = isOpen
+                    ? 'linear-gradient(145deg, rgba(16,46,20,0.92), rgba(7,16,14,0.96))'
+                    : 'rgba(10,18,32,0.90)';
+                  const bdr = isOpen ? '#39ff14' : 'rgba(57,255,20,0.40)';
+                  const shd = isOpen ? '0 0 18px rgba(57,255,20,0.34), inset 0 0 16px rgba(57,255,20,0.14)' : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:19px 10px; border-radius:17px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex:0 0 34px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:valve-open" style="--mdc-icon-size:34px; color:${col}; filter:drop-shadow(0 0 8px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14.5px; font-weight:800; letter-spacing:0.8px; color:${isOpen ? '#ffffff' : '#bbf7d0'};">OPEN VALVE</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; color:${isOpen ? '#39ff14' : '#64748b'};">${isOpen ? '● ACTIVE' : 'TAP TO OPEN'}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: valve.main_water_valve
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: valve.close_valve
+              target:
+                entity_id: valve.main_water_valve
+              confirmation:
+                text: Shut OFF the Main House Water Valve?
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"b"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                b:
+                  - width: 100%
+            custom_fields:
+              b: |
+                [[[
+                  const isClosed = entity?.state === 'closed';
+                  const col = '#ff3b5c';
+                  const bg = isClosed
+                    ? 'linear-gradient(145deg, rgba(64,12,24,0.94), rgba(18,6,12,0.97))'
+                    : 'rgba(26,10,18,0.88)';
+                  const bdr = isClosed ? '#ff3b5c' : 'rgba(255,59,92,0.48)';
+                  const shd = isClosed ? '0 0 18px rgba(255,59,92,0.40), inset 0 0 16px rgba(255,59,92,0.16)' : 'none';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:19px 10px; border-radius:17px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex:0 0 34px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="mdi:valve-closed" style="--mdc-icon-size:34px; color:${col}; filter:drop-shadow(0 0 8px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14.5px; font-weight:800; letter-spacing:0.8px; color:${isClosed ? '#ffffff' : '#fda4af'};">SHUT OFF</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:11px; font-weight:700; color:${isClosed ? '#ff3b5c' : '#94a3b8'};">${isClosed ? '● SHUT OFF' : 'EMERGENCY CUT'}</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 15px
+
+      # ── 4. LEAK SHIELD HEADER BANNER (ALL 10 HOUSE + VALVE PROBES) ──
+      - type: custom:button-card
+        entity: binary_sensor.main_valve_moisture
+        triggers_update:
+          - binary_sensor.water_heater_leak_sensor
+          - binary_sensor.washer_leak_sensor
+          - binary_sensor.hvac_leak_sensor
+          - binary_sensor.kitchen_sink_leak_sensor
+          - binary_sensor.dishwasher_leak_sensor
+          - binary_sensor.bathroom_leak_sensor
+          - binary_sensor.ensuite_toilet_leak_sensor
+          - binary_sensor.darrens_vanity_leak_sensor
+          - binary_sensor.donnas_vanity_leak_sensor
+          - binary_sensor.main_valve_moisture
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0 2px 10px 2px
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"h"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            h:
+              - width: 100%
+        custom_fields:
+          h: |
+            [[[
+              const ids = [
+                'binary_sensor.water_heater_leak_sensor',
+                'binary_sensor.washer_leak_sensor',
+                'binary_sensor.hvac_leak_sensor',
+                'binary_sensor.kitchen_sink_leak_sensor',
+                'binary_sensor.dishwasher_leak_sensor',
+                'binary_sensor.bathroom_leak_sensor',
+                'binary_sensor.ensuite_toilet_leak_sensor',
+                'binary_sensor.darrens_vanity_leak_sensor',
+                'binary_sensor.donnas_vanity_leak_sensor',
+                'binary_sensor.main_valve_moisture'
+              ];
+              const wetCnt = ids.filter(id => states[id]?.state === 'on').length;
+              const col = wetCnt > 0 ? '#ff3b5c' : '#39ff14';
+              const badge = wetCnt > 0 ? `${wetCnt} LEAK ALERT` : '10 / 10 ALL DRY';
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="mdi:water-check" style="--mdc-icon-size:20px; color:${col}; filter:drop-shadow(0 0 6px ${col});"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', sans-serif; font-size:13px; font-weight:800; letter-spacing:1px; color:#e0f2fe;">LEAK SHIELD MATRIX</span>
+                  </div>
+                  <span style="padding:4px 10px; border-radius:999px; background:${col}1c; border:1.5px solid ${col}70; font-family:'Orbitron', sans-serif; font-size:10.5px; font-weight:800; color:${col}; white-space:nowrap;">${badge}</span>
+                </div>`;
+            ]]]
+
+      # ── 5. 9-POINT WHOLE-HOME LEAK SENSOR GRID (3 × 3) ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: binary_sensor.water_heater_leak_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const wet = entity?.state === 'on';
+                  const unavail = entity?.state === 'unavailable' || entity?.state === 'unknown';
+                  const col = wet ? '#ff3b5c' : (unavail ? '#ff9f1c' : '#39ff14');
+                  const batt = entity?.attributes?.battery_level;
+                  const sub = wet ? 'LEAK!' : (unavail ? 'OFFLINE' : (batt !== undefined ? `DRY · ${batt}%` : 'DRY'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 6px; border-radius:15px; background:${wet ? 'rgba(64,12,24,0.92)' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${wet ? '#ff3b5c' : (unavail ? 'rgba(255,159,28,0.55)' : 'rgba(57,255,20,0.38)')}; box-shadow:${wet ? '0 0 14px rgba(255,59,92,0.40)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${wet ? 'mdi:water-alert' : 'mdi:water-boiler'}" style="--mdc-icon-size:24px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e2e8f0; text-align:center; white-space:nowrap;">H2O HEATER</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.washer_leak_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const wet = entity?.state === 'on';
+                  const unavail = entity?.state === 'unavailable' || entity?.state === 'unknown';
+                  const col = wet ? '#ff3b5c' : (unavail ? '#ff9f1c' : '#39ff14');
+                  const batt = entity?.attributes?.battery_level;
+                  const sub = wet ? 'LEAK!' : (unavail ? 'OFFLINE' : (batt !== undefined ? `DRY · ${batt}%` : 'DRY'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 6px; border-radius:15px; background:${wet ? 'rgba(64,12,24,0.92)' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${wet ? '#ff3b5c' : (unavail ? 'rgba(255,159,28,0.55)' : 'rgba(57,255,20,0.38)')}; box-shadow:${wet ? '0 0 14px rgba(255,59,92,0.40)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${wet ? 'mdi:water-alert' : 'mdi:washing-machine'}" style="--mdc-icon-size:24px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e2e8f0; text-align:center; white-space:nowrap;">WASHER</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.hvac_leak_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const wet = entity?.state === 'on';
+                  const unavail = entity?.state === 'unavailable' || entity?.state === 'unknown';
+                  const col = wet ? '#ff3b5c' : (unavail ? '#ff9f1c' : '#39ff14');
+                  const batt = entity?.attributes?.battery_level;
+                  const sub = wet ? 'LEAK!' : (unavail ? 'OFFLINE' : (batt !== undefined ? `DRY · ${batt}%` : 'DRY'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 6px; border-radius:15px; background:${wet ? 'rgba(64,12,24,0.92)' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${wet ? '#ff3b5c' : (unavail ? 'rgba(255,159,28,0.55)' : 'rgba(57,255,20,0.38)')}; box-shadow:${wet ? '0 0 14px rgba(255,59,92,0.40)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${wet ? 'mdi:water-alert' : 'mdi:hvac'}" style="--mdc-icon-size:24px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e2e8f0; text-align:center; white-space:nowrap;">HVAC PAN</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.kitchen_sink_leak_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const wet = entity?.state === 'on';
+                  const unavail = entity?.state === 'unavailable' || entity?.state === 'unknown';
+                  const col = wet ? '#ff3b5c' : (unavail ? '#ff9f1c' : '#39ff14');
+                  const batt = entity?.attributes?.battery_level;
+                  const sub = wet ? 'LEAK!' : (unavail ? 'OFFLINE' : (batt !== undefined ? `DRY · ${batt}%` : 'DRY'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 6px; border-radius:15px; background:${wet ? 'rgba(64,12,24,0.92)' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${wet ? '#ff3b5c' : (unavail ? 'rgba(255,159,28,0.55)' : 'rgba(57,255,20,0.34)')}; box-shadow:${wet ? '0 0 14px rgba(255,59,92,0.40)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${wet ? 'mdi:water-alert' : 'mdi:faucet'}" style="--mdc-icon-size:24px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e2e8f0; text-align:center; white-space:nowrap;">KITCHEN</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.dishwasher_leak_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const wet = entity?.state === 'on';
+                  const unavail = entity?.state === 'unavailable' || entity?.state === 'unknown';
+                  const col = wet ? '#ff3b5c' : (unavail ? '#ff9f1c' : '#39ff14');
+                  const sub = wet ? 'LEAK!' : (unavail ? 'OFFLINE' : 'DRY · RF');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 6px; border-radius:15px; background:${wet ? 'rgba(64,12,24,0.92)' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${wet ? '#ff3b5c' : (unavail ? 'rgba(255,159,28,0.55)' : 'rgba(57,255,20,0.34)')}; box-shadow:${wet ? '0 0 14px rgba(255,59,92,0.40)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${wet ? 'mdi:water-alert' : 'mdi:dishwasher'}" style="--mdc-icon-size:24px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e2e8f0; text-align:center; white-space:nowrap;">DISHWASH</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.bathroom_leak_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const wet = entity?.state === 'on';
+                  const unavail = entity?.state === 'unavailable' || entity?.state === 'unknown';
+                  const col = wet ? '#ff3b5c' : (unavail ? '#ff9f1c' : '#39ff14');
+                  const batt = entity?.attributes?.battery_level;
+                  const sub = wet ? 'LEAK!' : (unavail ? 'OFFLINE' : (batt !== undefined ? `DRY · ${batt}%` : 'DRY'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 6px; border-radius:15px; background:${wet ? 'rgba(64,12,24,0.92)' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${wet ? '#ff3b5c' : (unavail ? 'rgba(255,159,28,0.55)' : 'rgba(57,255,20,0.34)')}; box-shadow:${wet ? '0 0 14px rgba(255,59,92,0.40)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${wet ? 'mdi:water-alert' : 'mdi:shower'}" style="--mdc-icon-size:24px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e2e8f0; text-align:center; white-space:nowrap;">GUEST BATH</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.ensuite_toilet_leak_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const wet = entity?.state === 'on';
+                  const unavail = entity?.state === 'unavailable' || entity?.state === 'unknown';
+                  const col = wet ? '#ff3b5c' : (unavail ? '#ff9f1c' : '#39ff14');
+                  const sub = wet ? 'LEAK!' : (unavail ? 'OFFLINE' : 'DRY · RF');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 6px; border-radius:15px; background:${wet ? 'rgba(64,12,24,0.92)' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${wet ? '#ff3b5c' : (unavail ? 'rgba(255,159,28,0.55)' : 'rgba(57,255,20,0.34)')}; box-shadow:${wet ? '0 0 14px rgba(255,59,92,0.40)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${wet ? 'mdi:water-alert' : 'mdi:toilet'}" style="--mdc-icon-size:24px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e2e8f0; text-align:center; white-space:nowrap;">ENSUITE</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.darrens_vanity_leak_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const wet = entity?.state === 'on';
+                  const unavail = entity?.state === 'unavailable' || entity?.state === 'unknown';
+                  const col = wet ? '#ff3b5c' : (unavail ? '#ff9f1c' : '#39ff14');
+                  const batt = entity?.attributes?.battery_level;
+                  const sub = wet ? 'LEAK!' : (unavail ? 'OFFLINE' : (batt !== undefined ? `DRY · ${batt}%` : 'DRY'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 6px; border-radius:15px; background:${wet ? 'rgba(64,12,24,0.92)' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${wet ? '#ff3b5c' : (unavail ? 'rgba(255,159,28,0.55)' : 'rgba(57,255,20,0.34)')}; box-shadow:${wet ? '0 0 14px rgba(255,59,92,0.40)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${wet ? 'mdi:water-alert' : 'mdi:water'}" style="--mdc-icon-size:24px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e2e8f0; text-align:center; white-space:nowrap;">DARREN SINK</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: binary_sensor.donnas_vanity_leak_sensor
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"c"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                c:
+                  - width: 100%
+            custom_fields:
+              c: |
+                [[[
+                  const wet = entity?.state === 'on';
+                  const unavail = entity?.state === 'unavailable' || entity?.state === 'unknown';
+                  const col = wet ? '#ff3b5c' : (unavail ? '#ff9f1c' : '#39ff14');
+                  const batt = entity?.attributes?.battery_level;
+                  const sub = wet ? 'LEAK!' : (unavail ? 'OFFLINE' : (batt !== undefined ? `DRY · ${batt}%` : 'DRY'));
+                  return `
+                    <div style="box-sizing:border-box; width:100%; padding:13px 6px; border-radius:15px; background:${wet ? 'rgba(64,12,24,0.92)' : 'rgba(9,16,30,0.90)'}; border:1.5px solid ${wet ? '#ff3b5c' : (unavail ? 'rgba(255,159,28,0.55)' : 'rgba(57,255,20,0.34)')}; box-shadow:${wet ? '0 0 14px rgba(255,59,92,0.40)' : 'none'}; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                      <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:0 0 24px; overflow:hidden; line-height:1;">
+                        <ha-icon icon="${wet ? 'mdi:water-alert' : 'mdi:water'}" style="--mdc-icon-size:24px; color:${col}; filter:drop-shadow(0 0 5px ${col});"></ha-icon>
+                      </span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#e2e8f0; text-align:center; white-space:nowrap;">DONNA SINK</span>
+                      <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; color:${col};">${sub}</span>
+                    </div>`;
+                ]]]
+
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 6. FOOTER TELEMETRY BAR (CLEAN NON-CLIPPING) ──
+      - type: custom:button-card
+        entity: valve.main_water_valve
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - border-radius: 0
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"f"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            f:
+              - width: 100%
+        custom_fields:
+          f: |
+            [[[
+              return `
+                <div style="box-sizing:border-box; width:100%; padding:11px 14px; border-radius:14px; background:rgba(8,18,32,0.82); border:1.5px solid rgba(0,229,255,0.28); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:700; letter-spacing:0.5px; color:#7dd3fc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">YOLINK CLOUD · AUTO-SHUTOFF</span>
+                  <span style="font-family:'Orbitron', sans-serif; font-size:10px; font-weight:800; color:#38bdf8; white-space:nowrap; flex-shrink:0;">VALVE LOG &rsaquo;</span>
+                </div>`;
+            ]]]

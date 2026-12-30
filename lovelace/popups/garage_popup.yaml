@@ -1,0 +1,822 @@
+# Popup: garage_popup (source group: 01_security_garage.yaml)
+# Loaded automatically via lovelace/views/popup_cards.yaml (!include_dir_merge_list)
+
+- popup_card_id: garage_popup
+  popup_card_all_views: true
+  type: custom:popup-card
+  hide_header: true
+  title: " "
+  size: fullscreen
+  right_button: CLOSE
+  right_button_close: true
+  right_button_variant: neutral
+  right_button_appearance: accent
+  allow_nested_more_info: true
+  dismissable: false
+  uix:
+    style:
+      .: |
+        .content {
+          overflow-x: hidden !important;
+          scrollbar-width: none !important;
+        }
+        .content::-webkit-scrollbar {
+          display: none !important;
+          width: 0px !important;
+          height: 0px !important;
+        }
+        ha-dialog {
+          --mdc-dialog-scroll-divider-color: transparent !important;
+          --divider-color: transparent !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $: |
+        ha-dialog-header {
+          display: none !important;
+        }
+        footer, .mdc-dialog__actions {
+          border-top: none !important;
+        }
+      ha-dialog $ wa-dialog $: |
+        .dialog__footer, footer {
+          border-top: none !important;
+        }
+  content:
+    type: custom:vertical-stack-in-card
+    uix:
+      style: |
+        ha-card {
+          padding: 18px 13px 16px 13px !important;
+          border-radius: 24px !important;
+          background:
+            radial-gradient(circle at 50% 6%, rgba(0, 212, 255, 0.18), transparent 54%),
+            radial-gradient(circle at 84% 90%, rgba(57, 255, 20, 0.08), rgba(6, 10, 20, 0.97) 68%) !important;
+          border: 1.5px solid rgba(0, 229, 255, 0.48) !important;
+          box-shadow: 0 0 24px rgba(0, 229, 255, 0.24), inset 0 0 28px rgba(0, 229, 255, 0.06) !important;
+          backdrop-filter: blur(12px) !important;
+          -webkit-backdrop-filter: blur(12px) !important;
+          overflow: hidden !important;
+        }
+        ha-card ha-card::before {
+          display: none !important;
+        }
+    cards:
+      # ── 1. GARAGE BAY HEADER HUD ──
+      - type: custom:button-card
+        triggers_update:
+          - cover.garage_door
+          - binary_sensor.garage_door_sensor_zb
+          - binary_sensor.garage_motion_sensors
+          - sensor.garage_ht_temperature
+          - sensor.garage_ht_humidity
+          - light.garage_lights
+          - switch.kitchen_fridge
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: none
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0 0 13px 0
+          grid:
+            - grid-template-areas: '"hdr"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            hdr:
+              - width: 100%
+        custom_fields:
+          hdr: |
+            [[[
+              const doorClosed = states['cover.garage_door']?.state === 'closed' && states['binary_sensor.garage_door_sensor_zb']?.state !== 'on';
+              const bayColor = doorClosed ? '#00e5ff' : '#ff3b5c';
+              const bayText = doorClosed ? 'BAY CLOSED' : 'BAY OPEN';
+              const motion = states['binary_sensor.garage_motion_sensors']?.state === 'on';
+              const motColor = motion ? '#ff9f1c' : '#39ff14';
+              const motText = motion ? 'MOTION ACTIVE' : 'MOTION CLEAR';
+              const tRaw = parseFloat(states['sensor.garage_ht_temperature']?.state);
+              const hRaw = parseFloat(states['sensor.garage_ht_humidity']?.state);
+              const hasClim = Number.isFinite(tRaw);
+              const climColor = '#7dd3fc';
+              const climText = hasClim
+                ? `${tRaw.toFixed(1)}°F${Number.isFinite(hRaw) ? ` · ${Math.round(hRaw)}%` : ''}`
+                : (states['light.garage_lights']?.state === 'on' ? 'LIGHTS ON' : 'LIGHTS OFF');
+              const pill = (color, text) => `
+                <div style="display:flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; background:${color}1a; border:1.5px solid ${color}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.5px; color:${color}; white-space:nowrap; box-shadow:0 0 9px ${color}1f;">
+                  <span style="width:5px; height:5px; border-radius:50%; background:${color}; box-shadow:0 0 7px ${color};"></span>
+                  ${text}
+                </div>
+              `;
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; gap:9px; width:100%;">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; flex:0 0 21px; overflow:hidden; line-height:1;">
+                      <ha-icon icon="${doorClosed ? 'mdi:garage-variant' : 'mdi:garage-open-variant'}" style="--mdc-icon-size:21px; color:${bayColor}; filter:drop-shadow(0 0 8px ${bayColor});"></ha-icon>
+                    </span>
+                    <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14.5px; font-weight:800; letter-spacing:1.5px; color:#e0f2fe; text-shadow:0 0 12px rgba(0,229,255,0.65); white-space:nowrap;">
+                      GARAGE BAY &bull; NEON HUD
+                    </span>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; gap:5px; flex-wrap:nowrap; width:100%;">
+                    ${pill(bayColor, bayText)}
+                    ${pill(motColor, motText)}
+                    ${pill(climColor, climText)}
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 2. LIVE CAMERA VIEWPORT ──
+      - type: picture-glance
+        camera_view: live
+        entities: []
+        camera_image: camera.garage_cam_0
+        uix:
+          style: |
+            ha-card {
+              border-radius: 16px !important;
+              border: 1.5px solid rgba(0, 229, 255, 0.58) !important;
+              box-shadow: 0 0 18px rgba(0, 229, 255, 0.24) !important;
+              overflow: hidden !important;
+            }
+
+      # ── 3. SPACER ──
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 13px
+
+      # ── 4. BAY TELEMETRY BANNER ──
+      - type: custom:button-card
+        entity: cover.garage_door
+        triggers_update:
+          - cover.garage_door
+          - binary_sensor.garage_door_sensor_zb
+          - binary_sensor.garage_entry_door1
+          - sensor.garage_door_sensor_battery
+          - binary_sensor.nest_protect_garage_smoke_status
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"body"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            body:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          body: |
+            [[[
+              const st = entity?.state || 'unknown';
+              const contactOpen = states['binary_sensor.garage_door_sensor_zb']?.state === 'on';
+              const closed = st === 'closed' && !contactOpen;
+              const bayColor = closed ? '#00e5ff' : '#ff3b5c';
+              const cardBg = closed
+                ? 'linear-gradient(135deg, rgba(8,28,42,0.92), rgba(10,16,30,0.96))'
+                : 'linear-gradient(135deg, rgba(52,12,24,0.92), rgba(12,16,28,0.96))';
+              const cardBdr = closed ? 'rgba(0,229,255,0.52)' : 'rgba(255,59,92,0.75)';
+              const cardShd = closed
+                ? '0 0 14px rgba(0,229,255,0.16), inset 0 0 14px rgba(0,229,255,0.06)'
+                : '0 0 16px rgba(255,59,92,0.26), inset 0 0 14px rgba(255,59,92,0.09)';
+              let whenText = 'N/A';
+              if (entity?.last_changed) {
+                const d = new Date(entity.last_changed);
+                if (!isNaN(d.getTime())) {
+                  const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+                  let rel = 'just now';
+                  if (diff >= 86400) {
+                    rel = `${Math.floor(diff / 86400)}d ${Math.floor((diff % 86400) / 3600)}h ago`;
+                  } else if (diff >= 3600) {
+                    rel = `${Math.floor(diff / 3600)}h ${Math.floor((diff % 3600) / 60)}m ago`;
+                  } else if (diff >= 60) {
+                    rel = `${Math.floor(diff / 60)}m ago`;
+                  }
+                  const clock = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                  whenText = `${rel} &bull; ${clock}`;
+                }
+              }
+              const zbColor = contactOpen ? '#ff3b5c' : '#39ff14';
+              const zbText = contactOpen ? 'OPEN' : 'CLOSED';
+              const entryOpen = states['binary_sensor.garage_entry_door1']?.state === 'on';
+              const entryColor = entryOpen ? '#ff9f1c' : '#00e5ff';
+              const entryText = entryOpen ? 'OPEN' : 'CLOSED';
+              const battRaw = parseFloat(states['sensor.garage_door_sensor_battery']?.state ?? '0');
+              const batt = Math.min(100, Math.max(0, Number.isFinite(battRaw) ? Math.round(battRaw) : 0));
+              const bColor = batt >= 60 ? '#39ff14' : (batt >= 25 ? '#ff9f1c' : '#ff3b5c');
+              const smokeOn = states['binary_sensor.nest_protect_garage_smoke_status']?.state === 'on';
+              const sColor = smokeOn ? '#ff3b5c' : '#39ff14';
+              const sText = smokeOn ? 'SMOKE' : 'CLEAR';
+              return `
+                <div style="box-sizing:border-box; width:100%; border-radius:16px; padding:14px 15px; background:${cardBg}; border:1.5px solid ${cardBdr}; box-shadow:${cardShd}; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                  <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
+                    <div style="width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.05); border:1.5px solid ${bayColor}; box-shadow:0 0 12px ${bayColor}3d;">
+                      <ha-icon icon="${closed ? 'mdi:garage-variant' : 'mdi:garage-open-variant'}" style="color:${bayColor}; --mdc-icon-size:24px; width:auto; flex-shrink:0;"></ha-icon>
+                    </div>
+                    <div style="min-width:0;">
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:14px; font-weight:800; letter-spacing:1.1px; color:#f8fafc;">BAY DOOR</div>
+                      <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12px; font-weight:800; color:${bayColor}; margin-top:2px;">${st.toUpperCase()}</div>
+                      <div style="font-size:11.5px; color:#cbd5e1; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${whenText}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:5px; min-width:132px; padding:8px 10px; border-radius:11px; background:rgba(0,0,0,0.36); border:1px solid rgba(148,163,184,0.18); flex-shrink:0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; letter-spacing:0.6px;">
+                      <span style="color:#94a3b8;">CONTACT</span>
+                      <span style="color:${zbColor}; font-weight:700;">${zbText}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; letter-spacing:0.6px;">
+                      <span style="color:#94a3b8;">ENTRY</span>
+                      <span style="color:${entryColor}; font-weight:700;">${entryText}</span>
+                    </div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; letter-spacing:0.6px; margin-bottom:3px;">
+                        <span style="color:#94a3b8;">ZHA BATT</span>
+                        <span style="color:${bColor}; font-weight:700;">${batt}%</span>
+                      </div>
+                      <div style="height:5px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                        <div style="height:100%; width:${batt}%; background:${bColor}; box-shadow:0 0 6px ${bColor}; border-radius:999px;"></div>
+                      </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; letter-spacing:0.6px;">
+                      <span style="color:#94a3b8;">SMOKE</span>
+                      <span style="color:${sColor}; font-weight:700;">${sText}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 5. SPACER ──
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 12px
+
+      # ── 6. 3-BUTTON NEON BAY CONTROLS ──
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: cover.garage_door
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: cover.open_cover
+              target:
+                entity_id: cover.garage_door
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"btn"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                btn:
+                  - width: 100%
+            custom_fields:
+              btn: |
+                [[[
+                  const s = entity?.state || 'unknown';
+                  const active = s === 'open' || s === 'opening';
+                  const col = active ? '#ff9f1c' : '#00e5ff';
+                  const bg = active ? 'linear-gradient(135deg, rgba(255,159,28,0.24), rgba(14,18,34,0.95))' : 'rgba(11,18,34,0.90)';
+                  const bdr = active ? 'rgba(255,159,28,0.85)' : 'rgba(0,229,255,0.42)';
+                  const shd = active ? '0 0 15px rgba(255,159,28,0.30)' : '0 0 8px rgba(0,229,255,0.10)';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:14px; padding:13px 6px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;">
+                      <ha-icon icon="mdi:arrow-up-bold" style="color:${col}; --mdc-icon-size:24px; width:auto; flex-shrink:0; filter:drop-shadow(0 0 6px ${col}66);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:700; letter-spacing:1.2px; color:#f1f5f9;">OPEN</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: cover.garage_door
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: cover.stop_cover
+              target:
+                entity_id: cover.garage_door
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"btn"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                btn:
+                  - width: 100%
+            custom_fields:
+              btn: |
+                [[[
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:14px; padding:13px 6px; background:rgba(11,18,34,0.90); border:1.5px solid rgba(255,159,28,0.48); box-shadow:0 0 8px rgba(255,159,28,0.10); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;">
+                      <ha-icon icon="mdi:stop" style="color:#ff9f1c; --mdc-icon-size:24px; width:auto; flex-shrink:0; filter:drop-shadow(0 0 6px rgba(255,159,28,0.45));"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:700; letter-spacing:1.2px; color:#f1f5f9;">STOP</span>
+                    </div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: cover.garage_door
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: cover.close_cover
+              target:
+                entity_id: cover.garage_door
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"btn"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                btn:
+                  - width: 100%
+            custom_fields:
+              btn: |
+                [[[
+                  const s = entity?.state || 'unknown';
+                  const active = s === 'closed' || s === 'closing';
+                  const col = active ? '#39ff14' : '#00e5ff';
+                  const bg = active ? 'linear-gradient(135deg, rgba(57,255,20,0.18), rgba(10,20,34,0.95))' : 'rgba(11,18,34,0.90)';
+                  const bdr = active ? 'rgba(57,255,20,0.78)' : 'rgba(0,229,255,0.42)';
+                  const shd = active ? '0 0 15px rgba(57,255,20,0.24)' : '0 0 8px rgba(0,229,255,0.10)';
+                  return `
+                    <div style="box-sizing:border-box; width:100%; border-radius:14px; padding:13px 6px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;">
+                      <ha-icon icon="mdi:arrow-down-bold" style="color:${col}; --mdc-icon-size:24px; width:auto; flex-shrink:0; filter:drop-shadow(0 0 6px ${col}66);"></ha-icon>
+                      <span style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:11.5px; font-weight:700; letter-spacing:1.2px; color:#f1f5f9;">CLOSE</span>
+                    </div>`;
+                ]]]
+
+      # ── 7. SPACER ──
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 8. GARAGE LIGHTS HEADER CARD ──
+      - type: custom:button-card
+        entity: light.garage_lights
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        styles:
+          card:
+            - background: transparent
+            - border: none
+            - box-shadow: none
+            - padding: 0
+            - overflow: visible
+          grid:
+            - grid-template-areas: '"body"'
+            - grid-template-columns: 1fr
+          custom_fields:
+            body:
+              - width: 100%
+              - text-align: left
+        custom_fields:
+          body: |
+            [[[
+              const isOn = entity?.state === 'on';
+              const pct = isOn ? Math.min(100, Math.max(0, Math.round(((entity?.attributes?.brightness ?? 255) / 255) * 100))) : 0;
+              const col = isOn ? '#39ff14' : '#64748b';
+              const status = isOn ? `ON &bull; ${pct}%` : 'OFF &bull; TAP TO LIGHT';
+              const cardBg = isOn ? 'linear-gradient(135deg, rgba(10,34,24,0.90), rgba(10,18,32,0.96))' : 'rgba(11,18,34,0.88)';
+              const cardBdr = isOn ? 'rgba(57,255,20,0.62)' : 'rgba(148,163,184,0.32)';
+              const cardShd = isOn ? '0 0 14px rgba(57,255,20,0.18), inset 0 0 14px rgba(57,255,20,0.06)' : 'none';
+              return `
+                <div style="box-sizing:border-box; width:100%; border-radius:16px; padding:14px 15px; background:${cardBg}; border:1.5px solid ${cardBdr}; box-shadow:${cardShd}; display:flex; flex-direction:column; gap:10px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:11px;">
+                      <div style="width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.05); border:1.5px solid ${col}; box-shadow:0 0 10px ${col}33;">
+                        <ha-icon icon="mdi:light-recessed" style="color:${col}; --mdc-icon-size:20px; width:auto; flex-shrink:0;"></ha-icon>
+                      </div>
+                      <div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:13.5px; font-weight:800; letter-spacing:1.1px; color:#f8fafc;">GARAGE LIGHTS</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.8px; color:${col}; margin-top:2px;">${status}</div>
+                      </div>
+                    </div>
+                    <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:15px; font-weight:800; color:${col};">${pct}%</div>
+                  </div>
+                  <div style="height:7px; width:100%; border-radius:999px; background:rgba(255,255,255,0.10); overflow:hidden;">
+                    <div style="height:100%; width:${pct}%; background:${col}; box-shadow:0 0 8px ${col}; border-radius:999px;"></div>
+                  </div>
+                </div>
+              `;
+            ]]]
+
+      # ── 9. SPACER ──
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 10px
+
+      # ── 10. BRIGHTNESS PRESET PILL BAR ──
+      - type: grid
+        columns: 5
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.garage_lights
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_off
+              target:
+                entity_id: light.garage_lights
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const active = entity?.state !== 'on';
+                  const bg = active ? 'rgba(0,229,255,0.20)' : 'rgba(11,18,34,0.88)';
+                  const bdr = active ? '#00e5ff' : 'rgba(148,163,184,0.28)';
+                  const col = active ? '#00e5ff' : '#cbd5e1';
+                  const shd = active ? '0 0 10px rgba(0,229,255,0.28)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:${col};">OFF</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.garage_lights
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.garage_lights
+              data:
+                brightness_pct: 25
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 1 && p <= 37;
+                  const bg = active ? 'rgba(57,255,20,0.20)' : 'rgba(11,18,34,0.88)';
+                  const bdr = active ? '#39ff14' : 'rgba(148,163,184,0.28)';
+                  const col = active ? '#39ff14' : '#cbd5e1';
+                  const shd = active ? '0 0 10px rgba(57,255,20,0.28)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:${col};">25%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.garage_lights
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.garage_lights
+              data:
+                brightness_pct: 50
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 38 && p <= 62;
+                  const bg = active ? 'rgba(57,255,20,0.20)' : 'rgba(11,18,34,0.88)';
+                  const bdr = active ? '#39ff14' : 'rgba(148,163,184,0.28)';
+                  const col = active ? '#39ff14' : '#cbd5e1';
+                  const shd = active ? '0 0 10px rgba(57,255,20,0.28)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:${col};">50%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.garage_lights
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.garage_lights
+              data:
+                brightness_pct: 75
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 63 && p <= 87;
+                  const bg = active ? 'rgba(57,255,20,0.20)' : 'rgba(11,18,34,0.88)';
+                  const bdr = active ? '#39ff14' : 'rgba(148,163,184,0.28)';
+                  const col = active ? '#39ff14' : '#cbd5e1';
+                  const shd = active ? '0 0 10px rgba(57,255,20,0.28)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:${col};">75%</div>`;
+                ]]]
+
+          - type: custom:button-card
+            entity: light.garage_lights
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: light.turn_on
+              target:
+                entity_id: light.garage_lights
+              data:
+                brightness_pct: 100
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"p"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                p:
+                  - width: 100%
+            custom_fields:
+              p: |
+                [[[
+                  const p = entity?.state === 'on' ? Math.round(((entity?.attributes?.brightness ?? 0) / 255) * 100) : 0;
+                  const active = p >= 88;
+                  const bg = active ? 'rgba(57,255,20,0.20)' : 'rgba(11,18,34,0.88)';
+                  const bdr = active ? '#39ff14' : 'rgba(148,163,184,0.28)';
+                  const col = active ? '#39ff14' : '#cbd5e1';
+                  const shd = active ? '0 0 10px rgba(57,255,20,0.28)' : 'none';
+                  return `<div style="box-sizing:border-box; width:100%; border-radius:11px; padding:10px 2px; text-align:center; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:700; letter-spacing:0.6px; color:${col};">100%</div>`;
+                ]]]
+
+      # ── 11. SPACER ──
+      - type: custom:button-card
+        color_type: blank-card
+        styles:
+          card:
+            - height: 14px
+
+      # ── 12. GARAGE UTILITY DECK: ATTIC LIGHTS & GARAGE FRIDGE ──
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: custom:button-card
+            entity: light.attic_lights
+            triggers_update:
+              - light.attic_lights
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"tile"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                tile:
+                  - width: 100%
+                  - text-align: left
+            custom_fields:
+              tile: |
+                [[[
+                  const st = entity?.state || 'unavailable';
+                  const isOn = st === 'on';
+                  const isOff = st === 'off';
+                  const isUnavail = !isOn && !isOff;
+                  const col = isOn ? '#ffd60a' : (isOff ? '#00e5ff' : '#ff9f1c');
+                  const icon = isOn ? 'mdi:lightbulb-on' : (isOff ? 'mdi:lightbulb-outline' : 'mdi:home-roof');
+                  const bg = isOn
+                    ? 'linear-gradient(135deg, rgba(46,36,8,0.92), rgba(10,16,30,0.96))'
+                    : isOff
+                      ? 'linear-gradient(135deg, rgba(8,22,38,0.90), rgba(10,16,30,0.96))'
+                      : 'linear-gradient(135deg, rgba(36,24,10,0.88), rgba(12,16,28,0.96))';
+                  const bdr = isOn ? 'rgba(255,214,10,0.72)' : (isOff ? 'rgba(0,229,255,0.42)' : 'rgba(255,159,28,0.50)');
+                  const shd = isOn
+                    ? '0 0 16px rgba(255,214,10,0.24), inset 0 0 14px rgba(255,214,10,0.08)'
+                    : isOff
+                      ? '0 0 10px rgba(0,229,255,0.12)'
+                      : '0 0 10px rgba(255,159,28,0.14)';
+                  const stateLbl = isOn ? 'ON' : (isOff ? 'OFF' : 'OFFLINE');
+                  let rel = '';
+                  if (!isUnavail && entity?.last_changed) {
+                    const d = new Date(entity.last_changed);
+                    if (!isNaN(d.getTime())) {
+                      const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+                      rel = diff >= 86400 ? `${Math.floor(diff / 86400)}d ago` : (diff >= 3600 ? `${Math.floor(diff / 3600)}h ago` : `${Math.max(1, Math.floor(diff / 60))}m ago`);
+                    }
+                  }
+                  const subMain = isUnavail ? 'CHECK POWER' : (isOn ? 'TAP TO TURN OFF' : 'TAP TO TURN ON');
+                  const subFoot = isUnavail ? 'HOLD FOR INFO' : (rel ? `${rel} &bull; HOLD: INFO` : 'HOLD: INFO');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; min-height:124px; border-radius:16px; padding:14px 13px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <div style="width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.05); border:1.5px solid ${col}; box-shadow:0 0 10px ${col}3d;">
+                          <ha-icon icon="${icon}" style="color:${col}; --mdc-icon-size:21px; width:auto; flex-shrink:0;"></ha-icon>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; background:${col}1c; border:1px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.7px; color:${col}; white-space:nowrap;">
+                          <span style="width:6px; height:6px; border-radius:50%; background:${col}; box-shadow:0 0 7px ${col};"></span>
+                          ${stateLbl}
+                        </div>
+                      </div>
+                      <div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12px; font-weight:800; letter-spacing:0.9px; color:#f8fafc;">ATTIC LIGHTS</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.5px; color:${col}; margin-top:4px;">${subMain}</div>
+                        <div style="font-size:10.5px; color:#94a3b8; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${subFoot}</div>
+                      </div>
+                    </div>
+                  `;
+                ]]]
+
+          - type: custom:button-card
+            entity: switch.kitchen_fridge
+            triggers_update:
+              - switch.kitchen_fridge
+              - sensor.garage_fridge_instantaneous_demand
+              - sensor.garage_fridge_power_3
+              - sensor.garage_fridge_voltage_3
+              - sensor.garage_fridge_summation_delivered_3
+              - sensor.garage_fridge_temperature
+              - sensor.garage_fridge_humidity
+              - sensor.garage_fridge_battery
+            show_icon: false
+            show_name: false
+            show_state: false
+            tap_action:
+              action: toggle
+              confirmation:
+                text: "Toggle Garage Fridge power?"
+            hold_action:
+              action: more-info
+            styles:
+              card:
+                - background: transparent
+                - border: none
+                - box-shadow: none
+                - border-radius: 0
+                - padding: 0
+                - overflow: visible
+              grid:
+                - grid-template-areas: '"tile"'
+                - grid-template-columns: 1fr
+              custom_fields:
+                tile:
+                  - width: 100%
+                  - text-align: left
+            custom_fields:
+              tile: |
+                [[[
+                  const isOn = entity?.state === 'on';
+                  const p1 = parseFloat(states['sensor.garage_fridge_power_3']?.state);
+                  const p2 = parseFloat(states['sensor.garage_fridge_instantaneous_demand']?.state);
+                  const watts = Math.max(Number.isFinite(p1) ? p1 : 0, Number.isFinite(p2) ? p2 : 0);
+                  const voltsRaw = parseFloat(states['sensor.garage_fridge_voltage_3']?.state);
+                  const kwhRaw = parseFloat(states['sensor.garage_fridge_summation_delivered_3']?.state);
+                  const tempRaw = parseFloat(states['sensor.garage_fridge_temperature']?.state);
+                  const humRaw = parseFloat(states['sensor.garage_fridge_humidity']?.state);
+                  const battRaw = parseFloat(states['sensor.garage_fridge_battery']?.state);
+                  const volts = Number.isFinite(voltsRaw) ? `${Math.round(voltsRaw)}V` : '';
+                  const kwh = Number.isFinite(kwhRaw) ? `${kwhRaw.toFixed(0)} kWh` : '';
+                  const wStr = watts >= 10 ? `${Math.round(watts)}W` : `${watts.toFixed(1)}W`;
+                  const tempStr = Number.isFinite(tempRaw) ? `${tempRaw.toFixed(1)}°F` : '';
+                  const humStr = Number.isFinite(humRaw) ? `${Math.round(humRaw)}%` : '';
+                  const tempAlert = Number.isFinite(tempRaw) && tempRaw > 44;
+                  const tempWarn = Number.isFinite(tempRaw) && tempRaw > 40 && tempRaw <= 44;
+                  const col = (!isOn || tempAlert) ? '#ff3b5c' : (tempWarn ? '#ff9f1c' : (watts >= 15 ? '#00e5ff' : '#39ff14'));
+                  const badgeLbl = !isOn ? 'OFF!' : (tempAlert ? 'HOT!' : (tempWarn ? 'WARM' : (watts >= 15 ? 'COOLING' : 'ON')));
+                  const bg = (!isOn || tempAlert)
+                    ? 'linear-gradient(135deg, rgba(56,10,22,0.94), rgba(14,14,28,0.97))'
+                    : (tempWarn
+                      ? 'linear-gradient(135deg, rgba(52,28,8,0.92), rgba(14,14,28,0.97))'
+                      : 'linear-gradient(135deg, rgba(10,34,26,0.90), rgba(10,16,30,0.96))');
+                  const bdr = (!isOn || tempAlert) ? 'rgba(255,59,92,0.85)' : `${col}99`;
+                  const shd = (!isOn || tempAlert)
+                    ? '0 0 18px rgba(255,59,92,0.36), inset 0 0 16px rgba(255,59,92,0.14)'
+                    : `0 0 14px ${col}26, inset 0 0 14px ${col}0f`;
+                  const mainLine = isOn
+                    ? [tempStr, humStr, wStr].filter(Boolean).join(' &middot; ')
+                    : (tempStr ? `POWER CUT &middot; ${tempStr}` : 'POWER CUT');
+                  const battCol = Number.isFinite(battRaw) ? (battRaw <= 20 ? '#ff3b5c' : (battRaw <= 35 ? '#ff9f1c' : '#94a3b8')) : '#94a3b8';
+                  const battHtml = Number.isFinite(battRaw)
+                    ? `<span style="color:${battCol}; font-weight:${battRaw <= 35 ? '700' : '400'};">BATT ${Math.round(battRaw)}%</span>`
+                    : '';
+                  const telem = [volts, kwh, battHtml].filter(Boolean).join(' &bull; ');
+                  return `
+                    <div style="box-sizing:border-box; width:100%; min-height:124px; border-radius:16px; padding:14px 13px; background:${bg}; border:1.5px solid ${bdr}; box-shadow:${shd}; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <div style="width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(255,255,255,0.05); border:1.5px solid ${col}; box-shadow:0 0 10px ${col}3d;">
+                          <ha-icon icon="mdi:fridge-outline" style="color:${col}; --mdc-icon-size:21px; width:auto; flex-shrink:0;"></ha-icon>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; background:${col}1c; border:1px solid ${col}70; font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:9.5px; font-weight:700; letter-spacing:0.7px; color:${col}; white-space:nowrap;">
+                          <span style="width:6px; height:6px; border-radius:50%; background:${col}; box-shadow:0 0 7px ${col};"></span>
+                          ${badgeLbl}
+                        </div>
+                      </div>
+                      <div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:12px; font-weight:800; letter-spacing:0.9px; color:#f8fafc;">GARAGE FRIDGE</div>
+                        <div style="font-family:'Orbitron', var(--ha-font-family-body), sans-serif; font-size:10.5px; font-weight:800; color:${col}; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${mainLine}</div>
+                        <div style="font-size:10px; color:#94a3b8; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${telem || 'TAP: CONFIRM'}</div>
+                      </div>
+                    </div>
+                  `;
+                ]]]

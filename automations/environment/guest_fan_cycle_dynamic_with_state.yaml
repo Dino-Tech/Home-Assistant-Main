@@ -1,88 +1,94 @@
-﻿- id: '1761438361573'
-  alias: '[SWITCH] Guest Fan cycle (Dynamic with State)'
+﻿# Anchor identifier: '1761438361573'
+
+- id: "1761438361573"
+  alias: "[SWITCH] Guest Fan cycle (Dynamic with State)"
   description: Cycles guest fan using helpers; restores original state on stop.
-  triggers:
-  - entity_id: input_boolean.guest_fan_cycles
-    trigger: state
-  actions:
-  - choose:
-    - conditions:
-      - condition: state
-        entity_id: input_boolean.guest_fan_cycles
-        state: 'on'
-      sequence:
-      - choose:
-        - conditions:
-          - condition: state
-            entity_id: fan.guest_fan
-            state: 'on'
-          sequence:
-          - action: input_text.set_value
-            target:
-              entity_id: input_text.guest_fan_cycle_initial_state
-            data:
-              value: 'on'
-        - conditions:
-          - condition: state
-            entity_id: fan.guest_fan
-            state: 'off'
-          sequence:
-          - action: input_text.set_value
-            target:
-              entity_id: input_text.guest_fan_cycle_initial_state
-            data:
-              value: 'off'
-          - action: fan.turn_on
-            continue_on_error: true
-            entity_id: fan.guest_fan
-        default:
-        - action: input_text.set_value
-          target:
-            entity_id: input_text.guest_fan_cycle_initial_state
-          data:
-            value: 'off'
-        - action: fan.turn_on
-          continue_on_error: true
-          entity_id: fan.guest_fan
-      - repeat:
-          while:
-          - condition: state
-            entity_id: input_boolean.guest_fan_cycles
-            state: 'on'
-          sequence:
-          - delay:
-              minutes: '{{ states(''input_number.guest_fan_cycle_on_time'') | int(600)
-                }}'
-          - action: fan.turn_off
-            continue_on_error: true
-            entity_id: fan.guest_fan
-          - delay:
-              minutes: '{{ states(''input_number.guest_fan_cycle_off_time'') | int(5)
-                }}'
-          - action: fan.turn_on
-            continue_on_error: true
-            entity_id: fan.guest_fan
-    default:
-    - choose:
-      - conditions:
-        - condition: state
-          entity_id: input_text.guest_fan_cycle_initial_state
-          state: 'on'
-        sequence:
-        - action: fan.turn_on
-          continue_on_error: true
-          entity_id: fan.guest_fan
-      - conditions:
-        - condition: state
-          entity_id: input_text.guest_fan_cycle_initial_state
-          state: 'off'
-        sequence:
-        - action: fan.turn_off
-          continue_on_error: true
-          entity_id: fan.guest_fan
-      default:
-      - action: fan.turn_off
-        continue_on_error: true
-        entity_id: fan.guest_fan
   mode: restart
-  max_exceeded: silent
+  triggers:
+    - trigger: state
+      entity_id: input_boolean.guest_fan_cycles
+  actions:
+    - choose:
+        - conditions:
+            - condition: state
+              entity_id: input_boolean.guest_fan_cycles
+              state: "on"
+          sequence:
+            # 1. Capture initial state dynamically
+            - action: input_text.set_value
+              target:
+                entity_id: input_text.guest_fan_cycle_initial_state
+              data:
+                value: "{{ states('fan.guest_fan') | default('off') }}"
+
+            # 2. Ensure fan is running to start the cycle
+            - if:
+                - condition: state
+                  entity_id: fan.guest_fan
+                  state: "off"
+              then:
+                - action: fan.turn_on
+                  target:
+                    entity_id: fan.guest_fan
+                  continue_on_error: true
+
+            # 3. Cycle Loop (with state validation)
+            - repeat:
+                while:
+                  - condition: state
+                    entity_id: input_boolean.guest_fan_cycles
+                    state: "on"
+                sequence:
+                  - delay:
+                      minutes: "{{ states('input_number.guest_fan_cycle_on_time') | int(600) }}"
+
+                  - if:
+                      - condition: state
+                        entity_id: fan.guest_fan
+                        state: "on"
+                    then:
+                      - action: fan.turn_off
+                        target:
+                          entity_id: fan.guest_fan
+                        continue_on_error: true
+
+                  - delay:
+                      minutes: "{{ states('input_number.guest_fan_cycle_off_time') | int(5) }}"
+
+                  - if:
+                      - condition: state
+                        entity_id: fan.guest_fan
+                        state: "off"
+                    then:
+                      - action: fan.turn_on
+                        target:
+                          entity_id: fan.guest_fan
+                        continue_on_error: true
+
+      default:
+        # 4. State Restoration (only executes if state actually needs to change)
+        - choose:
+            - conditions:
+                - condition: state
+                  entity_id: input_text.guest_fan_cycle_initial_state
+                  state: "on"
+                - condition: state
+                  entity_id: fan.guest_fan
+                  state: "off"
+              sequence:
+                - action: fan.turn_on
+                  target:
+                    entity_id: fan.guest_fan
+                  continue_on_error: true
+            - conditions:
+                - condition: state
+                  entity_id: input_text.guest_fan_cycle_initial_state
+                  state: "off"
+                - condition: state
+                  entity_id: fan.guest_fan
+                  state: "on"
+              sequence:
+                - action: fan.turn_off
+                  target:
+                    entity_id: fan.guest_fan
+                  continue_on_error: true

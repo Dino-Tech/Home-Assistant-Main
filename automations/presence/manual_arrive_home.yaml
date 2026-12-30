@@ -1,0 +1,20 @@
+- id: manual_arrive_home_button
+  alias: "[Presence] Manual Arrive Home Button"
+  description: >-
+    Sets house mode to 'home' when either manual arrive button is pressed
+    from the dashboard. The system_house_mode_publisher automation then fires
+    the house_mode_changed event with the correct old_mode, triggering all
+    downstream automations (welcome actions, speaker volumes, etc.).
+  triggers:
+    - trigger: state
+      entity_id:
+        - input_button.darren_arrives_home
+        - input_button.donna_arrives_home
+  conditions: []
+  actions:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.house_mode
+      data:
+        option: home
+  mode: single
