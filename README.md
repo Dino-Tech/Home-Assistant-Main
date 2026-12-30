@@ -98,7 +98,7 @@
 
   <!-- WebGL 4-Gauge Live System Telemetry HUD Banner -->
   <a href="#stats">
-    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/telemetry_hud_neon.svg?v=2" alt="Dino Tech Smart Home — Live System Telemetry HUD" width="100%">
+    <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/telemetry_hud_neon.svg?v=3" alt="Dino Tech Smart Home — Live System Telemetry HUD" width="100%">
   </a>
   <br>
   <sub>Inspired by the WebGL neon plasma aesthetic of <a href="https://github.com/cerealkiller57540/neon-dual-gauge-card">neon-dual-gauge-card</a> & community documentation by <a href="https://github.com/CCOSTAN/Home-AssistantConfig/blob/master/README.md">CCOSTAN</a></sub>
@@ -111,32 +111,29 @@
   Running on a <a href="https://amzn.to/3F3oci0">Beelink Mini PC (N100, 16GB RAM)</a></h2>
 </div>
 
-<hr>
+<h3 id="stats">:bar_chart: Tracked Live Stats On My Setup</h3>
 
-<h3 id="stats">
-  Tracked :bar_chart: Stats On my Setup
-  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
-</h3>
+<div align="center">
 
 | Entities | Lights | Binary Sensors | Switches | Automations | Scripts | Sensors | Areas | Fans | Media Players |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 3,270 | 111 | 350 | 221 | 130 | 78 | 1,158 | 29 | 10 | 80 |
+| **3,483** | **113** | **370** | **288** | **136** | **82** | **1,206** | **29** | **11** | **81** |
+
+</div>
 
 <details>
-<summary><strong>View Automation code and sensors for tracking</strong></summary>
-<br>
-<ul>
-<li><a href="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/includes/sensor.yaml#L367-L470">Sensors needed</a></li>
-<li><a href="https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/automations.yaml#L171-L188">Automation to update sensors</a></li>
-</ul>
+<summary><strong>View live template counters &amp; modular automation sources</strong></summary>
+
+- [Template &amp; entity counter sensors (`includes/template.yaml`)](https://github.com/Dino-Tech/Home-Assistant-Main/blob/master/includes/template.yaml)
+- [Modular YAML automations (`automations/`)](https://github.com/Dino-Tech/Home-Assistant-Main/tree/master/automations)
+
 </details>
+
+<p align="right"><a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" width="44" alt="Back to Top"></a></p>
 
 <hr>
 
-<h3 id="ai-workflow">
-  :robot: AI Operations Workflow, Guardrails &amp; Away-From-Keyboard Ops
-  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
-</h3>
+<h3 id="ai-workflow">:robot: AI Operations Workflow, Guardrails &amp; Away-From-Keyboard Ops</h3>
 
 <p align="center">
   <a href="docs/AI_WORKFLOW.md">
@@ -154,12 +151,11 @@
   </a>
 </p>
 
+<p align="right"><a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" width="44" alt="Back to Top"></a></p>
+
 <hr>
 
-<h3 id="devices">
-  :movie_camera: Cameras & NVR — Local RTSP/WebRTC + AI Vision
-  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
-</h3>
+<h3 id="devices">:movie_camera: Cameras &amp; NVR — Local RTSP/WebRTC + AI Vision</h3>
 
 All 11 security cameras run **100% locally** with no cloud dependencies, paired with a **Google Nest Doorbell** at the porch/side entrance. The Wyze and WUUK cameras are flashed with [Thingino](https://github.com/themactep/thingino-firmware) open-source firmware for native RTSP streaming. Video is aggregated through [go2rtc](https://github.com/AlexxIT/go2rtc) and served to Home Assistant via [WebRTC](https://github.com/AlexxIT/WebRTC), with 24/7 continuous &amp; event recording handled locally by **UniFi Protect** on the **UDM-Pro** using a **Western Digital 4TB WD Purple Surveillance HDD** (CMR, SATA 6 Gb/s, 128 MB Cache, 3.5" — `WD44PURZ`).
 
@@ -192,12 +188,11 @@ All 11 security cameras run **100% locally** with no cloud dependencies, paired 
 </ul>
 </details>
 
+<p align="right"><a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" width="44" alt="Back to Top"></a></p>
+
 <hr>
 
-<h3 id="nest">
-  :thermometer: Climate, :fire_engine: Smoke/CO/Leak Safety & :satellite: Local Hub Stack
-  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
-</h3>
+<h3 id="nest">:thermometer: Climate, :fire_engine: Smoke/CO/Leak Safety &amp; :satellite: Local Hub Stack</h3>
 
 SmartThings has long been retired in favor of **direct local control** across Z-Wave 800 Long Range, Zigbee (ZHA), ESPHome, Shelly Gen2/Gen3, and YoLink LoRa—paired with Google Nest for central HVAC and multi-sensor smoke/CO protection.
 
@@ -225,22 +220,21 @@ SmartThings has long been retired in favor of **direct local control** across Z-
 </ul>
 </details>
 
+<p align="right"><a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" width="44" alt="Back to Top"></a></p>
+
 <hr>
 
-<h3 id="networking">
-  :globe_with_meridians: UniFi Networking, NextDNS & :battery: APC UPS Fleet
-  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
-</h3>
+<h3 id="networking">:globe_with_meridians: UniFi Networking, NextDNS &amp; :battery: APC UPS Fleet</h3>
 
-The home network is built around an enterprise **Ubiquiti UniFi** core with dedicated VLAN isolation for IoT and local NVR cameras, paired with **NextDNS** security filtering and a **4-unit APC UPS** battery backup fleet.
+The home network is built around an enterprise **Ubiquiti UniFi** core (**UDM-Pro** + **US 48 PoE 500W** managed switch + Wi-Fi 6/7 APs) with dedicated VLAN isolation for IoT and local NVR cameras, paired with **NextDNS** security filtering and a **4-unit APC UPS** battery backup fleet.
 
-| Category | Hardware | Qty | Role & Telemetry |
+| Category | Hardware | Qty | Role &amp; Telemetry |
 | --- | --- | :---: | --- |
-| **Core Router / Gateway &amp; NVR** | **Ubiquiti UniFi Dream Machine Pro (UDM Pro)** + **4TB WD Purple HDD (`WD44PURZ`)** | 1 | Core routing, IDS/IPS, VLAN segmentation, **UniFi Protect NVR** (WD 4TB Purple CMR SATA 6 Gb/s 128 MB Cache 3.5"), and live HA WAN/CPU/PHY telemetry (`unifi` / `unifiprotect`) |
-| **Wi-Fi 6 / Wi-Fi 7 APs** | **Ubiquiti UniFi U6-LR** (Long-Range Wi-Fi 6)<br>**Ubiquiti UniFi U7 Lite** (Wi-Fi 7) | 2<br>1 | High-density whole-home & outdoor multi-SSID mesh coverage across 125+ connected clients |
-| **Core &amp; PoE+ Switching** | **Ubiquiti UniFi US 48 PoE 500W** (48-Port Managed PoE+)<br>**Legacy Unmanaged Edge Switches** *(consolidating onto US 48)* | 1<br>— | Managed 48-port Gigabit backhaul &amp; **500W PoE+ budget** with per-port VLAN tagging, STP, and PoE control for APs, cameras, and coordinators |
+| **Core Router / Gateway &amp; NVR** | **Ubiquiti UniFi Dream Machine Pro (UDM Pro)** + **4TB WD Purple HDD (`WD44PURZ`)** | 1 | Core routing, Zone-Based Firewall, VLAN segmentation, **UniFi Protect NVR** (WD 4TB Purple CMR SATA 6 Gb/s 128 MB Cache 3.5"), and live HA WAN/CPU/PHY telemetry (`unifi` / `unifiprotect`) |
+| **Managed PoE+ Core Switch** | **Ubiquiti UniFi US 48 PoE 500W** (`US48P500` — 48× GbE PoE+/24V, 2× 10G SFP+, 2× 1G SFP) | 1 | 48-port managed Gigabit switching with **500W total power (436W PoE+ budget)**, 10G SFP+ uplink capability, per-port VLAN tagging, RSTP, and centralized PoE+ control for APs, cameras, &amp; coordinators |
+| **Wi-Fi 6 / Wi-Fi 7 APs** | **Ubiquiti UniFi U6-LR** (Long-Range Wi-Fi 6)<br>**Ubiquiti UniFi U7 Lite** (Wi-Fi 7) | 2<br>1 | High-density whole-home &amp; outdoor multi-SSID mesh coverage across 125+ connected clients |
 | **DNS Security** | **NextDNS (`nextdns`)** | Cloud/DoH | 5.5M+ queries tracked in HA with real-time cryptojacking, DGA, homograph, and typosquatting protection |
-| **UPS Battery Backups** | **APC Back-UPS XS 1500M** (1500VA)<br>**APC Back-UPS 850** (850VA)<br>**APC Back-UPS Connect** | 1<br>2<br>1 | Rack/server & network battery backup monitored via **NUT (Network UPS Tools)** (`nut`) with automated outage alerts |
+| **UPS Battery Backups** | **APC Back-UPS XS 1500M** (1500VA)<br>**APC Back-UPS 850** (850VA)<br>**APC Back-UPS Connect** | 1<br>2<br>1 | Rack/server &amp; network battery backup monitored via **NUT (Network UPS Tools)** (`nut`) with automated outage alerts |
 
 <details>
 <summary><strong>Related Automations & Network Watchdogs</strong></summary>
@@ -251,12 +245,11 @@ The home network is built around an enterprise **Ubiquiti UniFi** core with dedi
 </ul>
 </details>
 
+<p align="right"><a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" width="44" alt="Back to Top"></a></p>
+
 <hr>
 
-<h3 id="displays">
-  :tv: Kiosks, Smart Displays, TVs & :microphone: AI Voice / Audio Ecosystem
-  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
-</h3>
+<h3 id="displays">:tv: Kiosks, Smart Displays, TVs &amp; :microphone: AI Voice / Audio Ecosystem</h3>
 
 Whole-home control, media, and voice are unified across wall-mounted **Fully Kiosk** tablets, **Home Assistant Voice PE** hardware satellites, **Music Assistant** multi-room audio, and Android/Google TV displays.
 
@@ -278,12 +271,11 @@ Whole-home control, media, and voice are unified across wall-mounted **Fully Kio
 </ul>
 </details>
 
+<p align="right"><a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" width="44" alt="Back to Top"></a></p>
+
 <hr>
 
-<h3 id="alarm">
-  :rotating_light: Konnected ESPHome Alarm, Alarmo & :shield: Security Sensors
-  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
-</h3>
+<h3 id="alarm">:rotating_light: Konnected ESPHome Alarm, Alarmo &amp; :shield: Security Sensors</h3>
 
 Home security combines **hardwired Konnected alarm panels** (flashed with native **ESPHome** firmware) and **[Alarmo](https://github.com/nielsfaber/alarmo)** orchestration with **104 motion/mmWave occupancy entities**, **22 door/window/garage sensors**, and **YoLink LoRa smart locks**.
 
@@ -304,13 +296,14 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 </ul>
 </details>
 
+<p align="right"><a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" width="44" alt="Back to Top"></a></p>
+
 <hr>
 
-<h1>Repository Map &amp; Screenshots</h1>
+<h2 align="center">:file_folder: Repository Map &amp; Visual Showcases</h2>
 
 <details open>
-<summary><strong>📁 Clean Active Code Architecture &amp; Legacy Reference Archive</strong></summary>
-<br>
+<summary><strong>Clean Active Code Architecture &amp; Legacy Reference Archive</strong></summary>
 
 | Folder | What Lives Here |
 | :--- | :--- |
@@ -322,10 +315,9 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 
 </details>
 
-<h3 id="mobile">
-  :iphone: Mobile Neon HUD Showcase (Pixel 8 Pro / Pixel 10a)
-  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
-</h3>
+<hr>
+
+<h2 id="mobile" align="center">:iphone: Mobile Neon HUD Showcase (Pixel 8 Pro / Pixel 10a)</h2>
 
 <p align="center">
   <strong>26 Live Neon Cyberpunk Mobile Screens &amp; Single-File Modular HUD Popups</strong><br>
@@ -437,10 +429,11 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 </p>
 </details>
 
-<h3 id="tablet">
-  :desktop_computer: Wall-Kiosk 3D Neon Home Twin (Digiland 10.1" Kiosks)
-  <a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" align="right" width="50" alt="Back to Top"></a>
-</h3>
+<p align="right"><a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" width="44" alt="Back to Top"></a></p>
+
+<hr>
+
+<h2 id="tablet" align="center">:desktop_computer: Wall-Kiosk 3D Neon Home Twin (Digiland 10.1" Kiosks)</h2>
 
 <p align="center">
   <strong>14 Live Zero-Scroll Wall-Kiosk Views &bull; Custom 3D Floorplan, Native Neon Honeycomb &amp; Live Lighting Twin</strong><br>
@@ -536,6 +529,8 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
   <img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/menu9.2.jpg" width="90%" alt="Legacy Fully Kiosk Wall Tablet Dashboard" />
 </p>
 </details>
+
+<p align="right"><a href="#readme-top"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/upArrow.png" width="44" alt="Back to Top"></a></p>
 
 <hr>
 
