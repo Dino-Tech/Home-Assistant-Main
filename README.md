@@ -314,7 +314,8 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 | **[`lovelace/popups/`](lovelace/popups)** | **36 active popups — 1 file per popup** (`<popup_card_id>.yaml`, loaded automatically via `!include_dir_merge_list`) for instant browsing &amp; editing |
 | **[`lovelace/dashboards/`](lovelace/dashboards)** | Active YAML dashboards — Wall-Kiosk 3D Twin (`test/views/24_kiosk_den.yaml`–`29_kiosk_ensuite.yaml`), `cast/`, &amp; `mass/` |
 | **[`www/custom-lovelace/`](www/custom-lovelace)** | **9 active custom Neon JS cards** (`neon-home-twin-card.js`, `neon-kiosk-cameras-card.js`, `neon-kiosk-weather-card.js`, `neon-radar-hud-card.js`, `neon-rss-hud-card.js`, `neon-climate-card.js`, `weather-neon-card.js`, `comfort-schedule-cards.js`, `animated-background.js`) |
-| **[`automations/`](automations) &amp; [`includes/`](includes)** | **135 modular YAML automations** + **22 active includes** (sanitized) |
+| **[`www/background_videos/`](www/background_videos)** | **8 custom seamless 720p30 Neon-Tech HUD `.mp4` loops** (`16.5 MB` total) paired automatically to the **12 `Neon-*-Nightz` themes** via `theme_match_for_video_wallpaper_v18.yaml` |
+| **[`automations/`](automations) &amp; [`includes/`](includes)** | **135 modular YAML automations** + **22 active includes** (incl. 12 `Neon-*-Nightz` themes in `includes/themes.yaml`, sanitized) |
 | **[`archive/`](archive)** | **Non-destructive legacy reference archive** ([`archive/README.md`](archive/README.md)) — retired popups, 23 legacy views, 16 scratch test views, retired includes, &amp; `old_ui-lovelace.yaml` preserved for anyone using older patterns |
 
 </details>
