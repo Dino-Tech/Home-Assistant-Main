@@ -105,7 +105,11 @@
 
   <hr>
 
-  <a href="https://www.buymeacoffee.com/9lTxIVgZ3" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/black_img.png" alt="Buy Me A Coffee" style="height: auto !important;width: auto !important;"></a>
+  <p align="center">
+    <a href="https://www.buymeacoffee.com/9lTxIVgZ3" target="_blank"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_buymeacoffee.svg?v=1" width="252" alt="Buy Me A Coffee"></a>
+    &nbsp;&nbsp;
+    <a href="https://github.com/sponsors/Dino-Tech" target="_blank"><img src="https://raw.githubusercontent.com/Dino-Tech/Home-Assistant-Main/master/screenshots_tablet/btn_github_sponsors.svg?v=1" width="252" alt="GitHub Sponsors"></a>
+  </p>
 
   <h2>Currently operating <a href="https://home-assistant.io">Home Assistant</a> version 2026.12.4<br>
   Running on a <a href="https://amzn.to/3F3oci0">Beelink Mini PC (N100, 16GB RAM)</a></h2>
