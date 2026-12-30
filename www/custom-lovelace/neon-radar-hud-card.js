@@ -1,10 +1,10 @@
 /**
- * neon-radar-hud-card.js v1.0.1
- * Unified Neon Cyberpunk Weather Radar Command HUD
- * Features: Strictly 1 mounted radar at a time (NWS KHDC, RainViewer, NOAA Map, GOES-19 IR,
- * WU Precip, Windy Live), maximized mobile viewport + Expand (73dvh) toggle,
- * Fit/Fill toggle & cache-busting Refresh on GIF loops, live NWS alert pill & drawer,
- * touch-swipe on image loops + stepper & 3x2 neon button grid without hijacking map pan/zoom.
+ * neon-radar-hud-card.js v1.0.2
+ * Unified Neon Cyberpunk Weather Radar & Aurora Space Weather Command HUD
+ * Features: Strictly 1 mounted feed at a time, maximized mobile viewport + Expand (73dvh) toggle,
+ * Fit/Fill toggle & cache-busting Refresh on image/GIF loops, live NWS alert or NOAA Aurora
+ * telemetry pill & drawer, touch-swipe on image loops + stepper & 3x2 neon button grid without
+ * hijacking interactive map pan/zoom.
  */
 
 class NeonRadarHudCard extends HTMLElement {
@@ -32,9 +32,17 @@ class NeonRadarHudCard extends HTMLElement {
     }
     this._config = {
       title: config.title || "RADAR · NEON HUD",
+      title_icon: config.title_icon || "mdi:radar",
+      section_label: config.section_label || "RADAR & SATELLITE LAYERS",
+      loading_text: config.loading_text || "LOADING RADAR FEED...",
+      theme: config.theme || "radar",
+      header_mode: config.header_mode || "radar",
       default_mode: config.default_mode || config.modes[0].id,
       alerts_entity: config.alerts_entity || "sensor.nws_alerts_alerts",
       weather_entity: config.weather_entity || "weather.msn_weather",
+      aurora_entity: config.aurora_entity || "sensor.aurora_30_90",
+      aurora_alert_entity: config.aurora_alert_entity || "binary_sensor.aurora_30_90",
+      aurora_lat_label: config.aurora_lat_label || "30°N",
       modes: config.modes.map((m, idx) => ({
         id: m.id || `mode_${idx}`,
         label: (m.label || m.id || `MODE ${idx + 1}`).toUpperCase(),
@@ -113,6 +121,11 @@ class NeonRadarHudCard extends HTMLElement {
   }
 
   _headerSig(hass) {
+    if (this._config.header_mode === "aurora") {
+      const p = hass?.states?.[this._config.aurora_entity];
+      const b = hass?.states?.[this._config.aurora_alert_entity];
+      return `aurora|${this._activeId}|${this._showAlerts}|${p?.state ?? ""}|${b?.state ?? ""}`;
+    }
     const a = hass?.states?.[this._config.alerts_entity];
     const w = hass?.states?.[this._config.weather_entity];
     return `${this._activeId}|${this._showAlerts}|${a?.state || "0"}|${a?.last_updated || ""}|${w?.attributes?.temperature ?? ""}`;
@@ -650,11 +663,39 @@ class NeonRadarHudCard extends HTMLElement {
           color: #94a3b8;
           white-space: nowrap;
         }
+        .shell.aurora-theme {
+          background:
+            radial-gradient(circle at 22% 4%, rgba(57, 255, 20, 0.22), transparent 46%),
+            radial-gradient(circle at 82% 10%, rgba(192, 132, 252, 0.22), transparent 48%),
+            radial-gradient(circle at 50% 96%, rgba(0, 229, 255, 0.14), rgba(5, 9, 19, 0.98) 68%);
+          border-color: rgba(57, 255, 20, 0.52);
+          box-shadow: 0 0 28px rgba(57, 255, 20, 0.22), 0 0 18px rgba(192, 132, 252, 0.16), inset 0 0 28px rgba(57, 255, 20, 0.06);
+        }
+        .shell.aurora-theme .title-ico {
+          color: #39ff14;
+          filter: drop-shadow(0 0 9px rgba(57, 255, 20, 0.85));
+        }
+        .shell.aurora-theme .title-txt {
+          color: #ecfdf5;
+          text-shadow: 0 0 12px rgba(57, 255, 20, 0.65), 0 0 20px rgba(0, 229, 255, 0.40);
+        }
+        .shell.aurora-theme .stage {
+          border-color: rgba(57, 255, 20, 0.55);
+          box-shadow: 0 0 22px rgba(57, 255, 20, 0.20), inset 0 0 18px rgba(192, 132, 252, 0.10);
+        }
+        .shell.aurora-theme .alert-box {
+          background: rgba(8, 22, 34, 0.94);
+          border-color: rgba(57, 255, 20, 0.62);
+          color: #e2e8f0;
+        }
+        .shell.aurora-theme .alert-t {
+          color: #39ff14;
+        }
       </style>
-      <div class="shell" id="shell">
+      <div class="shell ${this._config.theme === "aurora" ? "aurora-theme" : ""}" id="shell">
         <div class="hdr" id="hdr">
           <div class="title-row">
-            <ha-icon class="title-ico" icon="mdi:radar"></ha-icon>
+            <ha-icon class="title-ico" icon="${this._esc(this._config.title_icon)}"></ha-icon>
             <span class="title-txt">${this._esc(this._config.title)}</span>
           </div>
           <div class="pills" id="pills"></div>
@@ -664,7 +705,7 @@ class NeonRadarHudCard extends HTMLElement {
           <div class="stage-inner" id="stage-inner"></div>
           <div class="loader" id="loader">
             <div class="spinner"></div>
-            <div class="loader-txt">LOADING RADAR FEED...</div>
+            <div class="loader-txt">${this._esc(this._config.loading_text)}</div>
           </div>
           <div class="stage-ctrls">
             <button class="hud-btn" id="fit-btn" type="button" title="Toggle Fit / Fill">
@@ -688,7 +729,7 @@ class NeonRadarHudCard extends HTMLElement {
         </div>
         <div class="grid-wrap">
           <div class="sec-lbl">
-            <span class="sec-l">RADAR &amp; SATELLITE LAYERS</span>
+            <span class="sec-l">${this._esc(this._config.section_label)}</span>
             <span class="sec-r">${this._config.modes.length} SOURCES</span>
           </div>
           <div class="mode-grid" id="mode-grid"></div>
@@ -766,6 +807,59 @@ class NeonRadarHudCard extends HTMLElement {
     const idx = this._activeIndex() + 1;
     const total = this._config.modes.length;
 
+    const pill = (col, text, extraAttr = "") => `
+      <span class="pill ${extraAttr ? "clickable" : ""}" ${extraAttr}
+        style="background:${col}1c; border:1.5px solid ${col}78; color:${col}; box-shadow:0 0 10px ${col}24;">
+        <span class="pill-dot" style="background:${col}; box-shadow:0 0 6px ${col};"></span>
+        ${this._esc(text)}
+      </span>
+    `;
+
+    const pillsEl = this.shadowRoot.getElementById("pills");
+    const alertBox = this.shadowRoot.getElementById("alert-box");
+
+    if (this._config.header_mode === "aurora") {
+      const pState = this._hass?.states?.[this._config.aurora_entity];
+      const bState = this._hass?.states?.[this._config.aurora_alert_entity];
+      const pctNum = Number.parseFloat(pState?.state);
+      const hasPct = Number.isFinite(pctNum);
+      const pct = hasPct ? Math.round(pctNum) : null;
+      const isAlert = bState?.state === "on" || (hasPct && pctNum >= 20);
+      const isWatch = !isAlert && hasPct && pctNum >= 5;
+      const statusCol = isAlert ? "#39ff14" : isWatch ? "#ff9f1c" : "#00e5ff";
+      const statusTxt = isAlert
+        ? `ALERT · ${pct ?? 0}%`
+        : isWatch
+          ? `WATCH · ${pct}%`
+          : `VIS ${pct !== null ? `${pct}%` : "--"}`;
+      const rightTxt = `${this._config.aurora_lat_label} · ${idx}/${total}`;
+
+      pillsEl.innerHTML =
+        pill(mode.accent, mode.label) +
+        pill(statusCol, statusTxt, 'id="alert-pill"') +
+        pill("#c084fc", rightTxt);
+
+      const infoPill = this.shadowRoot.getElementById("alert-pill");
+      if (infoPill) {
+        infoPill.addEventListener("click", () => {
+          this._showAlerts = !this._showAlerts;
+          this._updateHeader();
+        });
+      }
+
+      if (this._showAlerts) {
+        const stateLbl = isAlert ? "ACTIVE AURORA ALERT" : isWatch ? "ELEVATED GEOMAGNETIC WATCH" : "QUIET GEOMAGNETIC CONDITIONS";
+        alertBox.innerHTML =
+          `<div class="alert-t">NOAA OVATION · ${this._esc(this._config.aurora_lat_label)} VISIBILITY</div>` +
+          `<div><strong>${stateLbl}</strong> — Local visibility probability: <strong>${pct !== null ? `${pct}%` : "Unavailable"}</strong></div>` +
+          `<div style="margin-top:4px; color:#94a3b8; font-size:11px;">Gulf Coast (~30°N) typically requires G4–G5 severe geomagnetic storms (Kp 8–9) with strong southward Bz for low-horizon aurora glow.</div>`;
+        alertBox.classList.add("vis");
+      } else {
+        alertBox.classList.remove("vis");
+      }
+      return;
+    }
+
     const aState = this._hass?.states?.[this._config.alerts_entity];
     const alertCount = Number.parseInt(aState?.state, 10) || 0;
     const alertsArr = Array.isArray(aState?.attributes?.Alerts) ? aState.attributes.Alerts : [];
@@ -776,15 +870,6 @@ class NeonRadarHudCard extends HTMLElement {
     const temp = wState?.attributes?.temperature;
     const rightTxt = Number.isFinite(Number(temp)) ? `${Math.round(Number(temp))}°F · ${idx}/${total}` : `RADAR ${idx}/${total}`;
 
-    const pill = (col, text, extraAttr = "") => `
-      <span class="pill ${extraAttr ? "clickable" : ""}" ${extraAttr}
-        style="background:${col}1c; border:1.5px solid ${col}78; color:${col}; box-shadow:0 0 10px ${col}24;">
-        <span class="pill-dot" style="background:${col}; box-shadow:0 0 6px ${col};"></span>
-        ${this._esc(text)}
-      </span>
-    `;
-
-    const pillsEl = this.shadowRoot.getElementById("pills");
     pillsEl.innerHTML =
       pill(mode.accent, mode.label) +
       pill(alertCol, alertTxt, alertCount > 0 ? 'id="alert-pill"' : "") +
@@ -798,7 +883,6 @@ class NeonRadarHudCard extends HTMLElement {
       });
     }
 
-    const alertBox = this.shadowRoot.getElementById("alert-box");
     if (alertCount > 0 && this._showAlerts) {
       const lines = alertsArr.slice(0, 3).map((al) => {
         const ev = al.Event || al.event || "Weather Advisory";

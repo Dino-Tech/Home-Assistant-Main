@@ -311,11 +311,11 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 
 | Folder | What Lives Here |
 | :--- | :--- |
-| **[`lovelace/popups/`](lovelace/popups)** | **36 active popups — 1 file per popup** (`<popup_card_id>.yaml`, loaded automatically via `!include_dir_merge_list`) for instant browsing &amp; editing |
+| **[`lovelace/popups/`](lovelace/popups)** | **37 active popups — 1 file per popup** (`<popup_card_id>.yaml`, loaded automatically via `!include_dir_merge_list`) for instant browsing &amp; editing |
 | **[`lovelace/dashboards/`](lovelace/dashboards)** | Active YAML dashboards — Wall-Kiosk 3D Twin (`test/views/24_kiosk_den.yaml`–`29_kiosk_ensuite.yaml`), `cast/`, &amp; `mass/` |
-| **[`www/custom-lovelace/`](www/custom-lovelace)** | **9 active custom Neon JS cards** (`neon-home-twin-card.js`, `neon-kiosk-cameras-card.js`, `neon-kiosk-weather-card.js`, `neon-radar-hud-card.js`, `neon-rss-hud-card.js`, `neon-climate-card.js`, `weather-neon-card.js`, `comfort-schedule-cards.js`, `animated-background.js`) |
+| **[`www/custom-lovelace/`](www/custom-lovelace)** | **8 active custom Neon JS cards** (`neon-home-twin-card.js`, `neon-kiosk-cameras-card.js`, `neon-kiosk-weather-card.js`, `neon-radar-hud-card.js`, `neon-rss-hud-card.js`, `neon-climate-card.js`, `weather-neon-card.js`, `animated-background.js`) |
 | **[`www/background_videos/`](www/background_videos)** | **8 custom seamless 720p30 Neon-Tech HUD `.mp4` loops** (`16.5 MB` total) paired automatically to the **12 `Neon-*-Nightz` themes** via `theme_match_for_video_wallpaper_v18.yaml` |
-| **[`automations/`](automations) &amp; [`includes/`](includes)** | **135 modular YAML automations** + **22 active includes** (incl. 12 `Neon-*-Nightz` themes in `includes/themes.yaml`, sanitized) |
+| **[`automations/`](automations) &amp; [`includes/`](includes)** | **133 modular YAML automations** + **22 active includes** (incl. 12 `Neon-*-Nightz` themes in `includes/themes.yaml`, sanitized) |
 | **[`archive/`](archive)** | **Non-destructive legacy reference archive** ([`archive/README.md`](archive/README.md)) — retired popups, 23 legacy views, 16 scratch test views, retired includes, &amp; `old_ui-lovelace.yaml` preserved for anyone using older patterns |
 
 </details>
@@ -326,7 +326,7 @@ Home security combines **hardwired Konnected alarm panels** (flashed with native
 
 <p align="center">
   <strong>26 Live Neon Cyberpunk Mobile Screens &amp; Single-File Modular HUD Popups</strong><br>
-  <sub>Built with custom <code>button-card</code> glassmorphism, UIX styling, live WebRTC camera feeds, and 36 single-file popups under <a href="lovelace/popups"><code>lovelace/popups/</code></a>.</sub>
+  <sub>Built with custom <code>button-card</code> glassmorphism, UIX styling, live WebRTC camera feeds, and 37 single-file popups under <a href="lovelace/popups"><code>lovelace/popups/</code></a>.</sub>
 </p>
 
 <!-- Interactive 3D Coverflow Swiper CTA Button -->
